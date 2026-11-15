@@ -155,12 +155,19 @@ class Tile:
 
     @property
     def grid(self):
-        """ """
-        return self._grid
+        raise RuntimeError(
+            """The 'grid' attribute on a Tile should not be accessed directly in order to avoid synchronization issues with the underlying rust representation.
+            You can obtain a copy of the grid through the .get_grid() method.
+            """
+        )
 
     @grid.setter
     def grid(self, value):
-        self.update(grid=value)
+        raise RuntimeError(
+            """The 'grid' attribute on a Tile should not be modified directly in order to avoid synchronization issues with the underlying rust representation.
+            Use `Tile.update()` (e.g. `my_tile.update(grid=my_new_grid)`) to set a new grid instead.
+            """
+        )
 
     def get_grid(self):
         """Obtain a copy of the grid associated to this Tile"""
@@ -871,7 +878,7 @@ class DataTile(Tile):
     @property
     def grid(self):
         raise RuntimeError(
-            """The 'grid' attribute on a DataTile should not be modified directly in order to avoid synchronization issues.
+            """The 'grid' attribute on a DataTile should not be accessed directly in order to avoid synchronization issues with the underlying rust representation.
             You can obtain a copy of the grid through the .get_grid() method.
             """
         )
@@ -879,7 +886,7 @@ class DataTile(Tile):
     @grid.setter
     def grid(self, value):
         raise RuntimeError(
-            """The 'grid' attribute on a DataTile should not be modified directly in order to avoid synchronization issues.
+            """The 'grid' attribute on a DataTile should not be modified directly in order to avoid synchronization issues with the underlying rust representation.
             Consider calling .resample() to interpolate the values onto a differnt grid.
             """
         )
