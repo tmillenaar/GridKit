@@ -214,10 +214,10 @@ class RectGrid(BaseGrid):
     @validate_index
     def relative_neighbours(
         self,
-        index,
         depth=1,
         connect_corners=False,
         include_selected=False,
+        index=None,
     ):
         """The relative indices of the neighbouring cells.
 
