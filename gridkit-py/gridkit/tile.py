@@ -155,12 +155,23 @@ class Tile:
 
     @property
     def grid(self):
-        """ """
+        warnings.warn(
+            "Accessing the 'grid' attribute directly on a Tile is deprecated and will raise an error in v2.0.0. "
+            "Use .get_grid() to obtain a copy of the grid instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
         return self._grid
 
     @grid.setter
     def grid(self, value):
-        self.update(grid=value)
+        warnings.warn(
+            "Setting the 'grid' attribute directly on a Tile is deprecated and will raise an error in v2.0.0. "
+            "Use :meth:`.Tile.update()` (e.g. `my_tile.update(grid=my_new_grid)`) to set a new grid instead.",
+            DeprecationWarning,
+            stacklevel=2,
+        )
+        self._grid = value
 
     def get_grid(self):
         """Obtain a copy of the grid associated to this Tile"""
