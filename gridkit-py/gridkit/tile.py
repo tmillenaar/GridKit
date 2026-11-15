@@ -870,19 +870,23 @@ class DataTile(Tile):
 
     @property
     def grid(self):
-        raise RuntimeError(
-            """The 'grid' attribute on a DataTile should not be modified directly in order to avoid synchronization issues.
-            You can obtain a copy of the grid through the .get_grid() method.
-            """
+        warnings.warn(
+            "Accessing the 'grid' attribute directly on a DataTile is deprecated and will raise an error in v2.0.0. "
+            "Use .get_grid() to obtain a copy of the grid instead.",
+            DeprecationWarning,
+            stacklevel=2,
         )
+        return self._grid
 
     @grid.setter
     def grid(self, value):
-        raise RuntimeError(
-            """The 'grid' attribute on a DataTile should not be modified directly in order to avoid synchronization issues.
-            Consider calling .resample() to interpolate the values onto a differnt grid.
-            """
+        warnings.warn(
+            "Assigning to the 'grid' attribute on a DataTile is deprecated and will raise an error in v2.0.0. "
+            "Consider calling .resample() to interpolate the values onto a different grid instead.",
+            DeprecationWarning,
+            stacklevel=2,
         )
+        self._grid = value
 
     # @property
     # def _tile(self):
