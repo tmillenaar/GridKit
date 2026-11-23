@@ -357,6 +357,8 @@ class HexGrid(BaseGrid):
         :py:meth:`.RectGrid.relative_neighbours`
         :py:meth:`.TriGrid.relative_neighbours`
         """
+        if depth < 1:
+            raise ValueError("'depth' cannot be lower than 1")
         index = (
             index.ravel().index[None] if index.index.ndim == 1 else index.ravel().index
         )

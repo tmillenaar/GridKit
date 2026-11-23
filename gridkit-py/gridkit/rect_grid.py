@@ -306,9 +306,16 @@ class RectGrid(BaseGrid):
         :py:meth:`.HexGrid.relative_neighbours`
         :py:meth:`.TriGrid.relative_neighbours`
         """
-        index = (
-            index.ravel().index[None] if index.index.ndim == 1 else index.ravel().index
-        )
+        if depth < 1:
+            raise ValueError("'depth' cannot be lower than 1")
+        if index is None:
+            index = numpy.array([[0, 0]])
+        else:
+            index = (
+                index.ravel().index[None]
+                if index.index.ndim == 1
+                else index.ravel().index
+            )
         result = self._grid.relative_neighbours(
             index,
             depth=int(depth),
@@ -382,9 +389,15 @@ class RectGrid(BaseGrid):
 
 
         """
+        if depth < 1:
+            raise ValueError("'depth' cannot be lower than 1")
         if index is None:
-            raise ValueError(
-                "For grids that do not contain data, argument `index` is to be supplied to method `centroid`."
+            index = numpy.array([[0, 0]])
+        else:
+            index = (
+                index.ravel().index[None]
+                if index.index.ndim == 1
+                else index.ravel().index
             )
         original_shape = (*index.shape, 2)
         index = (

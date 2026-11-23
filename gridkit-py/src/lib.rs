@@ -1,3 +1,5 @@
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 use std::ops::Add;
 // use num_traits::{Bounded, FromPrimitive, Num, ToPrimitive};
 
@@ -1090,6 +1092,12 @@ impl PyO3Tile {
     fn __ne__<'py>(&self, py: Python<'py>, other: PyO3Tile) -> bool {
         self._tile != other._tile
     }
+
+    fn __hash__(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        self._tile.hash(&mut hasher);
+        hasher.finish()
+    }
 }
 
 #[derive(Clone, PartialEq, Hash)]
@@ -1305,6 +1313,12 @@ impl PyO3TriGrid {
     fn equals<'py>(&self, py: Python<'py>, other: PyO3TriGrid) -> bool {
         self._grid == other._grid
     }
+
+    fn __hash__(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        self._grid.hash(&mut hasher);
+        hasher.finish()
+    }
 }
 
 #[derive(Clone, PartialEq, Hash)]
@@ -1468,6 +1482,12 @@ impl PyO3RectGrid {
 
     fn equals<'py>(&self, py: Python<'py>, other: PyO3RectGrid) -> bool {
         self._grid == other._grid
+    }
+
+    fn __hash__(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        self._grid.hash(&mut hasher);
+        hasher.finish()
     }
 }
 
@@ -1661,6 +1681,12 @@ impl PyO3HexGrid {
 
     fn equals<'py>(&self, py: Python<'py>, other: PyO3HexGrid) -> bool {
         self._grid == other._grid
+    }
+
+    fn __hash__(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        self._grid.hash(&mut hasher);
+        hasher.finish()
     }
 }
 
