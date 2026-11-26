@@ -389,16 +389,10 @@ class RectGrid(BaseGrid):
 
 
         """
-        if depth < 1:
-            raise ValueError("'depth' cannot be lower than 1")
         if index is None:
-            index = numpy.array([[0, 0]])
-        else:
-            index = (
-                index.ravel().index[None]
-                if index.index.ndim == 1
-                else index.ravel().index
-            )
+            index = GridIndex(numpy.array([[0, 0]]))
+            return self._grid.centroid(index=index)
+
         original_shape = (*index.shape, 2)
         index = (
             index.ravel().index[None] if index.index.ndim == 1 else index.ravel().index
