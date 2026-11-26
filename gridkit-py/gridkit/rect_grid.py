@@ -390,8 +390,9 @@ class RectGrid(BaseGrid):
 
         """
         if index is None:
-            index = GridIndex(numpy.array([[0, 0]]))
-            return self._grid.centroid(index=index)
+            raise ValueError(
+                "For grids that do not contain data, argument `index` is to be supplied to method `centroid`."
+            )
 
         original_shape = (*index.shape, 2)
         index = (
