@@ -10,8 +10,8 @@ from gridkit import DataTile, GridIndex, HexGrid, RectGrid, Tile, TriGrid
 @pytest.mark.parametrize("ny", [1, 4])
 def test_init(grid, start_id, nx, ny):
     tile = Tile(grid, start_id, nx, ny)
-    assert isinstance(tile.grid, grid.__class__)
-    assert grid.is_aligned_with(tile.grid)
+    assert isinstance(tile.get_grid(), grid.__class__)
+    assert grid.is_aligned_with(tile.get_grid())
     numpy.testing.assert_allclose(tile.start_id, start_id)
     numpy.testing.assert_allclose(tile.nx, nx)
     numpy.testing.assert_allclose(tile.ny, ny)
@@ -263,7 +263,7 @@ def test_tile_id_conversion_back_and_forth():
 def test_equality(grid, other_grid):
     tile = Tile(grid, (-1, -2), 3, 5)
     other_tile = Tile(other_grid, (-1, -2), 3, 5)
-    if isinstance(other_tile.grid, type(tile.grid)) and (
+    if isinstance(other_tile.get_grid(), type(tile.get_grid())) and (
         getattr(grid, "orientation", None) == getattr(other_grid, "orientation", None)
     ):
         assert tile == other_tile
@@ -285,3 +285,22 @@ def test_equality(grid, other_grid):
     for different_tile in different_tiles:
         assert not tile == different_tile
         assert tile != different_tile
+
+
+@pytest.mark.parametrize("grid", [TriGrid(size=1), RectGrid(size=1), HexGrid(size=1)])
+def test_grid_and_tile_hashability(grid):
+    equal_grid = grid.update()
+    tile = Tile(grid, (-1, -2), 3, 5)
+    equal_tile = Tile(equal_grid, (-1, -2), 3, 5)
+
+    assert grid == equal_grid
+    assert hash(grid) == hash(equal_grid)
+    assert tile == equal_tile
+    assert hash(tile) == hash(equal_tile)
+
+    original_grid_hash = hash(grid)
+    original_tile_hash = hash(tile)
+    grid.rotation = 45
+    tile.nx = 4
+    assert hash(grid) != original_grid_hash
+    assert hash(tile) != original_tile_hash

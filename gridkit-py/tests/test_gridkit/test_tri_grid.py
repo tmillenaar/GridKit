@@ -275,6 +275,25 @@ def test_neighbours(index, depth, include_selected, connect_corners):
             )
 
 
+@pytest.mark.parametrize("depth", [0, -1])
+def test_neighbours_rejects_depth_below_one(depth):
+    grid = TriGrid(size=1)
+
+    with pytest.raises(ValueError):
+        grid.neighbours([0, 0], depth=depth)
+    with pytest.raises(ValueError):
+        grid.relative_neighbours([0, 0], depth=depth)
+
+
+def test_neighbours_preserves_leading_index_dimensions():
+    grid = TriGrid(size=1)
+    index = numpy.array([[[0, 0], [1, 0]], [[0, 1], [1, 1]]])
+
+    result = grid.neighbours(index)
+
+    assert result.index.shape == (2, 2, 3, 2)
+
+
 @pytest.mark.parametrize("adjust_rotation", [False, True])
 def test_to_crs(adjust_rotation):
     grid = TriGrid(size=1.5, crs=None)

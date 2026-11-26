@@ -5,7 +5,6 @@ from typing import List, Literal, Tuple, Union
 import numpy
 import scipy
 from pyproj import Transformer
-from shapely.geometry import MultiPoint
 
 from gridkit.base_grid import BaseGrid
 from gridkit.errors import AlignmentError
@@ -28,7 +27,8 @@ class Tile:
     and ``nx`` and ``ny``, which are the number of cells in the x and y directions, respectively.
 
     Each tile is associated with a particular grid and the Tile refers to a selection
-    of grid indices on that grid. The associated grid can be accessed using the ``.grid`` property.
+    of grid indices on that grid. A copy of the associated grid can be obtained using
+    :meth:`.Tile.get_grid`.
 
     .. Note ::
 
@@ -545,6 +545,9 @@ class Tile:
     def __ne__(self, other):
         return not self == other
 
+    def __hash__(self):
+        return hash(self._tile)
+
     def update(
         self,
         grid=None,
@@ -577,7 +580,7 @@ class Tile:
         else:
             if not isinstance(grid, BaseGrid):
                 raise TypeError(
-                    f"Expected a TriGrid, RectGrid or HexGrid, got a {type(value)}"
+                    f"Expected a TriGrid, RectGrid or HexGrid, got a {type(grid)}"
                 )
         if start_id is None:
             start_id = self.start_id
@@ -863,15 +866,6 @@ class DataTile(Tile):
 
         new_data = self.to_numpy()
         new_data[item] = value
-        grid = self.get_grid()
-        if isinstance(grid, TriGrid):
-            tile = PyO3Tile.from_tri_grid(grid._grid, self.start_id, self.nx, self.ny)
-        elif isinstance(grid, RectGrid):
-            tile = PyO3Tile.from_rect_grid(grid._grid, self.start_id, self.nx, self.ny)
-        elif isinstance(grid, HexGrid):
-            tile = PyO3Tile.from_hex_grid(grid._grid, self.start_id, self.nx, self.ny)
-        else:
-            raise TypeError(f"Unrecognized grid type: {type(self.get_grid())}")
         new_data_tile = self.to_data_tile(new_data, self.nodata_value)
         self._data_tile = new_data_tile._data_tile
 
@@ -887,13 +881,9 @@ class DataTile(Tile):
     def grid(self, value):
         raise RuntimeError(
             """The 'grid' attribute on a DataTile should not be modified directly in order to avoid synchronization issues with the underlying rust representation.
-            Consider calling .resample() to interpolate the values onto a differnt grid.
+            Consider calling .resample() to interpolate the values onto a different grid.
             """
         )
-
-    # @property
-    # def _tile(self):
-    #     return PyO3Tile()
 
     def update(
         self, data=None, grid=None, start_id=None, nx=None, ny=None, nodata_value=None

@@ -254,6 +254,34 @@ def test_neighbours(depth, index, include_selected, connect_corners):
         assert all(distances <= grid.dx * depth)
 
 
+def test_relative_neighbours_without_index():
+    grid = RectGrid(size=1)
+
+    result = grid.relative_neighbours()
+
+    expected = numpy.array([[0, 1], [-1, 0], [1, 0], [0, -1]])
+    numpy.testing.assert_array_equal(result.index, expected)
+
+
+@pytest.mark.parametrize("depth", [0, -1])
+def test_neighbours_rejects_depth_below_one(depth):
+    grid = RectGrid(size=1)
+
+    with pytest.raises(ValueError):
+        grid.neighbours([0, 0], depth=depth)
+    with pytest.raises(ValueError):
+        grid.relative_neighbours([0, 0], depth=depth)
+
+
+def test_neighbours_preserves_leading_index_dimensions():
+    grid = RectGrid(size=1)
+    index = numpy.array([[[0, 0], [1, 0]], [[0, 1], [1, 1]]])
+
+    result = grid.neighbours(index)
+
+    assert result.index.shape == (2, 2, 4, 2)
+
+
 @pytest.mark.parametrize("include_selected", [False, True])
 @pytest.mark.parametrize(
     "connect_corners, expected_cell_ids",

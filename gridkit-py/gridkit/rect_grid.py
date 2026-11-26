@@ -214,7 +214,7 @@ class RectGrid(BaseGrid):
     @validate_index
     def relative_neighbours(
         self,
-        index,
+        index=None,
         depth=1,
         connect_corners=False,
         include_selected=False,
@@ -229,6 +229,7 @@ class RectGrid(BaseGrid):
             Here it is only used for the return length.
             If 10 cells are supplied to `index`, the relative neighbours are returned 10 times.
             This is to keep a consistent api between the grid types.
+            If None, a single index ``[[0, 0]]`` is used.
         depth: `int`, 1
             Determines the number of neighbours that are returned.
             If `depth=1` the direct neighbours are returned.
@@ -306,11 +307,12 @@ class RectGrid(BaseGrid):
         :py:meth:`.HexGrid.relative_neighbours`
         :py:meth:`.TriGrid.relative_neighbours`
         """
-        index = (
-            index.ravel().index[None] if index.index.ndim == 1 else index.ravel().index
-        )
+        if depth < 1:
+            raise ValueError("'depth' cannot be lower than 1")
+        if index is None:
+            index = GridIndex(numpy.array([[0, 0]]))
         result = self._grid.relative_neighbours(
-            index,
+            index.index,
             depth=int(depth),
             connect_corners=connect_corners,
             include_selected=include_selected,

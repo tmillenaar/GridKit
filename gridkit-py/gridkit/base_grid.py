@@ -280,11 +280,10 @@ class BaseGrid(metaclass=abc.ABCMeta):
         :py:meth:`.HexGrid.relative_neighbours`
         :py:meth:`.TriGrid.relative_neighbours`
         """
-        index = (
-            index.ravel().index[None] if index.index.ndim == 1 else index.ravel().index
-        )
+        if depth < 1:
+            raise ValueError("'depth' cannot be lower than 1")
         result = self._grid.neighbours(
-            index,
+            index.index,
             depth=int(depth),
             connect_corners=connect_corners,
             include_selected=include_selected,
@@ -748,3 +747,6 @@ class BaseGrid(metaclass=abc.ABCMeta):
 
     def __ne__(self, other):
         return not self == other
+
+    def __hash__(self):
+        return hash(self._grid)

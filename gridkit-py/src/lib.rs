@@ -1,3 +1,5 @@
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 use std::ops::Add;
 // use num_traits::{Bounded, FromPrimitive, Num, ToPrimitive};
 
@@ -1090,6 +1092,12 @@ impl PyO3Tile {
     fn __ne__<'py>(&self, py: Python<'py>, other: PyO3Tile) -> bool {
         self._tile != other._tile
     }
+
+    fn __hash__(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        self._tile.hash(&mut hasher);
+        hasher.finish()
+    }
 }
 
 #[derive(Clone, PartialEq, Hash)]
@@ -1229,11 +1237,11 @@ impl PyO3TriGrid {
     fn relative_neighbours<'py>(
         &self,
         py: Python<'py>,
-        index: PyReadonlyArray2<'py, i64>,
+        index: PyReadonlyArrayDyn<'py, i64>,
         depth: u64,
         connect_corners: bool,
         include_selected: bool,
-    ) -> &'py PyArray3<i64> {
+    ) -> &'py PyArrayDyn<i64> {
         let index = index.as_array();
         if connect_corners {
             self._grid
@@ -1249,11 +1257,11 @@ impl PyO3TriGrid {
     fn neighbours<'py>(
         &self,
         py: Python<'py>,
-        index: PyReadonlyArray2<'py, i64>,
+        index: PyReadonlyArrayDyn<'py, i64>,
         depth: u64,
         connect_corners: bool,
         include_selected: bool,
-    ) -> &'py PyArray3<i64> {
+    ) -> &'py PyArrayDyn<i64> {
         let index = index.as_array();
         if connect_corners {
             self._grid
@@ -1304,6 +1312,12 @@ impl PyO3TriGrid {
 
     fn equals<'py>(&self, py: Python<'py>, other: PyO3TriGrid) -> bool {
         self._grid == other._grid
+    }
+
+    fn __hash__(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        self._grid.hash(&mut hasher);
+        hasher.finish()
     }
 }
 
@@ -1410,11 +1424,11 @@ impl PyO3RectGrid {
     fn relative_neighbours<'py>(
         &self,
         py: Python<'py>,
-        index: PyReadonlyArray2<'py, i64>,
+        index: PyReadonlyArrayDyn<'py, i64>,
         depth: u64,
         connect_corners: bool,
         include_selected: bool,
-    ) -> &'py PyArray3<i64> {
+    ) -> &'py PyArrayDyn<i64> {
         let index = index.as_array();
         if connect_corners {
             self._grid
@@ -1430,11 +1444,11 @@ impl PyO3RectGrid {
     fn neighbours<'py>(
         &self,
         py: Python<'py>,
-        index: PyReadonlyArray2<'py, i64>,
+        index: PyReadonlyArrayDyn<'py, i64>,
         depth: u64,
         connect_corners: bool,
         include_selected: bool,
-    ) -> &'py PyArray3<i64> {
+    ) -> &'py PyArrayDyn<i64> {
         let index = index.as_array();
         if connect_corners {
             self._grid
@@ -1468,6 +1482,12 @@ impl PyO3RectGrid {
 
     fn equals<'py>(&self, py: Python<'py>, other: PyO3RectGrid) -> bool {
         self._grid == other._grid
+    }
+
+    fn __hash__(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        self._grid.hash(&mut hasher);
+        hasher.finish()
     }
 }
 
@@ -1603,11 +1623,11 @@ impl PyO3HexGrid {
     fn relative_neighbours<'py>(
         &self,
         py: Python<'py>,
-        index: PyReadonlyArray2<'py, i64>,
+        index: PyReadonlyArrayDyn<'py, i64>,
         depth: u64,
         connect_corners: bool,
         include_selected: bool,
-    ) -> &'py PyArray3<i64> {
+    ) -> &'py PyArrayDyn<i64> {
         let index = index.as_array();
         if connect_corners {
             self._grid
@@ -1623,11 +1643,11 @@ impl PyO3HexGrid {
     fn neighbours<'py>(
         &self,
         py: Python<'py>,
-        index: PyReadonlyArray2<'py, i64>,
+        index: PyReadonlyArrayDyn<'py, i64>,
         depth: u64,
         connect_corners: bool,
         include_selected: bool,
-    ) -> &'py PyArray3<i64> {
+    ) -> &'py PyArrayDyn<i64> {
         let index = index.as_array();
         if connect_corners {
             self._grid
@@ -1661,6 +1681,12 @@ impl PyO3HexGrid {
 
     fn equals<'py>(&self, py: Python<'py>, other: PyO3HexGrid) -> bool {
         self._grid == other._grid
+    }
+
+    fn __hash__(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        self._grid.hash(&mut hasher);
+        hasher.finish()
     }
 }
 

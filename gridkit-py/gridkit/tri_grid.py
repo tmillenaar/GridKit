@@ -304,11 +304,10 @@ class TriGrid(BaseGrid):
         :py:meth:`.RectGrid.relative_neighbours`
         :py:meth:`.HexGrid.relative_neighbours`
         """
-        index = (
-            index.ravel().index[None] if index.index.ndim == 1 else index.ravel().index
-        )
+        if depth < 1:
+            raise ValueError("'depth' cannot be lower than 1")
         result = self._grid.relative_neighbours(
-            index,
+            index.index,
             depth=int(depth),
             connect_corners=connect_corners,
             include_selected=include_selected,
@@ -319,12 +318,11 @@ class TriGrid(BaseGrid):
     def neighbours(
         self, index=None, depth=1, connect_corners=False, include_selected=False
     ):
-        index = (
-            index.ravel().index[None] if index.index.ndim == 1 else index.ravel().index
-        )
+        if depth < 1:
+            raise ValueError("'depth' cannot be lower than 1")
         result = self._grid.neighbours(
-            index,
-            depth=depth,
+            index.index,
+            depth=int(depth),
             connect_corners=connect_corners,
             include_selected=include_selected,
         )
