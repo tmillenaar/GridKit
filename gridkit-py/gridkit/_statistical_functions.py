@@ -1,6 +1,5 @@
 import numpy
 
-from gridkit.bounded_grid import BoundedGrid
 from gridkit.errors import AlignmentError
 from gridkit.index import GridIndex
 from gridkit.tile import Tile, average_data_tiles, count_tiles, sum_data_tiles

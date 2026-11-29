@@ -11,8 +11,6 @@ def test_initialized_objects():
         "BaseGrid",
         "RectGrid",
         "HexGrid",
-        "BoundedRectGrid",
-        "BoundedHexGrid",
         "mean",
         "sum",
         "count",

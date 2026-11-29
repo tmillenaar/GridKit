@@ -2,8 +2,7 @@ import numpy
 import pytest
 import shapely
 
-from gridkit import GridIndex, RectGrid
-from gridkit.hex_grid import BoundedHexGrid, HexGrid
+from gridkit import GridIndex, HexGrid, RectGrid
 
 
 def test_cell_size_init_raises():
@@ -247,82 +246,6 @@ def test_neighbours_preserves_leading_index_dimensions():
     result = grid.neighbours(index)
 
     assert result.index.shape == (2, 2, 6, 2)
-
-
-@pytest.mark.parametrize(
-    "shape, method, expected_result, expected_bounds",
-    (
-        (
-            "pointy",
-            "nearest",
-            [[2, 1], [2, 3], [4, 5], [6, 7]],
-            (-1.0, -1.7320508075688776, 1.0, 1.7320508075688776),
-        ),
-        (
-            "pointy",
-            "bilinear",
-            [
-                [1.08333333, 1.75],
-                [2.58333333, 3.25],
-                [3.91666667, 4.58333333],
-                [
-                    5.41666667,
-                    -827.66666667,
-                ],  # FIXME: outlier value artifact of nodata value of -9999. Nodata should not be taken into account
-            ],
-            (-1.0, -1.7320508075688776, 1.0, 1.7320508075688776),
-        ),
-        (
-            "flat",
-            "nearest",
-            [[0, 3], [0, 0], [1, 4], [1, 5]],
-            (-1.0, -0.8660254037844388, 1.0, 2.5980762113533165),
-        ),
-        (
-            "flat",
-            "bilinear",
-            [
-                [-3.85752650e03, -6.60020632e00],
-                [-2.69773379e03, 1.88397460e00],
-                [1.11417424e00, 3.80847549e00],
-                [-2.69684981e03, 3.03867513e00],
-            ],
-            (-1.0, -0.8660254037844388, 1.0, 2.5980762113533165),
-        ),
-    ),
-)
-def test_resample(
-    basic_bounded_flat_grid,
-    basic_bounded_pointy_grid,
-    shape,
-    method,
-    expected_result,
-    expected_bounds,
-):
-    new_grid = HexGrid(size=1)
-    grid = basic_bounded_flat_grid if shape == "flat" else basic_bounded_pointy_grid
-
-    resampled = grid.resample(new_grid, method=method)
-
-    numpy.testing.assert_allclose(resampled.data, expected_result)
-    numpy.testing.assert_allclose(resampled.bounds, expected_bounds)
-
-
-@pytest.mark.parametrize("shape", ["pointy", "flat"])
-def test_to_bounded(shape):
-    grid = HexGrid(size=1.5, shape=shape)
-    grid.crs = 4326
-    bounds = (1, 1, 5, 5)
-    bounds = grid.align_bounds(bounds)
-    result = grid.to_bounded(bounds)
-
-    assert isinstance(result, BoundedHexGrid)
-    assert result.data.shape == (4, 4)
-    assert grid.size == result.size
-    assert grid.crs.is_exact_same(result.crs)
-    assert bounds == result.bounds
-    assert grid.shape == result.shape
-    assert numpy.all(numpy.isnan(result.data))
 
 
 @pytest.mark.parametrize("shape", ["flat", "pointy"])
@@ -623,31 +546,6 @@ def test_anchor(target_loc, shape, in_place, starting_offset, rot, cell_element)
         numpy.testing.assert_allclose(grid.offset, starting_offset)
 
 
-@pytest.mark.parametrize(
-    "cell_element, expected_bounds, expected_data",
-    [
-        (
-            "centroid",
-            (-1.4, -1.448557158514987, 0.1, 2.448557158514987),
-            numpy.array([[1], [2], [5]]),
-        ),
-        (
-            "corner",
-            (-1.4, -2.3145825622994254, 0.1, 1.5825317547305484),
-            numpy.array([[2], [4], [6]]),
-        ),
-    ],
-)
-def test_anchor_bounded(
-    basic_bounded_pointy_grid, cell_element, expected_bounds, expected_data
-):
-    new_grid = basic_bounded_pointy_grid.anchor(
-        [0.1, 0.5], cell_element=cell_element, resample_method="nearest"
-    )
-    numpy.testing.assert_allclose(new_grid.data, expected_data)
-    numpy.testing.assert_allclose(new_grid.bounds, expected_bounds)
-
-
 @pytest.mark.parametrize("factor", [2, 9])
 @pytest.mark.parametrize("rotation", [-23.0, 0, 456])
 @pytest.mark.parametrize("offset", [(-2, 3), (0, 0), (0.1, -0.2)])
@@ -689,23 +587,3 @@ def test_subdivide(factor, rotation, offset, crs):
 
     # Make sure the rust implementation is the same
     assert subgrid._grid.equals(grid._grid.subdivide(factor))
-
-
-@pytest.mark.parametrize("shape", [(3, 2), (3, 4), (5, 5)])
-@pytest.mark.parametrize("cell_shape", ["flat", "pointy"])
-def test_auto_bound_init(shape, cell_shape):
-    data = numpy.ones(shape)
-    grid = BoundedHexGrid(data, shape=cell_shape)
-
-    numpy.testing.assert_allclose(grid.bounds[0], 0)
-    numpy.testing.assert_allclose(grid.bounds[1], 0)
-    if cell_shape == "flat":
-        numpy.testing.assert_allclose(grid.height, shape[1])
-        numpy.testing.assert_allclose(grid.width, shape[0])
-        numpy.testing.assert_allclose(grid.bounds[2] / grid.dx, shape[0])
-        numpy.testing.assert_allclose(grid.bounds[3] / grid.dy, shape[1])
-    else:
-        numpy.testing.assert_allclose(grid.height, shape[0])
-        numpy.testing.assert_allclose(grid.width, shape[1])
-        numpy.testing.assert_allclose(grid.bounds[2] / grid.dx, shape[1])
-        numpy.testing.assert_allclose(grid.bounds[3] / grid.dy, shape[0])

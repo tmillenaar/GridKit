@@ -2,8 +2,7 @@ import numpy
 import pytest
 import shapely
 
-from gridkit import GridIndex, HexGrid
-from gridkit.rect_grid import BoundedRectGrid, RectGrid
+from gridkit import GridIndex, HexGrid, RectGrid
 
 
 def test_cell_size_init():
@@ -132,89 +131,6 @@ def test_crs(adjust_rotation):
     numpy.testing.assert_allclose(new_grid.dx, expected_dx)
     numpy.testing.assert_allclose(new_grid.dy, expected_dy)
     numpy.testing.assert_allclose(new_grid.offset, (expected_dx / 2, expected_dy / 2))
-
-
-@pytest.mark.parametrize(
-    "index,expected_np_id,expected_value",
-    [  # note, numpy id is in y,x
-        [(0, 0), ([2, 1]), 7],
-        [
-            [(-1, 1), (1, -2)],  # index
-            [(1, 4), (0, 2)],  # expected_np_id in [(y0, y1), (x0,x1)]
-            [3, 14],  # expected_value
-        ],
-    ],
-)
-def test_grid_id_to_numpy_id(
-    basic_bounded_rect_grid, index, expected_np_id, expected_value
-):
-    grid = basic_bounded_rect_grid
-
-    result = grid.grid_id_to_numpy_id(index)
-    numpy.testing.assert_almost_equal(result, expected_np_id)
-    numpy.testing.assert_almost_equal(grid.data[result[0], result[1]], expected_value)
-
-
-def test_grid_id_to_numpy_id_nd(basic_bounded_rect_grid):
-    grid = basic_bounded_rect_grid
-    index = [[[1, 2], [1, 2]]]
-    result = grid.grid_id_to_numpy_id(index)
-    numpy.testing.assert_allclose(grid.data[result], grid.value(index))
-
-
-@pytest.mark.parametrize(
-    "np_index,expected_grid_id",
-    [  # note, numpy id is in y,x
-        [(2, 1), (0, 0)],
-        [
-            [(1, 4), (0, 2)],  # np_index
-            [(-1, 1), (1, -2)],  # expected_grid_id in [(y0, y1), (x0,x1)]
-        ],
-    ],
-)
-def test_numpy_id_to_grid_id(basic_bounded_rect_grid, np_index, expected_grid_id):
-    grid = basic_bounded_rect_grid
-    result = grid.numpy_id_to_grid_id(np_index)
-
-    numpy.testing.assert_almost_equal(result, expected_grid_id)
-    numpy.testing.assert_almost_equal(
-        grid.data[np_index[0], np_index[1]], grid.value(result)
-    )
-
-
-def test_nodata_value(basic_bounded_rect_grid):
-    grid = basic_bounded_rect_grid
-    grid.nodata_value = None
-
-    # test no data are nodata
-    assert grid.nodata_value is None
-    assert grid.nodata() is None
-
-    # test only one value is nodata
-    grid.nodata_value = 6
-    numpy.testing.assert_allclose(grid.nodata(), [-1, 0])
-
-    # test all values are nodata
-    grid = grid.update(numpy.ones((grid.height, grid.width)))
-    assert grid.nodata_value == 6  # make sure nodata is inhertied after update
-    grid.nodata_value = 1
-    numpy.testing.assert_allclose(
-        grid.nodata(), grid.cells_in_bounds(grid.bounds).ravel()
-    )
-
-
-@pytest.mark.parametrize("method", ["nearest", "linear", "cubic"])
-def test_interp_nodata(basic_bounded_rect_grid, method):
-    grid = basic_bounded_rect_grid.copy()
-    grid.data[1:4, 0:4] = grid.nodata_value
-    result_grid = grid.interp_nodata(method=method)
-
-    if method == "nearest":
-        numpy.testing.assert_allclose(
-            result_grid, numpy.vstack([3 * [[0, 1, 2]], 2 * [[12, 13, 14]]])
-        )
-    else:
-        numpy.testing.assert_allclose(result_grid, basic_bounded_rect_grid)
 
 
 @pytest.mark.parametrize("depth", list(range(1, 7)))
@@ -358,22 +274,6 @@ def test_neighbours_multiple_indices(
         [-1, 0], connect_corners=connect_corners, include_selected=include_selected
     )
     numpy.testing.assert_allclose(neighbours_one_point, expected_cell_ids[0])
-
-
-def test_to_bounded():
-    grid = RectGrid(dx=1.5, dy=1.5)
-    grid.crs = 4326
-    bounds = (1, 1, 5, 5)
-    bounds = grid.align_bounds(bounds)
-    result = grid.to_bounded(bounds)
-
-    assert isinstance(result, BoundedRectGrid)
-    assert result.data.shape == (4, 4)
-    assert grid.dx == result.dx
-    assert grid.dy == result.dy
-    assert grid.crs.is_exact_same(result.crs)
-    assert bounds == result.bounds
-    assert numpy.all(numpy.isnan(result.data))
 
 
 def test_to_shapely():
@@ -617,31 +517,6 @@ def test_anchor(target_loc, in_place, starting_offset, rot, cell_element):
         numpy.testing.assert_allclose(grid.offset, starting_offset)
 
 
-@pytest.mark.parametrize(
-    "cell_element, expected_bounds, expected_data",
-    [
-        (
-            "centroid",
-            (-0.4, -2.0, 1.6, 3.0),
-            numpy.array([[1, 2], [4, 5], [7, 8], [10, 11], [13, 14]]),
-        ),
-        (
-            "corner",
-            (-0.9, -1.5, 1.1, 2.5),
-            numpy.array([[0, 1], [3, 4], [6, 7], [9, 10]]),
-        ),
-    ],
-)
-def test_anchor_bounded(
-    basic_bounded_rect_grid, cell_element, expected_bounds, expected_data
-):
-    new_grid = basic_bounded_rect_grid.anchor(
-        [0.1, 0.5], cell_element=cell_element, resample_method="nearest"
-    )
-    numpy.testing.assert_allclose(new_grid.data, expected_data)
-    numpy.testing.assert_allclose(new_grid.bounds, expected_bounds)
-
-
 @pytest.mark.parametrize("factor", [2, 9])
 @pytest.mark.parametrize("rotation", [-23.0, 0, 456])
 @pytest.mark.parametrize("offset", [(-2, 3), (0, 0), (0.1, -0.2)])
@@ -716,16 +591,3 @@ def test_init_multiple_sizes_error():
 
     with pytest.raises(ValueError):
         grid = RectGrid()
-
-
-@pytest.mark.parametrize("shape", [(3, 2), (3, 4), (5, 5)])
-def test_auto_bound_init(shape):
-    data = numpy.ones(shape)
-    grid = BoundedRectGrid(data)
-
-    numpy.testing.assert_allclose(grid.bounds[0], 0)
-    numpy.testing.assert_allclose(grid.bounds[1], 0)
-    numpy.testing.assert_allclose(grid.height, shape[0])
-    numpy.testing.assert_allclose(grid.width, shape[1])
-    numpy.testing.assert_allclose(grid.bounds[2] / grid.dx, shape[1])
-    numpy.testing.assert_allclose(grid.bounds[3] / grid.dy, shape[0])

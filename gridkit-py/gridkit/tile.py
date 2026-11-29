@@ -720,9 +720,8 @@ class DataTile(Tile):
 
         See also
         --------
-        :py:meth:`.BoundedGrid.resample`
-        :py:meth:`.BoundedGrid.interpolate`
-        :py:meth:`.interp_from_points`
+        :meth:`.BaseGrid.interp_from_points`
+        :meth:`.DataTile.interpolate`
         """
         points = numpy.array(points)
         values = numpy.array(values)
