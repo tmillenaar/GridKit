@@ -1,86 +1,31 @@
 Roadmap
 =======
 
-This page provides an overview of the major themes in GridKit's development.
-Each of these topics fits in the vision of what the package is meant to become.
-These items are estimated to requires a significant amount of effort to implement.
+As of release 2.0.0, there are no major features that require a roadmap.
+I set out to create an API that would simplify working with triangular, rectangular and hexagonal cell shapes.
+Tiles can be used to refer to chunks on these grids and DataTiles can be used to associate raster data with these areas.
+The API is centered around queries for many cells at once, and is made performant with a rust backend that can
+divide the work over multiple CPU cores. All of these milestones are now largely implemented.
 
-This page is meant to give a rough overview.
-For these items, there is no time estimation and there are no guarantees a topic on this page will make it in the package.
-Unexpected issues may prevent the adoption of this feature.
+To this end, the primary goals of this project have ben achieved. That is not to say it is done, but only that there
+are no major milestones left at the moment.
 
-A topic not being on this page, naturally, does not exclude it from possible adoption.
-Smaller topics are not on this page and recommendations for new features can be made in the `issue tracker <https://github.com/tmillenaar/GridKit/issues>`_.
+Currently the API is being kept rather general, and domain specific features can be implemented
+while using GridKit, but they will not be made part of the package. Previousely, the roadmap mentioned pathfinding,
+as well as FFT and convolutions. These have been scrapped because they are too domain specific. Aggregations
+were also on the roadmap, but can be achieved by making use of other packages, like Polars, Pandas or Dask (see
+examples :ref:`aggregate_dask.py <example aggregate_dask>` and :ref:`aggregate.py <example aggregate>`).
+I therefore do not feel the pressing need to implement my own aggregation flavour at this moment.
 
-On the roadmap
------------------------
-
-Hexagonal and triangular cells
-""""""""""""""""""""""""""""""
-Rectangular grids are far from the only types of grids that can tile the plane.
-However, there are only three types of primitive shapes that can tile the plane without the need of a second shape to make it fit.
-These shapes are triangles, rectangles and hexagons.
-In GridKit, these three shapes should be supported.
-Combinations of shapes that tile the plane come in an infinite veriety.
-While these can yield interesting patterns, for practical purposes GridKit will only support single shapes that tile the plane.
-
-
-Sparse data grids
-"""""""""""""""""
-The most common way to store rasters is as a 2D-array.
-This is also the way the data of the grid is stored in GridKit, through the ``BoundedGrid`` mixin.
-This approach makes sense for continuous datasets, possibly with a nodata value here and there.
-However, this approach does not lend itself well for sparse data sets.
-To store sparse data, it is a lot more memory efficient to store a list of cell IDs along with a list of values.
-Any cell not in this list will be considered to contain no data.
-A new `SparseGrid` can be created alongside the ``BoundedGrid`` to store sparse data.
-Some operations will only work on bounded data, like convolutions for example.
-Other operations are more suitable for sparse data, like aggregation and possibly A* pathfinding.
-Some operations (such as aggregation) might get the keyword argument '`sparse`', specifying whether a sparse or bounded grid is to be returned. 
+Sparse data grids were also mentioned on the roadmap, which to me still seems to have the strongest case to
+be implemented someday. For now though, the :class:`.GridIndex` class gets us rather far. By storing grid indices
+and arrays, maybe even in a table format like Pandas, would cover a lot of cases that would benefit from sparse grids.
+However, if you have a good elevator-pitch for why we would in fact want native support for sparse grids, please
+start a GitHub issue.
 
 
-Aggregation
-"""""""""""
-There are several ways of converting a dataset of points to a grid.
-Currently, only interpolation is supported.
-Another method is aggregation, where all points contained within the same cell are `aggregated`, or combined.
-There are of course multiple ways by which these points can be combined.
-The value of the operation is then stored on that grid cell.
-
-Common operations when aggregating are:
-
- * count (number of points in cell)
- * mean
- * standard deviation
- * `n` th percentile
-
-
-FFT and convolutions
-""""""""""""""""""""
-The most common image processing operations use Fast Fourier Transforms (FFT) and/or convolutions.
-In fact, a convolution `can be done through the use of an FFT <https://en.wikipedia.org/wiki/Convolution_theorem>`_.
-While GridKit is not trying to be an image processing library, these operations can be very powerful.
-For rectangular grids, `numpy.fft.fft2 <https://numpy.org/doc/stable/reference/generated/numpy.fft.fft2.html>`_ and 
-`scipy.fft.fft2 <https://docs.scipy.org/doc/scipy/reference/generated/scipy.fft.fft2.html>`_ can be used to determine the FFT.
-Hence there is no real need to implement this directly into gridkit.
-However, when hexagonal grids are implemented, these approaches cannot be used.
-Algorithms for the `Hexagonal Fast Fourier Transform (HFFT) <https://en.wikipedia.org/wiki/Hexagonal_fast_Fourier_transform>`_ have been devised.
-This can be implemented in gridkit to allow for basic image processing on hexagonal grids.
-Because of the hexagonal grids better represend curves, and each neighbour is equidistant, image processing on hexagonal data can be beneficial.
-
-
-Pathfinding
-"""""""""""
-Pathfinding is a common usecase for grids and is not currently part of GridKit.
-Adding a weighted A* pathfinding algorithm only makes sense.
-Other pathfinding algorithm could be added too, but A* would be a good start.
-It is a general algorithm that could be performed on grids of different shapes.
-The obstacles could be defined either as bounded or sparse data, see the section on Sparse Data Grids.
-
-
-
-Not on the Roadmap
-------------------
+Not on the Roadmap (original section)
+-------------------------------------
 
 Some operations make sense for grids, but are not on the roadmap for GridKit.
 Sometimes this is simply because it has not been considered yet,
@@ -98,6 +43,9 @@ An example would be storing temperature values in a cell and flux at the edges.
 While there is clear value in this feature, it is a large effort to develop this and, more importantly, a lot harder to maintain.
 Every new feature would have to work on cells, edges and vertices, or specifically exclude a data type and yield the appropriate error.
 
+Instead, it is suggested to create a second grid, offset by half a cellsize, where the centroids of the second grid alight
+exactly with the vertices of the original grid. A similar approach can be used to make another grid align with the cell corners.
+To make this easy, take a look at the :meth:`.BaseGrid.anchor` method.
 
 Irregualr grids
 """""""""""""""
@@ -105,5 +53,5 @@ Not all grids are regular grids. Irregular grids often are grids where the cell 
 This approach, does not match with the architecture of GridKit's implementation.
 Implementations involving irregualr grids need to store the information of each cell, such as the location of the vertices.
 In GridKit, the location of a cell is inferred, not stored.
-This is possible because the cell distribution of a regular grid is predicatable.
-
+This is possible because the cell distribution of a regular grid is predicatable. Irregualr grids would break this
+fundamental assumption and therefore are not a good fit for this package.
