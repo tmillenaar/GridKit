@@ -979,46 +979,86 @@ impl PyO3Tile {
         tile_to_sample: PyO3DataTile,
     ) -> PyResult<PyObject> {
         let result = match tile_to_sample {
-            PyO3DataTile::F64(source) => Py::new(py, PyO3DataTileF64 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::F32(source) => Py::new(py, PyO3DataTileF32 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::I64(source) => Py::new(py, PyO3DataTileI64 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::I32(source) => Py::new(py, PyO3DataTileI32 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::I16(source) => Py::new(py, PyO3DataTileI16 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::I8(source) => Py::new(py, PyO3DataTileI8 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::U64(source) => Py::new(py, PyO3DataTileU64 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::U32(source) => Py::new(py, PyO3DataTileU32 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::U16(source) => Py::new(py, PyO3DataTileU16 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::U8(source) => Py::new(py, PyO3DataTileU8 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
+            PyO3DataTile::F64(source) => Py::new(
+                py,
+                PyO3DataTileF64 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::F32(source) => Py::new(
+                py,
+                PyO3DataTileF32 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::I64(source) => Py::new(
+                py,
+                PyO3DataTileI64 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::I32(source) => Py::new(
+                py,
+                PyO3DataTileI32 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::I16(source) => Py::new(
+                py,
+                PyO3DataTileI16 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::I8(source) => Py::new(
+                py,
+                PyO3DataTileI8 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::U64(source) => Py::new(
+                py,
+                PyO3DataTileU64 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::U32(source) => Py::new(
+                py,
+                PyO3DataTileU32 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::U16(source) => Py::new(
+                py,
+                PyO3DataTileU16 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::U8(source) => Py::new(
+                py,
+                PyO3DataTileU8 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
         };
         Ok(result)
     }
@@ -1793,7 +1833,7 @@ fn count_data_tiles<'py>(py: Python<'py>, data_tiles: &PyList) -> PyResult<PyO3D
         PyO3DataTile::U8(pyo3_tile) => pyo3_tile._tile._grid.to_owned(),
     };
 
-    let combined_tile = tile::sum_data_tiles(&tiles_as_coverage);
+    let combined_tile = tile::count_data_tiles(&tiles_as_coverage);
 
     let _tile = PyO3Tile {
         _grid: pyo3_grid.clone(),
