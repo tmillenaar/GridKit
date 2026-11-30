@@ -48,7 +48,7 @@ class RectGrid(BaseGrid):
     --------
     :class:`.TriGrid`
     :class:`.HexGrid`
-    :class:`.BoundedRectGrid`
+    ``BoundedRectGrid``
 
     """
 
@@ -198,16 +198,6 @@ class RectGrid(BaseGrid):
         self._dx = value
         self._dy = value
         self._grid = self._update_inner_grid(dx=value, dy=value)
-
-    def to_bounded(self, bounds, fill_value=numpy.nan):
-        _, shape = self.cells_in_bounds(bounds, return_cell_count=True)
-        data = numpy.full(shape=shape, fill_value=fill_value)
-        return self.bounded_cls(
-            data=data,
-            bounds=bounds,
-            nodata_value=fill_value,
-            crs=self.crs,
-        )
 
     @validate_index
     def relative_neighbours(
@@ -584,9 +574,9 @@ class RectGrid(BaseGrid):
 
         Methods:
 
-        :meth:`.BoundedRectGrid.to_crs`
+        ``BoundedRectGrid.to_crs``
         :meth:`.HexGrid.to_crs`
-        :meth:`.BoundedHexGrid.to_crs`
+        ``BoundedHexGrid.to_crs``
 
         """
         if self.crs is None:

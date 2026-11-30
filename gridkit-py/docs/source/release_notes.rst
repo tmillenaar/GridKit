@@ -7,8 +7,22 @@ This is the changelog, showing the evolution of GridKit over time.
 
 
 Version 2.0.0 (November 27, 2026)
---------------------------------
+---------------------------------
 Breaking changes
+ - Bounded grids have been removed. ``BoundedGrid``, ``BoundedRectGrid``,
+   ``BoundedHexGrid`` and ``BoundedTriGrid`` are replaced by :class:`.DataTile`.
+   The main limitation was that bounded grids did not handle rotation well.
+   The DataTile implementation was meant to serve as a more generic way to
+   represent tiles of data, also allowing for rotations. We have had the
+   two implementations side by side for a while, but now it is time to retire
+   the bounded grids in order to simplify this package. That way we won't have
+   to support two different implementations that solve a similar purpose.
+   Create data tiles with :meth:`.Tile.to_data_tile`,
+   :meth:`.Tile.to_data_tile_with_value`,
+   :meth:`.DataTile.from_bounds_as_rect` (rectangular grids only), or
+   :meth:`.DataTile.from_interpolated_points`. Use :meth:`.Tile.get_grid` for
+   grid-level operations that are not exposed on the tile itself. See the
+   :doc:`migration_guide` for examples.
  - Accessing or assigning the ``grid`` attribute on a :class:`.Tile` or
    :class:`.DataTile` now raises a ``RuntimeError``. In v1.1.0 this was
    deprecated but still allowed. Use :meth:`.Tile.get_grid` to obtain a copy
@@ -19,13 +33,44 @@ Breaking changes
    last argument. It remains optional because the relative neighbours of a
    rectangular grid do not depend on the index; ``None`` is treated as
    ``[[0, 0]]``.
+ - :func:`.read_raster` now returns a :class:`.DataTile` instead of a
+   ``BoundedRectGrid``. :func:`.raster_to_data_tile` is now an alias for
+   :func:`.read_raster`, and the deprecated ``read_geotiff`` has been removed.
+ - :func:`.write_raster` now only accepts :class:`.DataTile`; writing bounded
+   grids is no longer supported.
+ - :func:`.count`, :func:`.sum` and :func:`.mean` no longer work with
+   ``BoundedGrid`` either.
+ - :meth:`.BaseGrid.interp_from_points` now returns a :class:`.DataTile`.
+   The resulting tile covers the cells containing the supplied points.
+ - ``Grid.to_bounded`` has been removed from :class:`.RectGrid`,
+   :class:`.HexGrid` and :class:`.TriGrid`. Use
+   :meth:`.DataTile.from_bounds_as_rect` for rectangular grids, or create a
+   :class:`.Tile` and call :meth:`.Tile.to_data_tile` or
+   :meth:`.Tile.to_data_tile_with_value`. The ``total_bounds`` function has
+   also been removed; use the tile's :meth:`.Tile.corners` instead.
+ - :class:`.DataTile` does not expose all bounded-grid attributes directly:
+   use :meth:`.DataTile.to_numpy` instead of ``.data``, and use
+   ``data_tile[...] = ...`` or :meth:`.DataTile.update` to modify values since
+   :meth:`.DataTile.to_numpy` returns a copy. Derive bounds from
+   :meth:`.Tile.corners`; there is no ``.bounds``, ``.width``, ``.height``,
+   ``.nr_cells`` or ``.cellsize`` on a DataTile. Use ``nx``/``ny``,
+   ``nx * ny`` and ``get_grid().dx``/``dy`` instead. ``.corners`` is a method
+   on Tile and DataTile, not a property.
+ - :meth:`.DataTile.crop` now takes a :class:`.Tile`; the bounded-grid
+   ``bounds_crs`` and ``buffer_cells`` arguments are not supported.
+
+Features
+ - :func:`.read_raster` now supports selecting a band with ``band=``.
 
 Fixes
  - Fixed an undefined variable in the error message of :meth:`.Tile.update`.
+ - :meth:`.BaseGrid.neighbours` and
+   :meth:`.BaseGrid.relative_neighbours` now reject ``depth < 1`` with a
+   ``ValueError`` and preserve the leading dimensions of ND index input.
 
 
 Version 1.1.0 (November 27, 2026)
---------------------------------
+---------------------------------
 Features
  - Added :meth:`.Tile.sample_nearest_from`, :meth:`.Tile.sample_bilinear_from` and
    :meth:`.Tile.sample_inverse_distance_from` to sample a :class:`.DataTile` at
@@ -121,7 +166,7 @@ Features
  - Fix offset having to be specified in (y,x) if for 'flat' HexGrids, now (x,y)
  - Add set_zoom_to_bounds option to :func:`.doc_utils.plot_polygons` to allow to turn it off
  - Add :func:`.io.raster_to_data_tile` for reading raster files as DataTiles
- - Allow :func:`.io.write_raster` to write both :class:`.BoundedRectGrid` as well as :class:`.DataTile`,
+ - Allow :func:`.io.write_raster` to write both ``BoundedRectGrid`` as well as :class:`.DataTile`,
    as long as the Data Tile is on a :class:`.RectGrid`
 
 Fixes
@@ -134,7 +179,7 @@ Deprecations
  - Remove 'filled' keyword argument from :func:`gridkit.doc_utils.plot_polygons` in favor of 'fill'
 
 Future Deprecations
- - All bounded grids (i.e. :class:`.BoundedTriGrid`, :class:`.BoundedRectGrid` and :class:`.BoundedHexGrid`) will be deprecated
+ - All bounded grids (i.e. ``BoundedTriGrid``, ``BoundedRectGrid`` and ``BoundedHexGrid``) will be deprecated
    in a future update. Defining an area by it's bounds becomes very ambiguous when the grid is rotated.
    DataTiles will fill this same role and do allow for rotation because they are defined by an origin and a width and a heigt.
    This turns out to work in more scenarios. Since the DataTile uses composition over inheritence whereas the bounded grids
@@ -220,7 +265,7 @@ Version 0.11.1 (June 01, 2024)
 ------------------------------
 
 Features
- - Add method ``anchor`` to Bounded Grids (grids with data) that resamples the data after shifting, see :meth:`.BoundedTriGrid.anchor`, :meth:`.BoundedRectGrid.anchor` and :meth:`.BoundedHexGrid.anchor`
+ - Add method ``anchor`` to Bounded Grids (grids with data) that resamples the data after shifting, see ``BoundedTriGrid.anchor``, ``BoundedRectGrid.anchor`` and ``BoundedHexGrid.anchor``
  - Shift nearby corner to specified location using ``cell_element="corner"`` in :meth:`.BaseGrid.anchor` and their bounded equavalents mentioned above
  - Add an easy method to access all important paramers defining the grid: :meth:`.BaseGrid.definition`
 
@@ -364,9 +409,9 @@ Misc
 Version 0.7.0 (February 04, 2024)
 ---------------------------------
 Features
- - Add :class:`.BoundedTriGrid`
- - Improved performance of linear resampling for :class:`.BoundedHexGrid`
- - "inverse_distance" interpolation method for :meth:`.BoundedGrid.resample` and :meth:`.BoundedGrid.interpolate`
+ - Add ``BoundedTriGrid``
+ - Improved performance of linear resampling for ``BoundedHexGrid``
+ - "inverse_distance" interpolation method for ``BoundedGrid.resample`` and ``BoundedGrid.interpolate``
 
 Fixes
  - Fixed incorrect cell returned for points in :meth:`.TriGrid.cell_at_point` near the cell edge
@@ -410,7 +455,7 @@ Features
  - Make return argument `shape` optional in :meth:`.BaseGrid.cells_in_bounds` by adding the `return_cell_shape` argument (default False)
  - Structure the :class:`.GridIndex` returned by :meth:`.BaseGrid.cells_in_bounds` in the shape of the grid (2D)
  - Now the return shape of :meth:`.BaseGrid.to_shapely` is the same as the input shape of the `index` argument (if `as_multipolygon` is `False`)
- - Allow :meth:`.BoundedRectGrid.centroid` to be called without specifying the `index` argument, use the cells in it's bounds by default
+ - Allow ``BoundedRectGrid.centroid`` to be called without specifying the `index` argument, use the cells in it's bounds by default
  - Better error when `index` is not supplied to `centroid` method on grids that are not bounded
 
 Misc
@@ -421,7 +466,7 @@ Misc
 Version 0.4.8 (September 18, 2023)
 ----------------------------------
 Features
- - Add methods :meth:`.RectGrid.to_bounded` and :meth:`.HexGrid.to_bounded` to turn an infinite grid into a bounded grid.
+ - Add methods ``RectGrid.to_bounded`` and ``HexGrid.to_bounded`` to turn an infinite grid into a bounded grid.
 
 Version 0.4.7 (September 10, 2023)
 ----------------------------------
@@ -429,8 +474,8 @@ Features
  - :meth:`~gridkit.index.concat` for combining :class:`.GridIndex` objects
 
 Documentation
- - Fixed problems related to slicing 'flat' :class:`.BoundedHexGrid` objects
- - Swap formerly incorrect :meth:`.BoundedHexGrid.height` and :meth:`.BoundedHexGrid.width` for 'flat' :class:`.BoundedHexGrid` objects
+ - Fixed problems related to slicing 'flat' ``BoundedHexGrid`` objects
+ - Swap formerly incorrect ``BoundedHexGrid.height`` and ``BoundedHexGrid.width`` for 'flat' ``BoundedHexGrid`` objects
  - Fixed nesting issue in menu navigation
  - Add colorbars to example :ref:`partial_overlap.py <example partial overlap>`
  - Simplify example :ref:`elevation_distribution_per_landcover.py <example elevation distribution landcover>`
@@ -444,12 +489,12 @@ CICD
 Version 0.4.6 (September 4, 2023)
 ---------------------------------
 Features
- - Make 'index' argument optional in :meth:`.BoundedGrid.value`
+ - Make 'index' argument optional in ``BoundedGrid.value``
 
 Documentation
  - Add example :ref:`partial_overlap.py <example partial overlap>`
  - Update the way docs are build in the :ref:`contributing guide <contributing>`
- - Improve docstring of :meth:`.BoundedGrid.value`
+ - Improve docstring of ``BoundedGrid.value``
 
 Version 0.4.5 (August 27, 2023)
 -------------------------------
@@ -478,13 +523,13 @@ Fixes
  - Fix ``to_crs`` on :class:`.HexGrid` and :class:`.RectGrid` (only worked on bounded equivalents)
 
 Documentation
- - Improved docstrings for ``to_crs`` on :class:`.BaseGrid`,  :class:`.HexGrid`,  :class:`.RectGrid`,  :class:`.BoundedHexGrid` and  :class:`.BoundedRectGrid`
+ - Improved docstrings for ``to_crs`` on :class:`.BaseGrid`,  :class:`.HexGrid`,  :class:`.RectGrid`,  ``BoundedHexGrid`` and  ``BoundedRectGrid``
  - Add docstrings to :func:`.read_raster` and :func:`.write_raster`
 
 Misc
- - Import :class:`.GridIndex`, :func:`.validate_index`, :class:`.BaseGrid`, :class:`.RectGrid`, :class:`.HexGrid`, :class:`.BoundedRectGrid` and :class:`.BoundedHexGrid` as part of gridkit to make for more convenient importing (eg `from gridkit import HexGrid`)
+ - Import :class:`.GridIndex`, :func:`.validate_index`, :class:`.BaseGrid`, :class:`.RectGrid`, :class:`.HexGrid`, ``BoundedRectGrid`` and ``BoundedHexGrid`` as part of gridkit to make for more convenient importing (eg `from gridkit import HexGrid`)
  - Move pytest and matplotlib requirements from requirements.txt to tests_require in setup.py
- - Rename :func:`.read_geotiff` to :func:`.read_raster`. The former will be deprecated in a future release.
+ - Rename ``read_geotiff`` to :func:`.read_raster`. The former will be deprecated in a future release.
 
 Version 0.4.1 (August 20, 2023)
 -------------------------------
@@ -507,8 +552,8 @@ Features
 Version 0.3.1 (July 23, 2023)
 -----------------------------
 Features
- - add :meth:`~gridkit.hex_grid.BoundedHexGrid.numpy_id_to_grid_id()` to :class:`~gridkit.hex_grid.BoundedHexGrid`
- - add :meth:`~gridkit.hex_grid.BoundedHexGrid.grid_id_to_numpy_id()` to :class:`~gridkit.hex_grid.BoundedHexGrid`
+ - add ``BoundedHexGrid.numpy_id_to_grid_id()`` to ``BoundedHexGrid``
+ - add ``BoundedHexGrid.grid_id_to_numpy_id()`` to ``BoundedHexGrid``
 
 Fixes
  - resolve shift in data when using comparisson and mathematical operators on BoudedHexGrid

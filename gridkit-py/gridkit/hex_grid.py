@@ -51,7 +51,7 @@ class HexGrid(BaseGrid):
     --------
     :class:`.TriGrid`
     :class:`.RectGrid`
-    :class:`.BoundedHexGrid`
+    ``BoundedHexGrid``
 
     """
 
@@ -254,17 +254,6 @@ class HexGrid(BaseGrid):
         See :meth:`.HexGrid.orientation`, shape is depercated but kept for backwards compatibility, will be removed in the future.
         """
         self.orientation = value
-
-    def to_bounded(self, bounds, fill_value=numpy.nan):
-        _, shape = self.cells_in_bounds(bounds, return_cell_count=True)
-        data = numpy.full(shape=shape, fill_value=fill_value)
-        return self.bounded_cls(
-            data=data,
-            bounds=bounds,
-            nodata_value=fill_value,
-            orientation=self.orientation,
-            crs=self.crs,
-        )
 
     @validate_index
     def relative_neighbours(
@@ -550,8 +539,8 @@ class HexGrid(BaseGrid):
         Methods:
 
         :meth:`.RectGrid.to_crs`
-        :meth:`.BoundedRectGrid.to_crs`
-        :meth:`.BoundedHexGrid.to_crs`
+        ``BoundedRectGrid.to_crs``
+        ``BoundedHexGrid.to_crs``
 
         """
         if self.crs is None:

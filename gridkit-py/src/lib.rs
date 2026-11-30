@@ -1833,7 +1833,15 @@ fn count_data_tiles<'py>(py: Python<'py>, data_tiles: &PyList) -> PyResult<PyO3D
         PyO3DataTile::U8(pyo3_tile) => pyo3_tile._tile._grid.to_owned(),
     };
 
-    let combined_tile = tile::count_data_tiles(&tiles_as_coverage);
+    // tiles_as_coverage already is either 0 or 1, respecting nodata values. Sum these instead of calling count
+    let mut combined_tile = tile::sum_data_tiles(&tiles_as_coverage);
+    // Where no input tile intersects the combined_tile, often in corners, there are nodata_values.
+    // Replace these with 0 as no coverage in this context is represented by a 0
+    for val in combined_tile.data.iter_mut() {
+        if data_tile::is_nodata_value(*val, combined_tile.nodata_value) {
+            *val = 0;
+        }
+    }
 
     let _tile = PyO3Tile {
         _grid: pyo3_grid.clone(),

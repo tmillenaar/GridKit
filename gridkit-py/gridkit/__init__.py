@@ -1,4 +1,4 @@
-from gridkit._statistical_functions import count, mean, sum, total_bounds
+from gridkit._statistical_functions import count, mean, sum
 from gridkit.base_grid import BaseGrid
 from gridkit.gridkit_rs import get_num_threads as _get_num_threads
 from gridkit.gridkit_rs import set_num_threads as _set_num_threads

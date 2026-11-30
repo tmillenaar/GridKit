@@ -28,12 +28,12 @@ While these can yield interesting patterns, for practical purposes GridKit will 
 Sparse data grids
 """""""""""""""""
 The most common way to store rasters is as a 2D-array.
-This is also the way the data of the grid is stored in GridKit, through the :class:`~gridkit.bounded_grid.BoundedGrid` mixin.
+This is also the way the data of the grid is stored in GridKit, through the ``BoundedGrid`` mixin.
 This approach makes sense for continuous datasets, possibly with a nodata value here and there.
 However, this approach does not lend itself well for sparse data sets.
 To store sparse data, it is a lot more memory efficient to store a list of cell IDs along with a list of values.
 Any cell not in this list will be considered to contain no data.
-A new `SparseGrid` can be created alongside the :class:`~gridkit.bounded_grid.BoundedGrid` to store sparse data.
+A new `SparseGrid` can be created alongside the ``BoundedGrid`` to store sparse data.
 Some operations will only work on bounded data, like convolutions for example.
 Other operations are more suitable for sparse data, like aggregation and possibly A* pathfinding.
 Some operations (such as aggregation) might get the keyword argument '`sparse`', specifying whether a sparse or bounded grid is to be returned. 

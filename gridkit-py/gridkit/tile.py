@@ -1042,7 +1042,7 @@ class DataTile(Tile):
 
         See also
         --------
-        :py:meth:`.BoundedGrid.resample`
+        ``BoundedGrid.resample``
         :py:meth:`.BaseGrid.interp_from_points`
         """
         if method == "nearest":
@@ -1103,12 +1103,12 @@ class DataTile(Tile):
             The keyword argument passed to the interpolation function corresponding to the specified `method`
         Returns
         -------
-        :class:`.BoundedGrid`
+        ``BoundedGrid``
             The interpolated values at the supplied points
 
         See also
         --------
-        :py:meth:`.BoundedGrid.interpolate`
+        ``BoundedGrid.interpolate``
         :py:meth:`.BaseGrid.interp_from_points`
 
         """
@@ -1248,7 +1248,7 @@ class DataTile(Tile):
 
         Returns
         -------
-        :class:`~.rect_grid.BoundedRectGrid`
+        ``BoundedRectGrid``
             A copy of the grid with modified cell spacing and bounds to match the specified CRS
 
         See also
@@ -1641,14 +1641,14 @@ def count_tiles(tiles):
         result_data_tiles_only = DataTile.from_pyo3_data_tile(
             tiles[0].get_grid(), pyo3_data_tile
         )
-
     if pyo3_tiles and pyo3_data_tiles:
         result = result_tiles_only + result_data_tiles_only
         # Note: After summation, nodata values are added in the corners where no tiles are present
         #       if the DataTiles do not have the exact same coverage as the supplied Tiles.
         #       Since we want a count to say 0 where no tile is present, we replace the nans
-        #       introduced by the summation with zeros.
-        result[~numpy.isfinite(result)] = 0
+        #       introduced by the summation with zeros. We do leave the nodata_value as is,
+        #       in this case, a value of 0 coverage is also data.
+        result[result.nodata_cells] = 0
         return result
     if pyo3_tiles:
         return result_tiles_only

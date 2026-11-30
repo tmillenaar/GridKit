@@ -33,7 +33,7 @@ fn is_nodata_value_f64(val: f64, nodata_value: f64) -> bool {
     val == nodata_value
 }
 
-fn is_nodata_value<
+pub fn is_nodata_value<
     T: Num + Clone + Copy + PartialEq + Bounded + ToPrimitive + FromPrimitive + PartialOrd + NumCast,
 >(
     val: T,

@@ -42,7 +42,7 @@ class TriGrid(BaseGrid):
     --------
     :class:`.RectGrid`
     :class:`.HexGrid`
-    :class:`.BoundedTriGrid`
+    ``BoundedTriGrid``
 
     """
 
@@ -326,16 +326,6 @@ class TriGrid(BaseGrid):
         )
         return GridIndex(result)
 
-    def to_bounded(self, bounds, fill_value=numpy.nan):
-        _, shape = self.cells_in_bounds(bounds, return_cell_count=True)
-        data = numpy.full(shape=shape, fill_value=fill_value)
-        return self.bounded_cls(
-            data=data,
-            bounds=bounds,
-            nodata_value=fill_value,
-            crs=self.crs,
-        )
-
     def to_crs(self, crs, location=(0, 0), adjust_rotation=False):
         """Transforms the Coordinate Reference System (CRS) from the current CRS to the desired CRS.
         This will update the cell size and the origin offset.
@@ -380,8 +370,8 @@ class TriGrid(BaseGrid):
         Methods:
 
         :meth:`.RectGrid.to_crs`
-        :meth:`.BoundedTriGrid.to_crs`
-        :meth:`.BoundedHexGrid.to_crs`
+        ``BoundedTriGrid.to_crs``
+        ``BoundedHexGrid.to_crs``
 
         """
         # FIXME: Here we determine the size, or the length of one of the sides of a cell.
