@@ -28,7 +28,7 @@ jobs:
         with:
           target: ${{ matrix.target }}
           args: --release --out dist --interpreter python3.10
-          sccache: "true"
+          sccache: "false"
           manylinux: auto
           working-directory: gridkit-py
         env:
@@ -61,7 +61,7 @@ jobs:
         with:
           target: ${{ matrix.target }}
           args: --release --out dist --interpreter python3.10
-          sccache: "true"
+          sccache: "false"
           working-directory: gridkit-py
         env:
           PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
@@ -92,7 +92,7 @@ jobs:
         with:
           target: ${{ matrix.target }}
           args: --release --out dist --interpreter python3.10
-          sccache: "true"
+          sccache: "false"
           working-directory: gridkit-py
         env:
           PYO3_USE_ABI3_FORWARD_COMPATIBILITY: "1"
