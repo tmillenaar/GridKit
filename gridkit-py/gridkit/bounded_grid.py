@@ -11,6 +11,7 @@ from pyproj import Transformer
 
 import gridkit
 from gridkit.base_grid import BaseGrid
+from gridkit.deprecation import warn_deprecated
 from gridkit.errors import AlignmentError, IntersectionError
 from gridkit.index import GridIndex, validate_index
 
@@ -19,6 +20,7 @@ class _BoundedGridMeta(type):
     """metaclass of the Raster class"""
 
     def __new__(cls, name, bases, namespace):
+        class_name = name
         # operators with a nan-base
         for op, as_idx in (
             (operator.mul, False),
@@ -78,7 +80,7 @@ class _BoundedGridMeta(type):
             (numpy.ma.argmin, "argmin"),
         ):
             namespace[name] = cls._gen_reduce_operator(op, as_idx=True)
-        return super().__new__(cls, name, bases, namespace)
+        return super().__new__(cls, class_name, bases, namespace)
 
     @staticmethod
     def _gen_operator(op, base_value=numpy.nan, as_idx=False):
@@ -282,8 +284,12 @@ class BoundedGrid(metaclass=_AbstractBoundedGridMeta):
         **kwargs,
     ) -> None:
 
-        warnings.warn(
-            "BoundedGrid is deprecated in favour of DataTile", DeprecationWarning
+        warn_deprecated(
+            f"{type(self).__name__} is deprecated and will be removed in GridKit v2.0.0. "
+            "Use DataTile instead; see the v2.0 migration guide for how to replace bounded grids. "
+            "To silence GridKit deprecation warnings, call gridkit.set_deprecation_warnings(False) "
+            "or set the environment variable GRIDKIT_DEPRECATION_WARNINGS=0.",
+            stacklevel=3,
         )
 
         if "rotation" in kwargs:
@@ -532,6 +538,10 @@ class BoundedGrid(metaclass=_AbstractBoundedGridMeta):
         :class:`numpy.ndarray`
             The values at the supplied `index` locations
         """
+        warn_deprecated(
+            "BoundedGrid.value() is deprecated and will be removed in GridKit v2.0.0. "
+            "Use DataTile.value() instead."
+        )
 
         if index is None:
             index = self.indices
@@ -583,11 +593,19 @@ class BoundedGrid(metaclass=_AbstractBoundedGridMeta):
         return values.reshape(index.shape)
 
     def nodata(self):
+        warn_deprecated(
+            "BoundedGrid.nodata() is deprecated and will be removed in GridKit v2.0.0. "
+            "Use DataTile.nodata_cells or DataTile.is_nodata() instead."
+        )
         if self.nodata_value is None:
             return None
         return self == self.nodata_value
 
     def percentile(self, value):
+        warn_deprecated(
+            "BoundedGrid.percentile() is deprecated and will be removed in GridKit v2.0.0. "
+            "Use DataTile.percentile() instead."
+        )
         return numpy.percentile(self, value)
 
     def _data_slice_from_bounds(self, bounds):
@@ -698,6 +716,10 @@ class BoundedGrid(metaclass=_AbstractBoundedGridMeta):
         :py:meth:`.BoundedGrid.resample`
         :py:meth:`.BaseGrid.interp_from_points`
         """
+        warn_deprecated(
+            "BoundedGrid.interpolate() is deprecated and will be removed in GridKit v2.0.0. "
+            "Use DataTile.interpolate() instead."
+        )
         if method == "nearest":
             new_ids = self.cell_at_point(sample_points)
             return self.value(new_ids)
@@ -798,6 +820,10 @@ class BoundedGrid(metaclass=_AbstractBoundedGridMeta):
         :py:meth:`.BoundedGrid.interpolate`
         :py:meth:`.BaseGrid.interp_from_points`
         """
+        warn_deprecated(
+            "BoundedGrid.resample() is deprecated and will be removed in GridKit v2.0.0. "
+            "Use DataTile.resample() instead."
+        )
         if self.crs is None or alignment_grid.crs is None:
             warnings.warn(
                 "`crs` not set for one or both grids. Assuming both grids have an identical CRS."

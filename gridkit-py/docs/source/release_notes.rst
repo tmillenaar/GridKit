@@ -6,8 +6,9 @@ Release notes
 This is the changelog, showing the evolution of GridKit over time.
 
 
-Version 1.1.0 (November 27, 2026)
---------------------------------
+Version 1.1.0 (December 1, 2026)
+---------------------------------
+
 Features
  - Added :meth:`.Tile.sample_nearest_from`, :meth:`.Tile.sample_bilinear_from` and
    :meth:`.Tile.sample_inverse_distance_from` to sample a :class:`.DataTile` at
@@ -57,7 +58,45 @@ Fixes
  - :meth:`.TriGrid.relative_neighbours` no longer has a default argument of None,
    which would result in an error when used.
 
-Future deprecations
+**Future deprecations**
+
+GridKit deprecation warnings use Python's ``warnings`` module and can be caught with
+``warnings.catch_warnings()``. Once the warnings have been reviewed they can be turned
+off for the rest of the session with :func:`.set_deprecation_warnings` (``False`` turns
+them off, ``None`` restores the default) or by setting the environment variable
+``GRIDKIT_DEPRECATION_WARNINGS=0``. :func:`.get_deprecation_warnings` returns whether
+they are currently enabled.
+
+ - The bounded grid classes ``BoundedGrid``, ``BoundedRectGrid``, ``BoundedHexGrid`` and
+   ``BoundedTriGrid`` are deprecated and will be removed in v2.0.0. Instantiating any of
+   them emits a ``DeprecationWarning``. Use :class:`.DataTile` instead. For rectangular
+   grids, :meth:`.DataTile.from_bounds_as_rect` is a direct replacement for
+   ``BoundedRectGrid``; for all grid types, create a :class:`.Tile` and call
+   :meth:`.Tile.to_data_tile` or :meth:`.Tile.to_data_tile_with_value`, or use
+   :meth:`.DataTile.from_interpolated_points`.
+ - Methods on the bounded grids that have a clear :class:`.DataTile` or :class:`.Tile`
+   successor emit a ``DeprecationWarning`` that names the replacement:
+    - ``.crop()`` -> :meth:`.DataTile.crop`
+    - ``.resample()`` -> :meth:`.DataTile.resample`
+    - ``.interpolate()`` -> :meth:`.DataTile.interpolate`
+    - ``.value()`` -> :meth:`.DataTile.value`
+    - ``.to_crs()`` -> :meth:`.DataTile.to_crs`
+    - ``.percentile()`` -> :meth:`.DataTile.percentile`
+    - ``.nodata()`` -> :attr:`.DataTile.nodata_cells` or :meth:`.DataTile.is_nodata`
+    - ``.grid_id_to_numpy_id()`` -> :meth:`.Tile.grid_id_to_tile_id`
+    - ``.numpy_id_to_grid_id()`` -> :meth:`.Tile.tile_id_to_grid_id`
+    - ``.anchor()`` -> anchor the grid with :meth:`.BaseGrid.anchor` and resample with :meth:`.DataTile.resample`.
+
+   Methods without a direct replacement, such as ``.assign()``
+   and ``.interp_nodata()``, will be removed together with the bounded grids; the
+   deprecation warning on initialization already covers them.
+ - The following functions related to bounded grids are deprecated and will be removed in
+   v2.0.0: :func:`.total_bounds`, ``read_geotiff`` (use :func:`.raster_to_data_tile`),
+   :meth:`.RectGrid.to_bounded`, :meth:`.HexGrid.to_bounded` and :meth:`.TriGrid.to_bounded`
+   (use :meth:`.DataTile.from_bounds_as_rect` or :meth:`.Tile.to_data_tile`). In v2.0.0
+   :func:`.read_raster` will return a :class:`.DataTile`, :func:`.write_raster` will no longer
+   accept bounded grids, :func:`.count`, :func:`.sum` and :func:`.mean` will no longer accept
+   them, and :meth:`.BaseGrid.interp_from_points` will return a :class:`.DataTile`.
  - Accessing or assigning the ``grid`` attribute on a :class:`.Tile` or
    :class:`.DataTile` is deprecated and emits a ``DeprecationWarning``. The
    attribute remains usable in v1.1.0, and assigning to it is no longer silently

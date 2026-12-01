@@ -8,6 +8,7 @@ from pyproj import Transformer
 from shapely.geometry import MultiPoint
 
 from gridkit.base_grid import BaseGrid
+from gridkit.deprecation import warn_deprecated
 from gridkit.errors import AlignmentError
 from gridkit.gridkit_rs import *
 from gridkit.hex_grid import HexGrid
@@ -155,20 +156,18 @@ class Tile:
 
     @property
     def grid(self):
-        warnings.warn(
+        warn_deprecated(
             "Accessing the 'grid' attribute directly on a Tile is deprecated and will raise an error in v2.0.0. "
             "Use .get_grid() to obtain a copy of the grid instead.",
-            DeprecationWarning,
             stacklevel=2,
         )
         return self._grid
 
     @grid.setter
     def grid(self, value):
-        warnings.warn(
+        warn_deprecated(
             "Setting the 'grid' attribute directly on a Tile is deprecated and will raise an error in v2.0.0. "
             "Use :meth:`.Tile.update()` (e.g. `my_tile.update(grid=my_new_grid)`) to set a new grid instead.",
-            DeprecationWarning,
             stacklevel=2,
         )
         self._grid = value
@@ -884,20 +883,18 @@ class DataTile(Tile):
 
     @property
     def grid(self):
-        warnings.warn(
+        warn_deprecated(
             "Accessing the 'grid' attribute directly on a DataTile is deprecated and will raise an error in v2.0.0. "
             "Use .get_grid() to obtain a copy of the grid instead.",
-            DeprecationWarning,
             stacklevel=2,
         )
         return self._grid
 
     @grid.setter
     def grid(self, value):
-        warnings.warn(
+        warn_deprecated(
             "Assigning to the 'grid' attribute on a DataTile is deprecated and will raise an error in v2.0.0. "
             "Consider calling .resample() to interpolate the values onto a different grid instead.",
-            DeprecationWarning,
             stacklevel=2,
         )
         self._grid = value

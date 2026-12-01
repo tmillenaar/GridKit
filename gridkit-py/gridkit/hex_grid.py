@@ -1,4 +1,3 @@
-import warnings
 from typing import Literal, Tuple
 
 import numpy
@@ -7,6 +6,7 @@ from shapely.geometry import Polygon
 
 from gridkit.base_grid import BaseGrid
 from gridkit.bounded_grid import BoundedGrid
+from gridkit.deprecation import warn_deprecated
 from gridkit.errors import AlignmentError, IntersectionError
 from gridkit.gridkit_rs import PyO3HexGrid, interp
 from gridkit.index import GridIndex, validate_index
@@ -75,9 +75,8 @@ class HexGrid(BaseGrid):
                 )
             else:
                 orientation = shape
-                warnings.warn(
-                    "'shape' has been renamed to 'orientation' and will be deprecated in a future version",
-                    DeprecationWarning,
+                warn_deprecated(
+                    "'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0."
                 )
         elif orientation is None:  # Set default
             orientation = "pointy"
@@ -258,6 +257,11 @@ class HexGrid(BaseGrid):
         self.orientation = value
 
     def to_bounded(self, bounds, fill_value=numpy.nan):
+        warn_deprecated(
+            "HexGrid.to_bounded() is deprecated and will be removed in GridKit v2.0.0. "
+            "Create a Tile and call Tile.to_data_tile() or Tile.to_data_tile_with_value() "
+            "to obtain a DataTile instead."
+        )
         _, shape = self.cells_in_bounds(bounds, return_cell_count=True)
         data = numpy.full(shape=shape, fill_value=fill_value)
         return self.bounded_cls(
@@ -816,9 +820,8 @@ class HexGrid(BaseGrid):
         if shape is not None:
             if orientation is None:
                 orientation = shape
-                warnings.warn(
-                    "'Shape' has been renamed to 'orientation' and will be removed in a future version.",
-                    DeprecationWarning,
+                warn_deprecated(
+                    "'Shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0."
                 )
             else:
                 raise ValueError(
@@ -883,9 +886,8 @@ class BoundedHexGrid(BoundedGrid, HexGrid):
                 )
             else:
                 orientation = shape
-                warnings.warn(
-                    "'shape' has been renamed to 'orientation' and will be deprecated in a future version",
-                    DeprecationWarning,
+                warn_deprecated(
+                    "'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0."
                 )
         elif orientation is None:  # Set default
             orientation = "pointy"
@@ -1003,6 +1005,10 @@ class BoundedHexGrid(BoundedGrid, HexGrid):
         raise NotImplementedError()
 
     def crop(self, new_bounds, bounds_crs=None, buffer_cells=0):
+        warn_deprecated(
+            "BoundedHexGrid.crop() is deprecated and will be removed in GridKit v2.0.0. "
+            "Use DataTile.crop() with a Tile instead."
+        )
         if bounds_crs is not None:
             bounds_crs = CRS.from_user_input(bounds_crs)
             transformer = Transformer.from_crs(bounds_crs, self.crs, always_xy=True)
@@ -1124,6 +1130,10 @@ class BoundedHexGrid(BoundedGrid, HexGrid):
         :meth:`.HexGrid.to_crs`
 
         """
+        warn_deprecated(
+            "BoundedHexGrid.to_crs() is deprecated and will be removed in GridKit v2.0.0. "
+            "Use DataTile.to_crs() instead."
+        )
         new_inf_grid = super(BoundedHexGrid, self).to_crs(crs)
         return self.resample(new_inf_grid, method=resample_method)
 
@@ -1140,6 +1150,10 @@ class BoundedHexGrid(BoundedGrid, HexGrid):
         :class:`~.index.GridIndex`
             The GridIndex representation of the cells
         """
+        warn_deprecated(
+            "BoundedHexGrid.numpy_id_to_grid_id() is deprecated and will be removed in "
+            "GridKit v2.0.0. Use DataTile.tile_id_to_grid_id() instead."
+        )
         centroid_topleft = (self.bounds[0] + self.dx / 2, self.bounds[3] - self.dy / 2)
         index_topleft = self.cell_at_point(centroid_topleft)
 
@@ -1169,6 +1183,10 @@ class BoundedHexGrid(BoundedGrid, HexGrid):
 
     @validate_index
     def grid_id_to_numpy_id(self, index):
+        warn_deprecated(
+            "BoundedHexGrid.grid_id_to_numpy_id() is deprecated and will be removed in "
+            "GridKit v2.0.0. Use DataTile.grid_id_to_tile_id() instead."
+        )
         if index.index.ndim > 2:
             raise ValueError(
                 "Cannot convert nd-index to numpy index. Consider flattening the index using `index.ravel()`"
@@ -1235,6 +1253,11 @@ class BoundedHexGrid(BoundedGrid, HexGrid):
 
         :meth:`.BaseGrid.anchor`
         """
+        warn_deprecated(
+            "BoundedHexGrid.anchor() is deprecated and will be removed in GridKit v2.0.0. "
+            "Anchor the grid with DataTile.get_grid().anchor() and resample the data with "
+            "DataTile.resample() instead."
+        )
         new_inf_grid = self.parent_grid.anchor(target_loc, cell_element, in_place=False)
         return self.resample(new_inf_grid, method=resample_method)
 
@@ -1251,9 +1274,8 @@ class BoundedHexGrid(BoundedGrid, HexGrid):
         if shape is not None:
             if orientation is None:
                 orientation = shape
-                warnings.warn(
-                    "'Shape' has been renamed to 'orientation' and will be removed in a future version.",
-                    DeprecationWarning,
+                warn_deprecated(
+                    "'Shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0."
                 )
             else:
                 raise ValueError(

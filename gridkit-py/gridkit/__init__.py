@@ -1,5 +1,6 @@
 from gridkit._statistical_functions import count, mean, sum, total_bounds
 from gridkit.base_grid import BaseGrid
+from gridkit.deprecation import get_deprecation_warnings, set_deprecation_warnings
 from gridkit.gridkit_rs import get_num_threads as _get_num_threads
 from gridkit.gridkit_rs import set_num_threads as _set_num_threads
 from gridkit.hex_grid import BoundedHexGrid, HexGrid

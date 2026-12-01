@@ -1,9 +1,10 @@
 import inspect
-import warnings
 from functools import wraps
 from typing import List, Tuple, Union
 
 import numpy
+
+from gridkit.deprecation import warn_deprecated
 
 
 def validate_index(func):
@@ -319,9 +320,8 @@ class GridIndex(metaclass=_IndexMeta):
 
             This property is deprecated in favor of :meth:`.GridIndex.index_1d`
         """
-        warnings.warn(
+        warn_deprecated(
             "'_1d_view' is deprecated in favor of 'index_1d'",
-            DeprecationWarning,
             stacklevel=2,
         )
         raveled_index = self.index.reshape((-1, 2))
@@ -517,9 +517,8 @@ class GridIndex(metaclass=_IndexMeta):
 
 def _nd_view(index):
     """Turn 1d-view into ndarray"""
-    warnings.warn(
+    warn_deprecated(
         "'_nd_view' is deprecated in favor of 'GridIndex.from_index_1d'",
-        DeprecationWarning,
         stacklevel=2,
     )
     if index.shape[0] == 0:  # return index if empty

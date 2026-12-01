@@ -5,6 +5,7 @@ import numpy
 import rasterio
 from pyproj import CRS, Transformer
 
+from gridkit.deprecation import warn_deprecated
 from gridkit.rect_grid import BoundedRectGrid, RectGrid
 from gridkit.tile import DataTile, Tile
 
@@ -39,9 +40,12 @@ def read_raster(
     --------
     :func:`.write_raster`
     """
-    warnings.warn(
-        "`read_raster` returns a BoudedRectGrid. This is now legacy but kept for backwards compatibility. In the future it will return a DataTile. For now it is recommended to use 'raster_to_data_tile()'.",
-        DeprecationWarning,
+    warn_deprecated(
+        "`read_raster` currently returns a BoundedRectGrid for backwards compatibility. "
+        "Returning a bounded grid is deprecated and will be removed in GridKit v2.0.0, "
+        "when this function will return a DataTile. Use 'raster_to_data_tile()' to obtain "
+        "a DataTile now.",
+        stacklevel=2,
     )
 
     with rasterio.open(path) as raster_file:
@@ -81,9 +85,11 @@ def read_raster(
 
 
 def read_geotiff(*args, bands=1, **kwargs):
-    """Deprecated, please refer to :func:`read_raster`"""
-    warnings.warn(
-        "gridkit's 'read_geotiff' has been replaced with 'read_raster' and will be removed in a future update."
+    """Deprecated, please refer to :func:`raster_to_data_tile`"""
+    warn_deprecated(
+        "gridkit's 'read_geotiff' has been replaced with 'raster_to_data_tile' "
+        "(or 'read_raster') and will be removed in GridKit v2.0.0.",
+        stacklevel=2,
     )
     return read_raster(*args, **kwargs)
 
@@ -187,6 +193,12 @@ def write_raster(data, path):
     if isinstance(data, DataTile):
         return _write_data_tile_to_raster(data, path)
     elif isinstance(data, BoundedRectGrid):
+        warn_deprecated(
+            "Writing a BoundedRectGrid with write_raster() is deprecated and will be "
+            "removed in GridKit v2.0.0. Convert the grid to a DataTile, for example with "
+            "DataTile.from_bounds_as_rect(), and write that instead.",
+            stacklevel=2,
+        )
         return _write_bounded_grid_to_raster(data, path)
     raise TypeError(f"Expected a DataTile or BoundedRectGrid, got: {type(grid)}")
 

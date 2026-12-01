@@ -9,6 +9,7 @@ import scipy
 import shapely
 from pyproj import CRS, Transformer
 
+from gridkit.deprecation import warn_deprecated
 from gridkit.gridkit_rs import shapes
 from gridkit.index import GridIndex, validate_index
 
@@ -624,10 +625,10 @@ class BaseGrid(metaclass=abc.ABCMeta):
         """
         if as_multipolygon is not None:
             if as_multipolygon is True:
-                warnings.warn(
+                warn_deprecated(
                     """The argument 'as_multipolygon' of method 'to_shapely()' is deprecated.
                     The function now always returns a Shapely object. If you have multiple shapes and want an iterable,
-                    call '.geoms' on the MultiPolygon.""",
+                    call '.geoms' on the MultiPolygon."""
                 )
             else:
                 raise RuntimeError(
@@ -677,6 +678,11 @@ class BaseGrid(metaclass=abc.ABCMeta):
         :py:meth:`.BoundedGrid.interpolate`
         :py:meth:`.DataTile.from_interpolated_points`
         """
+        warn_deprecated(
+            "BaseGrid.interp_from_points() currently returns a BoundedGrid. Returning a bounded "
+            "grid is deprecated and this method will return a DataTile in GridKit v2.0.0. "
+            "Use DataTile.from_interpolated_points() to obtain a DataTile now."
+        )
         points = numpy.array(points)
         values = numpy.array(values)
 

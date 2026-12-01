@@ -7,6 +7,7 @@ from pyproj import CRS, Transformer
 
 from gridkit.base_grid import BaseGrid
 from gridkit.bounded_grid import BoundedGrid
+from gridkit.deprecation import warn_deprecated
 from gridkit.errors import AlignmentError, IntersectionError
 from gridkit.gridkit_rs import PyO3RectGrid
 from gridkit.index import GridIndex, validate_index
@@ -202,6 +203,11 @@ class RectGrid(BaseGrid):
         self._grid = self._update_inner_grid(dx=value, dy=value)
 
     def to_bounded(self, bounds, fill_value=numpy.nan):
+        warn_deprecated(
+            "RectGrid.to_bounded() is deprecated and will be removed in GridKit v2.0.0. "
+            "Use DataTile.from_bounds_as_rect() for rectangular grids, or create a Tile "
+            "and call Tile.to_data_tile() or Tile.to_data_tile_with_value() instead."
+        )
         _, shape = self.cells_in_bounds(bounds, return_cell_count=True)
         data = numpy.full(shape=shape, fill_value=fill_value)
         return self.bounded_cls(
@@ -938,6 +944,10 @@ class BoundedRectGrid(BoundedGrid, RectGrid):
         raise NotImplementedError()
 
     def crop(self, new_bounds, bounds_crs=None, buffer_cells=0):
+        warn_deprecated(
+            "BoundedRectGrid.crop() is deprecated and will be removed in GridKit v2.0.0. "
+            "Use DataTile.crop() with a Tile instead."
+        )
         if bounds_crs is not None:
             bounds_crs = CRS.from_user_input(bounds_crs)
             transformer = Transformer.from_crs(bounds_crs, self.crs, always_xy=True)
@@ -1059,10 +1069,18 @@ class BoundedRectGrid(BoundedGrid, RectGrid):
         :meth:`.BoundedHexGrid.to_crs`
 
         """
+        warn_deprecated(
+            "BoundedRectGrid.to_crs() is deprecated and will be removed in GridKit v2.0.0. "
+            "Use DataTile.to_crs() instead."
+        )
         new_inf_grid = super(BoundedRectGrid, self).to_crs(crs)
         return self.resample(new_inf_grid, method=resample_method)
 
     def numpy_id_to_grid_id(self, np_index):
+        warn_deprecated(
+            "BoundedRectGrid.numpy_id_to_grid_id() is deprecated and will be removed in "
+            "GridKit v2.0.0. Use DataTile.tile_id_to_grid_id() instead."
+        )
         centroid_topleft = (self.bounds[0] + self.dx / 2, self.bounds[3] - self.dy / 2)
         index_topleft = self.cell_at_point(centroid_topleft)
         ids = numpy.array(
@@ -1072,6 +1090,10 @@ class BoundedRectGrid(BoundedGrid, RectGrid):
 
     @validate_index
     def grid_id_to_numpy_id(self, index):
+        warn_deprecated(
+            "BoundedRectGrid.grid_id_to_numpy_id() is deprecated and will be removed in "
+            "GridKit v2.0.0. Use DataTile.grid_id_to_tile_id() instead."
+        )
         if index.index.ndim > 2:
             raise ValueError(
                 "Cannot convert nd-index to numpy index. Consider flattening the index using `index.ravel()`"
@@ -1113,6 +1135,11 @@ class BoundedRectGrid(BoundedGrid, RectGrid):
 
         :meth:`.BaseGrid.anchor`
         """
+        warn_deprecated(
+            "BoundedRectGrid.anchor() is deprecated and will be removed in GridKit v2.0.0. "
+            "Anchor the grid with DataTile.get_grid().anchor() and resample the data with "
+            "DataTile.resample() instead."
+        )
         new_inf_grid = self.parent_grid.anchor(target_loc, cell_element, in_place=False)
         return self.resample(new_inf_grid, method=resample_method)
 
