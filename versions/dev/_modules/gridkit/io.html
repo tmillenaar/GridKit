@@ -84,6 +84,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../gridkit.html">gridkit</a></li>
       <li class="breadcrumb-item active">gridkit.io</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -101,6 +102,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">rasterio</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">CRS</span><span class="p">,</span> <span class="n">Transformer</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.rect_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoundedRectGrid</span><span class="p">,</span> <span class="n">RectGrid</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.tile</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataTile</span><span class="p">,</span> <span class="n">Tile</span>
 
@@ -137,9 +139,12 @@
 <span class="sd">    --------</span>
 <span class="sd">    :func:`.write_raster`</span>
 <span class="sd">    """</span>
-    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-        <span class="s2">"`read_raster` returns a BoudedRectGrid. This is now legacy but kept for backwards compatibility. In the future it will return a DataTile. For now it is recommended to use 'raster_to_data_tile()'."</span><span class="p">,</span>
-        <span class="ne">DeprecationWarning</span><span class="p">,</span>
+    <span class="n">warn_deprecated</span><span class="p">(</span>
+        <span class="s2">"`read_raster` currently returns a BoundedRectGrid for backwards compatibility. "</span>
+        <span class="s2">"Returning a bounded grid is deprecated and will be removed in GridKit v2.0.0, "</span>
+        <span class="s2">"when this function will return a DataTile. Use 'raster_to_data_tile()' to obtain "</span>
+        <span class="s2">"a DataTile now."</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">raster_file</span><span class="p">:</span>
@@ -182,9 +187,11 @@
 <div class="viewcode-block" id="read_geotiff">
 <a class="viewcode-back" href="../../api/gridkit.io.html#gridkit.io.read_geotiff">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_geotiff</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Deprecated, please refer to :func:`read_raster`"""</span>
-    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-        <span class="s2">"gridkit's 'read_geotiff' has been replaced with 'read_raster' and will be removed in a future update."</span>
+<span class="w">    </span><span class="sd">"""Deprecated, please refer to :func:`raster_to_data_tile`"""</span>
+    <span class="n">warn_deprecated</span><span class="p">(</span>
+        <span class="s2">"gridkit's 'read_geotiff' has been replaced with 'raster_to_data_tile' "</span>
+        <span class="s2">"(or 'read_raster') and will be removed in GridKit v2.0.0."</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
     <span class="p">)</span>
     <span class="k">return</span> <span class="n">read_raster</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 
@@ -291,6 +298,12 @@
     <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">DataTile</span><span class="p">):</span>
         <span class="k">return</span> <span class="n">_write_data_tile_to_raster</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
     <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">BoundedRectGrid</span><span class="p">):</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"Writing a BoundedRectGrid with write_raster() is deprecated and will be "</span>
+            <span class="s2">"removed in GridKit v2.0.0. Convert the grid to a DataTile, for example with "</span>
+            <span class="s2">"DataTile.from_bounds_as_rect(), and write that instead."</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="p">)</span>
         <span class="k">return</span> <span class="n">_write_bounded_grid_to_raster</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
     <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected a DataTile or BoundedRectGrid, got: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
 
@@ -453,6 +466,10 @@
       
         <li class="current">
           <a href="https://tmillenaar.github.io/GridKit/versions/dev/index.html">dev</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

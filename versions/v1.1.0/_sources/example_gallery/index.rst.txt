@@ -1,0 +1,580 @@
+:orphan:
+
+.. _example_gallery:
+
+Example Gallery
+---------------
+
+The examples listed here are intended to familiarize the reader with the workflow of GridKit,
+and to serve as inspiration regarding the types of problems that can be solved using GridKit.
+
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+.. _cell_centric_operations:
+
+Cell centric
+============
+
+These examples highlight operations where specific cells are targeted.
+
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Use a DEM to determine the downslope path from a point on the DEM to the edge.">
+
+.. only:: html
+
+  .. image:: /example_gallery/cell_centric_operations/images/thumb/sphx_glr_downslope_path_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/cell_centric_operations/downslope_path`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Downslope path</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Identify specific cells using other grids">
+
+.. only:: html
+
+  .. image:: /example_gallery/cell_centric_operations/images/thumb/sphx_glr_selecting_cells_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/cell_centric_operations/selecting_cells`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Cell selection using other grids</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="2D Diffusion on a HexGrid">
+
+.. only:: html
+
+  .. image:: /example_gallery/cell_centric_operations/images/thumb/sphx_glr_2d_diff_hex_anim_thumb.gif
+    :alt:
+
+  :doc:`/example_gallery/cell_centric_operations/2d_diff_hex_anim`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">2D Diffusion</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /example_gallery/cell_centric_operations/downslope_path
+   /example_gallery/cell_centric_operations/selecting_cells
+   /example_gallery/cell_centric_operations/2d_diff_hex_anim
+
+.. _grid_definitions:
+
+Grid definitions
+================
+
+These examples highlight the different ways grids can be constructed and manipulated.
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Animated visualization of grid rotation">
+
+.. only:: html
+
+  .. image:: /example_gallery/grid_definitions/images/thumb/sphx_glr_rotation_animation_thumb.gif
+    :alt:
+
+  :doc:`/example_gallery/grid_definitions/rotation_animation`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Rotation animation</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Rotation of grids">
+
+.. only:: html
+
+  .. image:: /example_gallery/grid_definitions/images/thumb/sphx_glr_rotated_grids_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/grid_definitions/rotated_grids`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Rotating grids</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Adjusting shapes and sizes">
+
+.. only:: html
+
+  .. image:: /example_gallery/grid_definitions/images/thumb/sphx_glr_hex_grids_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/grid_definitions/hex_grids`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Hexagon grids</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Convenient way to refer to a collection of cells in a grid.">
+
+.. only:: html
+
+  .. image:: /example_gallery/grid_definitions/images/thumb/sphx_glr_tiles_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/grid_definitions/tiles`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Grid Tiles</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Aligning different types of grids">
+
+.. only:: html
+
+  .. image:: /example_gallery/grid_definitions/images/thumb/sphx_glr_triangles_in_hexes_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/grid_definitions/triangles_in_hexes`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Triangles in hexagons</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /example_gallery/grid_definitions/rotation_animation
+   /example_gallery/grid_definitions/rotated_grids
+   /example_gallery/grid_definitions/hex_grids
+   /example_gallery/grid_definitions/tiles
+   /example_gallery/grid_definitions/triangles_in_hexes
+
+.. _patterns:
+
+Patterns created from regular grid interactions
+===============================================
+
+The following examples showcase patterns that can be created using regular grids.
+
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip=" This script is based on the example shown in game_of_life.py, but here a Hexagonal grid is used with slightly differnt rules. Here the 6 neighbours around a cell are used. The rules are:">
+
+.. only:: html
+
+  .. image:: /example_gallery/patterns/images/thumb/sphx_glr_hexagonal_automata_thumb.gif
+    :alt:
+
+  :doc:`/example_gallery/patterns/hexagonal_automata`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Cellular automata: Hexagonal automata</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="The so called &#x27;flower of life&#x27; is a type of &#x27;overlapping circles grid&#x27; seen in many cultures. While it is often constructed on a triangular grid, here I will show how to construct one using three hexagonal grids where their relative offsets and rotation are chosen deliberately to construct the desired pattern.">
+
+.. only:: html
+
+  .. image:: /example_gallery/patterns/images/thumb/sphx_glr_flower_of_life_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/patterns/flower_of_life`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Flower of life</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Cellular automata are a small set of rules relating to cells on a grid that can create complex patterns when applied repeatedly. There is a near infinite veriety of rules, but far and away the most well known set of rules is that of the so called Conway&#x27;s game of life. The setup is as follows: - The board is a 2d rectangular grid - The 8 neighbouring cells are considered, so this includes the diagonal neighbours - A cell has two possbile states: alive or dead">
+
+.. only:: html
+
+  .. image:: /example_gallery/patterns/images/thumb/sphx_glr_game_of_life_thumb.gif
+    :alt:
+
+  :doc:`/example_gallery/patterns/game_of_life`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Cellular automata: Conway's game of life</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /example_gallery/patterns/hexagonal_automata
+   /example_gallery/patterns/flower_of_life
+   /example_gallery/patterns/game_of_life
+
+.. _raster_operations:
+
+Raster operations
+=================
+
+These examples show how traditional raster data can be analysed and modified using GridKit.
+
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Operation using two raster bands">
+
+.. only:: html
+
+  .. image:: /example_gallery/raster_operations/images/thumb/sphx_glr_ndvi_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/raster_operations/ndvi`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">NDVI</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Merge rasters with different spatial extent">
+
+.. only:: html
+
+  .. image:: /example_gallery/raster_operations/images/thumb/sphx_glr_partial_overlap_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/raster_operations/partial_overlap`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Partial overlap</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Sample data from an existing DataTile onto other tiles with different resolutions and cell shapes.">
+
+.. only:: html
+
+  .. image:: /example_gallery/raster_operations/images/thumb/sphx_glr_sample_data_tiles_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/raster_operations/sample_data_tiles`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Sampling DataTiles with other tiles</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Transform a grid from one CRS to another">
+
+.. only:: html
+
+  .. image:: /example_gallery/raster_operations/images/thumb/sphx_glr_coordinate_transformations_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/raster_operations/coordinate_transformations`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Coordinate transformations</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Resample data from one grid onto another.">
+
+.. only:: html
+
+  .. image:: /example_gallery/raster_operations/images/thumb/sphx_glr_resampling_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/raster_operations/resampling`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Resampling</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Create an elevation histogram for a particular land cover">
+
+.. only:: html
+
+  .. image:: /example_gallery/raster_operations/images/thumb/sphx_glr_elevation_distribution_per_land_cover_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/raster_operations/elevation_distribution_per_land_cover`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Combining land cover and DEM</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /example_gallery/raster_operations/ndvi
+   /example_gallery/raster_operations/partial_overlap
+   /example_gallery/raster_operations/sample_data_tiles
+   /example_gallery/raster_operations/coordinate_transformations
+   /example_gallery/raster_operations/resampling
+   /example_gallery/raster_operations/elevation_distribution_per_land_cover
+
+.. _shape_interactions:
+
+Vector data interactions
+========================
+
+The following examples highlight the interactions between vector data and regular grids.
+
+
+
+.. raw:: html
+
+  <div id='sg-tag-list' class='sphx-glr-tag-list'></div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbnails">
+
+.. thumbnail-parent-div-open
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Group points into grid cells">
+
+.. only:: html
+
+  .. image:: /example_gallery/vector_synergy/images/thumb/sphx_glr_aggregate_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/vector_synergy/aggregate`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Aggregate from points</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Obtain the cells that intersect with vector geometries.">
+
+.. only:: html
+
+  .. image:: /example_gallery/vector_synergy/images/thumb/sphx_glr_intersect_geometries_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/vector_synergy/intersect_geometries`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Geometry intersections</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Fill a BoundedGrid based on point data">
+
+.. only:: html
+
+  .. image:: /example_gallery/vector_synergy/images/thumb/sphx_glr_interpolate_from_points_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/vector_synergy/interpolate_from_points`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Interpolate from points</div>
+    </div>
+
+
+.. raw:: html
+
+    <div class="sphx-glr-thumbcontainer" tooltip="Group points into grid cells in a tiled manner, using Dask.">
+
+.. only:: html
+
+  .. image:: /example_gallery/vector_synergy/images/thumb/sphx_glr_aggregate_dask_thumb.png
+    :alt:
+
+  :doc:`/example_gallery/vector_synergy/aggregate_dask`
+
+.. raw:: html
+
+      <div class="sphx-glr-thumbnail-title">Tiled aggregation from points with Dask</div>
+    </div>
+
+
+.. thumbnail-parent-div-close
+
+.. raw:: html
+
+    </div>
+
+
+.. toctree::
+   :hidden:
+
+   /example_gallery/vector_synergy/aggregate
+   /example_gallery/vector_synergy/intersect_geometries
+   /example_gallery/vector_synergy/interpolate_from_points
+   /example_gallery/vector_synergy/aggregate_dask
+
+
+.. only:: html
+
+  .. container:: sphx-glr-footer sphx-glr-footer-gallery
+
+    .. container:: sphx-glr-download sphx-glr-download-python
+
+      :download:`Download all examples in Python source code: example_gallery_python.zip </example_gallery/example_gallery_python.zip>`
+
+    .. container:: sphx-glr-download sphx-glr-download-jupyter
+
+      :download:`Download all examples in Jupyter notebooks: example_gallery_jupyter.zip </example_gallery/example_gallery_jupyter.zip>`
+
+
+.. only:: html
+
+ .. rst-class:: sphx-glr-signature
+
+    `Gallery generated by Sphinx-Gallery <https://sphinx-gallery.github.io>`_

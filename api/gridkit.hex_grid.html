@@ -6,21 +6,22 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>hex_grid &mdash; GridKit v1.0.1 documentation</title>
+  <title>hex_grid &mdash; GridKit v1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=d2d258e8" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-binder.css?v=f4aeca0c" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-dataframe.css?v=2082cf3c" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
 
   
-    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v1.0.1/api/gridkit.hex_grid.html" />
+    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/api/gridkit.hex_grid.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=d29a5c0e"></script>
+      <script src="../_static/documentation_options.js?v=0737924e"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -56,6 +57,7 @@
 <li class="toctree-l3"><a class="reference internal" href="gridkit._statistical_functions.html">_statistical_functions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.base_grid.html">base_grid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.bounded_grid.html">bounded_grid</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gridkit.deprecation.html">deprecation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.doc_utils.html">doc_utils</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.errors.html">errors</a></li>
 <li class="toctree-l3 current"><a class="current reference internal" href="#">hex_grid</a><ul>
@@ -69,6 +71,8 @@
 <li class="toctree-l3"><a class="reference internal" href="gridkit.tile.html">tile</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.tri_grid.html">tri_grid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.version.html">version</a></li>
+<li class="toctree-l3"><a class="reference internal" href="gridkit.html#gridkit.get_num_threads"><code class="docutils literal notranslate"><span class="pre">get_num_threads()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="gridkit.html#gridkit.set_num_threads"><code class="docutils literal notranslate"><span class="pre">set_num_threads()</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -525,7 +529,7 @@ try something akin to the following code snippet:</p>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">grid</span> <span class="o">=</span> <span class="n">HexGrid</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">new_grid</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">size</span><span class="o">/</span><span class="mi">2</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">anchor_point</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">cell_corners</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">])[</span><span class="mi">0</span><span class="p">]</span> <span class="c1"># take an arbitrary corner of the original grid</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">new_grid</span><span class="o">.</span><span class="n">anchor</span><span class="p">(</span><span class="n">anchor_point</span><span class="p">,</span> <span class="n">cell_element</span><span class="o">=</span><span class="s2">&quot;corner&quot;</span><span class="p">,</span> <span class="n">in_place</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="c1"># put corner of new grid on that of the old one</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">new_grid</span><span class="o">.</span><span class="n">anchor</span><span class="p">(</span><span class="n">anchor_point</span><span class="p">,</span> <span class="n">cell_element</span><span class="o">=</span><span class="s2">"corner"</span><span class="p">,</span> <span class="n">in_place</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="c1"># put corner of new grid on that of the old one</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">new_grid</span><span class="o">.</span><span class="n">size</span><span class="p">)</span>
 <span class="go">1.5</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">r</span> <span class="o">/</span> <span class="n">new_grid</span><span class="o">.</span><span class="n">r</span><span class="p">)</span>
@@ -995,7 +999,7 @@ such as an epsg integer (eg 4326), an authority string (eg “EPSG:4326”) or a
     }
   </style>
   <span class="rst-current-version" data-toggle="rst-current-version">
-    Version: v1.0.1
+    Version: v1.1.0
     <span class="fa fa-caret-down"></span>
   </span>
   <div class="rst-other-versions">
@@ -1008,7 +1012,11 @@ such as an epsg integer (eg 4326), an authority string (eg “EPSG:4326”) or a
         </li>
       
         <li class="current">
-          <a href="https://tmillenaar.github.io/GridKit/versions/v1.0.1/index.html">v1.0.1</a>   <--
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.0.1/index.html">v1.0.1</a> 
         </li>
       
         <li >

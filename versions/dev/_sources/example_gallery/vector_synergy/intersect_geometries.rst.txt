@@ -71,6 +71,13 @@ With that approach it might be worthwhile to call a `numpy.unique` on axis 0 aft
 
 
 
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    /tmp/gridkit_docs/dev/gridkit-py/examples/vector_synergy/intersect_geometries.py:43: DeprecationWarning: `read_raster` currently returns a BoundedRectGrid for backwards compatibility. Returning a bounded grid is deprecated and will be removed in GridKit v2.0.0, when this function will return a DataTile. Use 'raster_to_data_tile()' to obtain a DataTile now.
+      dem = read_raster("../../tests/data/alps_dem.tiff")
+
 
 
 
@@ -124,6 +131,13 @@ A plot showing DEM, the geometries (orange) and the selected cells (red) is then
    :class: sphx-glr-single-img
 
 
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    /tmp/gridkit_docs/dev/gridkit-py/examples/vector_synergy/intersect_geometries.py:57: DeprecationWarning: BoundedRectGrid.crop() is deprecated and will be removed in GridKit v2.0.0. Use DataTile.crop() with a Tile instead.
+      dem = dem.crop(water_bodies.total_bounds, bounds_crs=water_bodies.crs, buffer_cells=20)
+
 
 
 
@@ -155,7 +169,7 @@ A zoom-in of a section of the plot allows us to see more clearly what cells are 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.290 seconds)
+   **Total running time of the script:** (0 minutes 3.079 seconds)
 
 
 .. _sphx_glr_download_example_gallery_vector_synergy_intersect_geometries.py:

@@ -6,27 +6,117 @@ Release notes
 This is the changelog, showing the evolution of GridKit over time.
 
 
-Version 1.1.0 (Oktober 23, 2026)
-----------------------------
-Fixes
- -
-
-Performance
- - Skip rotation computations when rotation is 0
- -
+Version 1.1.0 (December 1, 2026)
+---------------------------------
 
 Features
- - Native parallelism with Rust's Rayon crate. This allows for faster processing of
-   operations involving large arrays of cells or points by splitting the work in
-   batches over multuple CPU cores. These threads are significantly lighter than
-   python processes and operates without the limitations of Python's GIL. The order
-   of the elements is preserved so there is no difference in output with respect to
-   single threaded execution.
--
+ - Added :meth:`.Tile.sample_nearest_from`, :meth:`.Tile.sample_bilinear_from` and
+   :meth:`.Tile.sample_inverse_distance_from` to sample a :class:`.DataTile` at
+   another tile's cell centroids. This allows for easy data sampling of tiles with a
+   different resolution, cell shape or rotation.
+ - Added :meth:`.Tile.upscale` and :meth:`.Tile.downscale` to subdivide or merge
+   cells while preserving the tile bounds and rotation. The corresponding methods
+   on :class:`.DataTile` raise an error because changing the tile dimensions would
+   require the data to be resampled.
+ - Added :meth:`.Tile.update` to create a modified copy of a tile. The
+   ``start_id``, ``nx`` and ``ny`` attributes are now writable as well.
+ - :meth:`.Tile.intersects` now compares the world-space bounds of the tiles
+   instead of the tile ids. This allows for intersections of tiles with different grids.
+ - Grid and :class:`.Tile` equality now compares the grid or tile attributes (cell
+   size, offset, rotation, orientation and tile geometry) instead of object
+   identity. In v1.0.1, two separately constructed but otherwise identical grids
+   or tiles compared unequal because identity was compared; now they compare
+   equal. Hashes are based on the same attributes, so equal grids and tiles also
+   have equal hashes. The CRS is not included in equality or hashing. Equality
+   uses a floating-point tolerance while hashing uses the exact stored values, and
+   grids and tiles are mutable; do not modify them while they are used as
+   dictionary keys or set members. :class:`.DataTile` keeps its existing
+   element-wise comparison behavior.
 
-Breaking changes
- - :meth:`.RectGrid.relative_neighbours` now requires an index as first argument,
-   to be consistent with the api of the other grid types
+Performance
+ - Native parallelism with Rust's Rayon crate. Operations on large arrays of cells
+   or points are split over multiple CPU cores, without the limitations of Python's
+   GIL. The order of the returned elements is preserved, so results are identical to
+   single-threaded execution. The number of worker threads can be inspected and
+   changed with :func:`.get_num_threads` and :func:`.set_num_threads`. By default
+   GridKit uses one thread for each CPU core on the host.
+ - Skip rotation computations when the grid rotation is zero.
+ - Optimized the hot loops and reduced temporary allocations for cell corner,
+   centroid, point and neighbourhood queries.
+
+Fixes
+ - :func:`.plot_polygons` now respects an explicitly supplied ``vmax`` instead of
+   normalizing by the maximum data value. This changes the rendered colors of plots
+   that pass both ``vmin`` and ``vmax``.
+ - :meth:`.Tile.overlap` now verifies that both tiles live on the same grid.
+ - Fixed synchronization issues between a tile's public grid, its geometry and the
+   methods that use it. Changes to a tile's grid are now reflected by its corners,
+   centroids and other cell queries.
+ - Fixed dtype handling in :func:`.sum_data_tiles` and :func:`.average_data_tiles`.
+ - :attr:`.TriGrid.definition` now includes ``orientation``, so a TriGrid can be
+   reconstructed correctly from its definition.
+ - :meth:`.TriGrid.relative_neighbours` no longer has a default argument of None,
+   which would result in an error when used.
+
+**Future deprecations**
+
+GridKit deprecation warnings use Python's ``warnings`` module and can be caught with
+``warnings.catch_warnings()``. Once the warnings have been reviewed they can be turned
+off for the rest of the session with :func:`.set_deprecation_warnings` (``False`` turns
+them off, ``None`` restores the default) or by setting the environment variable
+``GRIDKIT_DEPRECATION_WARNINGS=0``. :func:`.get_deprecation_warnings` returns whether
+they are currently enabled.
+
+ - The bounded grid classes ``BoundedGrid``, ``BoundedRectGrid``, ``BoundedHexGrid`` and
+   ``BoundedTriGrid`` are deprecated and will be removed in v2.0.0. Instantiating any of
+   them emits a ``DeprecationWarning``. Use :class:`.DataTile` instead. For rectangular
+   grids, :meth:`.DataTile.from_bounds_as_rect` is a direct replacement for
+   ``BoundedRectGrid``; for all grid types, create a :class:`.Tile` and call
+   :meth:`.Tile.to_data_tile` or :meth:`.Tile.to_data_tile_with_value`, or use
+   :meth:`.DataTile.from_interpolated_points`.
+ - Methods on the bounded grids that have a clear :class:`.DataTile` or :class:`.Tile`
+   successor emit a ``DeprecationWarning`` that names the replacement:
+    - ``.crop()`` -> :meth:`.DataTile.crop`
+    - ``.resample()`` -> :meth:`.DataTile.resample`
+    - ``.interpolate()`` -> :meth:`.DataTile.interpolate`
+    - ``.value()`` -> :meth:`.DataTile.value`
+    - ``.to_crs()`` -> :meth:`.DataTile.to_crs`
+    - ``.percentile()`` -> :meth:`.DataTile.percentile`
+    - ``.nodata()`` -> :attr:`.DataTile.nodata_cells` or :meth:`.DataTile.is_nodata`
+    - ``.grid_id_to_numpy_id()`` -> :meth:`.Tile.grid_id_to_tile_id`
+    - ``.numpy_id_to_grid_id()`` -> :meth:`.Tile.tile_id_to_grid_id`
+    - ``.anchor()`` -> anchor the grid with :meth:`.BaseGrid.anchor` and resample with :meth:`.DataTile.resample`.
+
+   Methods without a direct replacement, such as ``.assign()``
+   and ``.interp_nodata()``, will be removed together with the bounded grids; the
+   deprecation warning on initialization already covers them.
+ - The following functions related to bounded grids are deprecated and will be removed in
+   v2.0.0: :func:`.total_bounds`, ``read_geotiff`` (use :func:`.raster_to_data_tile`),
+   :meth:`.RectGrid.to_bounded`, :meth:`.HexGrid.to_bounded` and :meth:`.TriGrid.to_bounded`
+   (use :meth:`.DataTile.from_bounds_as_rect` or :meth:`.Tile.to_data_tile`). In v2.0.0
+   :func:`.read_raster` will return a :class:`.DataTile`, :func:`.write_raster` will no longer
+   accept bounded grids, :func:`.count`, :func:`.sum` and :func:`.mean` will no longer accept
+   them, and :meth:`.BaseGrid.interp_from_points` will return a :class:`.DataTile`.
+ - Accessing or assigning the ``grid`` attribute on a :class:`.Tile` or
+   :class:`.DataTile` is deprecated and emits a ``DeprecationWarning``. The
+   attribute remains usable in v1.1.0, and assigning to it is no longer silently
+   ignored, but direct access and assignment will raise an error in v2.0.0. Use
+   :meth:`.Tile.get_grid` to obtain a copy of the grid, :meth:`.Tile.update` to
+   replace it on a Tile, or :meth:`.DataTile.resample` to move data to a new grid
+   on a DataTile.
+ - Method :meth:`.RectGrid.relative_neighbours` has an index argument as the last
+   argument, whereas other grid types have it as the first argument. This will
+   be moved to the front to match the other grid types, but it will remain optional
+   for the rect-grid, as it does not actually matter for rect-grids, the relative
+   neighbours are the same regardless of index. This is just to have a consistent
+   API wiht the other grid types where this does matter.
+
+Examples
+ - Added an example script demonstrating sampling DataTiles with other tiles.
+ - Updated the Dask aggregation example to comply with newer Dask versions by
+   rebuilding the grid from serializable definition values inside each partition.
+ - Updated several example scripts to use :meth:`.Tile.get_grid` instead of the
+   deprecated ``grid`` attribute.
 
 
 Version 1.0.1 (July 9, 2025)

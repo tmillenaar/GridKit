@@ -84,6 +84,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../gridkit.html">gridkit</a></li>
       <li class="breadcrumb-item active">gridkit.base_grid</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -105,6 +106,7 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">shapely</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">CRS</span><span class="p">,</span> <span class="n">Transformer</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.gridkit_rs</span><span class="w"> </span><span class="kn">import</span> <span class="n">shapes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.index</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridIndex</span><span class="p">,</span> <span class="n">validate_index</span>
 
@@ -398,6 +400,9 @@
 <span class="sd">        :py:meth:`.HexGrid.relative_neighbours`</span>
 <span class="sd">        :py:meth:`.TriGrid.relative_neighbours`</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">depth</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"'depth' cannot be lower than 1"</span><span class="p">)</span>
+        <span class="n">original_shape</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">shape</span>
         <span class="n">index</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">index</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="k">if</span> <span class="n">index</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">index</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">index</span>
         <span class="p">)</span>
@@ -407,6 +412,7 @@
             <span class="n">connect_corners</span><span class="o">=</span><span class="n">connect_corners</span><span class="p">,</span>
             <span class="n">include_selected</span><span class="o">=</span><span class="n">include_selected</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="o">*</span><span class="n">original_shape</span><span class="p">,</span> <span class="o">*</span><span class="n">result</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]))</span>
         <span class="k">return</span> <span class="n">GridIndex</span><span class="p">(</span><span class="n">result</span><span class="p">)</span></div>
 
 
@@ -768,10 +774,10 @@
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">as_multipolygon</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">as_multipolygon</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
-                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="n">warn_deprecated</span><span class="p">(</span>
 <span class="w">                    </span><span class="sd">"""The argument 'as_multipolygon' of method 'to_shapely()' is deprecated.</span>
 <span class="sd">                    The function now always returns a Shapely object. If you have multiple shapes and want an iterable,</span>
-<span class="sd">                    call '.geoms' on the MultiPolygon."""</span><span class="p">,</span>
+<span class="sd">                    call '.geoms' on the MultiPolygon."""</span>
                 <span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
@@ -824,6 +830,11 @@
 <span class="sd">        :py:meth:`.BoundedGrid.interpolate`</span>
 <span class="sd">        :py:meth:`.DataTile.from_interpolated_points`</span>
 <span class="sd">        """</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"BaseGrid.interp_from_points() currently returns a BoundedGrid. Returning a bounded "</span>
+            <span class="s2">"grid is deprecated and this method will return a DataTile in GridKit v2.0.0. "</span>
+            <span class="s2">"Use DataTile.from_interpolated_points() to obtain a DataTile now."</span>
+        <span class="p">)</span>
         <span class="n">points</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
         <span class="n">values</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
 
@@ -902,7 +913,10 @@
         <span class="k">return</span> <span class="kc">False</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__ne__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
-        <span class="k">return</span> <span class="ow">not</span> <span class="bp">self</span> <span class="o">==</span> <span class="n">other</span></div>
+        <span class="k">return</span> <span class="ow">not</span> <span class="bp">self</span> <span class="o">==</span> <span class="n">other</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="fm">__hash__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">hash</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_grid</span><span class="p">)</span></div>
 
 </pre></div>
 
@@ -945,6 +959,10 @@
       
         <li class="current">
           <a href="https://tmillenaar.github.io/GridKit/versions/dev/index.html">dev</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

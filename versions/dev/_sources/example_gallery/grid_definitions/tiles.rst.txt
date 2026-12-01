@@ -119,6 +119,13 @@ To demonstrate this, let's plot several tiles next to each other:
    :class: sphx-glr-single-img
 
 
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    /tmp/gridkit_docs/dev/gridkit-py/examples/grid_definitions/tiles.py:66: DeprecationWarning: Accessing the 'grid' attribute directly on a Tile is deprecated and will raise an error in v2.0.0. Use .get_grid() to obtain a copy of the grid instead.
+      geoms = tile.grid.to_shapely(
+
 
 
 
@@ -172,7 +179,7 @@ Here I will show what it might look like if you use the tile indices on a differ
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.244 seconds)
+   **Total running time of the script:** (0 minutes 0.176 seconds)
 
 
 .. _sphx_glr_download_example_gallery_grid_definitions_tiles.py:

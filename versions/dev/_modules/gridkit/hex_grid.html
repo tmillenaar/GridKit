@@ -84,6 +84,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../gridkit.html">gridkit</a></li>
       <li class="breadcrumb-item active">gridkit.hex_grid</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -94,8 +95,7 @@
            <div itemprop="articleBody">
              
   <h1>Source code for gridkit.hex_grid</h1><div class="highlight"><pre>
-<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Tuple</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Tuple</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">CRS</span><span class="p">,</span> <span class="n">Transformer</span>
@@ -103,6 +103,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.base_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseGrid</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.bounded_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoundedGrid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlignmentError</span><span class="p">,</span> <span class="n">IntersectionError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.gridkit_rs</span><span class="w"> </span><span class="kn">import</span> <span class="n">PyO3HexGrid</span><span class="p">,</span> <span class="n">interp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.index</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridIndex</span><span class="p">,</span> <span class="n">validate_index</span>
@@ -173,9 +174,8 @@
                 <span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">orientation</span> <span class="o">=</span> <span class="n">shape</span>
-                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                    <span class="s2">"'shape' has been renamed to 'orientation' and will be deprecated in a future version"</span><span class="p">,</span>
-                    <span class="ne">DeprecationWarning</span><span class="p">,</span>
+                <span class="n">warn_deprecated</span><span class="p">(</span>
+                    <span class="s2">"'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0."</span>
                 <span class="p">)</span>
         <span class="k">elif</span> <span class="n">orientation</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># Set default</span>
             <span class="n">orientation</span> <span class="o">=</span> <span class="s2">"pointy"</span>
@@ -358,6 +358,11 @@
 <div class="viewcode-block" id="HexGrid.to_bounded">
 <a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid.to_bounded">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">to_bounded</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">nan</span><span class="p">):</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"HexGrid.to_bounded() is deprecated and will be removed in GridKit v2.0.0. "</span>
+            <span class="s2">"Create a Tile and call Tile.to_data_tile() or Tile.to_data_tile_with_value() "</span>
+            <span class="s2">"to obtain a DataTile instead."</span>
+        <span class="p">)</span>
         <span class="n">_</span><span class="p">,</span> <span class="n">shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cells_in_bounds</span><span class="p">(</span><span class="n">bounds</span><span class="p">,</span> <span class="n">return_cell_count</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="n">fill_value</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">bounded_cls</span><span class="p">(</span>
@@ -460,6 +465,8 @@
 <span class="sd">        :py:meth:`.RectGrid.relative_neighbours`</span>
 <span class="sd">        :py:meth:`.TriGrid.relative_neighbours`</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">depth</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"'depth' cannot be lower than 1"</span><span class="p">)</span>
         <span class="n">index</span> <span class="o">=</span> <span class="p">(</span>
             <span class="n">index</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="k">if</span> <span class="n">index</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">index</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">index</span>
         <span class="p">)</span>
@@ -941,9 +948,8 @@
         <span class="k">if</span> <span class="n">shape</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">orientation</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">orientation</span> <span class="o">=</span> <span class="n">shape</span>
-                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                    <span class="s2">"'Shape' has been renamed to 'orientation' and will be removed in a future version."</span><span class="p">,</span>
-                    <span class="ne">DeprecationWarning</span><span class="p">,</span>
+                <span class="n">warn_deprecated</span><span class="p">(</span>
+                    <span class="s2">"'Shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0."</span>
                 <span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -1012,9 +1018,8 @@
                 <span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">orientation</span> <span class="o">=</span> <span class="n">shape</span>
-                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                    <span class="s2">"'shape' has been renamed to 'orientation' and will be deprecated in a future version"</span><span class="p">,</span>
-                    <span class="ne">DeprecationWarning</span><span class="p">,</span>
+                <span class="n">warn_deprecated</span><span class="p">(</span>
+                    <span class="s2">"'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0."</span>
                 <span class="p">)</span>
         <span class="k">elif</span> <span class="n">orientation</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># Set default</span>
             <span class="n">orientation</span> <span class="o">=</span> <span class="s2">"pointy"</span>
@@ -1137,6 +1142,10 @@
 <div class="viewcode-block" id="BoundedHexGrid.crop">
 <a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.crop">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">crop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">new_bounds</span><span class="p">,</span> <span class="n">bounds_crs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">buffer_cells</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"BoundedHexGrid.crop() is deprecated and will be removed in GridKit v2.0.0. "</span>
+            <span class="s2">"Use DataTile.crop() with a Tile instead."</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="n">bounds_crs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">bounds_crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="o">.</span><span class="n">from_user_input</span><span class="p">(</span><span class="n">bounds_crs</span><span class="p">)</span>
             <span class="n">transformer</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="n">bounds_crs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -1267,6 +1276,10 @@
 <span class="sd">        :meth:`.HexGrid.to_crs`</span>
 
 <span class="sd">        """</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"BoundedHexGrid.to_crs() is deprecated and will be removed in GridKit v2.0.0. "</span>
+            <span class="s2">"Use DataTile.to_crs() instead."</span>
+        <span class="p">)</span>
         <span class="n">new_inf_grid</span> <span class="o">=</span> <span class="nb">super</span><span class="p">(</span><span class="n">BoundedHexGrid</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">new_inf_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">resample_method</span><span class="p">)</span></div>
 
@@ -1286,6 +1299,10 @@
 <span class="sd">        :class:`~.index.GridIndex`</span>
 <span class="sd">            The GridIndex representation of the cells</span>
 <span class="sd">        """</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"BoundedHexGrid.numpy_id_to_grid_id() is deprecated and will be removed in "</span>
+            <span class="s2">"GridKit v2.0.0. Use DataTile.tile_id_to_grid_id() instead."</span>
+        <span class="p">)</span>
         <span class="n">centroid_topleft</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">bounds</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
         <span class="n">index_topleft</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cell_at_point</span><span class="p">(</span><span class="n">centroid_topleft</span><span class="p">)</span>
 
@@ -1318,6 +1335,10 @@
 <a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.grid_id_to_numpy_id">[docs]</a>
     <span class="nd">@validate_index</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">grid_id_to_numpy_id</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"BoundedHexGrid.grid_id_to_numpy_id() is deprecated and will be removed in "</span>
+            <span class="s2">"GridKit v2.0.0. Use DataTile.grid_id_to_tile_id() instead."</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="n">index</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"Cannot convert nd-index to numpy index. Consider flattening the index using `index.ravel()`"</span>
@@ -1393,6 +1414,11 @@
 
 <span class="sd">        :meth:`.BaseGrid.anchor`</span>
 <span class="sd">        """</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"BoundedHexGrid.anchor() is deprecated and will be removed in GridKit v2.0.0. "</span>
+            <span class="s2">"Anchor the grid with DataTile.get_grid().anchor() and resample the data with "</span>
+            <span class="s2">"DataTile.resample() instead."</span>
+        <span class="p">)</span>
         <span class="n">new_inf_grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent_grid</span><span class="o">.</span><span class="n">anchor</span><span class="p">(</span><span class="n">target_loc</span><span class="p">,</span> <span class="n">cell_element</span><span class="p">,</span> <span class="n">in_place</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">new_inf_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">resample_method</span><span class="p">)</span></div>
 
@@ -1412,9 +1438,8 @@
         <span class="k">if</span> <span class="n">shape</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">orientation</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">orientation</span> <span class="o">=</span> <span class="n">shape</span>
-                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                    <span class="s2">"'Shape' has been renamed to 'orientation' and will be removed in a future version."</span><span class="p">,</span>
-                    <span class="ne">DeprecationWarning</span><span class="p">,</span>
+                <span class="n">warn_deprecated</span><span class="p">(</span>
+                    <span class="s2">"'Shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0."</span>
                 <span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -1478,6 +1503,10 @@
       
         <li class="current">
           <a href="https://tmillenaar.github.io/GridKit/versions/dev/index.html">dev</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

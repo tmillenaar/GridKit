@@ -84,6 +84,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../gridkit.html">gridkit</a></li>
       <li class="breadcrumb-item active">gridkit.bounded_grid</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -107,6 +108,7 @@
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">gridkit</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.base_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseGrid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlignmentError</span><span class="p">,</span> <span class="n">IntersectionError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.index</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridIndex</span><span class="p">,</span> <span class="n">validate_index</span>
 
@@ -115,6 +117,7 @@
 <span class="w">    </span><span class="sd">"""metaclass of the Raster class"""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">namespace</span><span class="p">):</span>
+        <span class="n">class_name</span> <span class="o">=</span> <span class="n">name</span>
         <span class="c1"># operators with a nan-base</span>
         <span class="k">for</span> <span class="n">op</span><span class="p">,</span> <span class="n">as_idx</span> <span class="ow">in</span> <span class="p">(</span>
             <span class="p">(</span><span class="n">operator</span><span class="o">.</span><span class="n">mul</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
@@ -174,7 +177,7 @@
             <span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">ma</span><span class="o">.</span><span class="n">argmin</span><span class="p">,</span> <span class="s2">"argmin"</span><span class="p">),</span>
         <span class="p">):</span>
             <span class="n">namespace</span><span class="p">[</span><span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">cls</span><span class="o">.</span><span class="n">_gen_reduce_operator</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">as_idx</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">namespace</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__new__</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">class_name</span><span class="p">,</span> <span class="n">bases</span><span class="p">,</span> <span class="n">namespace</span><span class="p">)</span>
 
     <span class="nd">@staticmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">_gen_operator</span><span class="p">(</span><span class="n">op</span><span class="p">,</span> <span class="n">base_value</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">nan</span><span class="p">,</span> <span class="n">as_idx</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
@@ -380,8 +383,12 @@
         <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 
-        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="s2">"BoundedGrid is deprecated in favour of DataTile"</span><span class="p">,</span> <span class="ne">DeprecationWarning</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> is deprecated and will be removed in GridKit v2.0.0. "</span>
+            <span class="s2">"Use DataTile instead; see the v2.0 migration guide for how to replace bounded grids. "</span>
+            <span class="s2">"To silence GridKit deprecation warnings, call gridkit.set_deprecation_warnings(False) "</span>
+            <span class="s2">"or set the environment variable GRIDKIT_DEPRECATION_WARNINGS=0."</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="p">)</span>
 
         <span class="k">if</span> <span class="s2">"rotation"</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">:</span>
@@ -665,6 +672,10 @@
 <span class="sd">        :class:`numpy.ndarray`</span>
 <span class="sd">            The values at the supplied `index` locations</span>
 <span class="sd">        """</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"BoundedGrid.value() is deprecated and will be removed in GridKit v2.0.0. "</span>
+            <span class="s2">"Use DataTile.value() instead."</span>
+        <span class="p">)</span>
 
         <span class="k">if</span> <span class="n">index</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">indices</span>
@@ -719,6 +730,10 @@
 <div class="viewcode-block" id="BoundedGrid.nodata">
 <a class="viewcode-back" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.nodata">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">nodata</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"BoundedGrid.nodata() is deprecated and will be removed in GridKit v2.0.0. "</span>
+            <span class="s2">"Use DataTile.nodata_cells or DataTile.is_nodata() instead."</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodata_value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">return</span> <span class="kc">None</span>
         <span class="k">return</span> <span class="bp">self</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodata_value</span></div>
@@ -727,6 +742,10 @@
 <div class="viewcode-block" id="BoundedGrid.percentile">
 <a class="viewcode-back" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.percentile">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">percentile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"BoundedGrid.percentile() is deprecated and will be removed in GridKit v2.0.0. "</span>
+            <span class="s2">"Use DataTile.percentile() instead."</span>
+        <span class="p">)</span>
         <span class="k">return</span> <span class="n">numpy</span><span class="o">.</span><span class="n">percentile</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span></div>
 
 
@@ -843,6 +862,10 @@
 <span class="sd">        :py:meth:`.BoundedGrid.resample`</span>
 <span class="sd">        :py:meth:`.BaseGrid.interp_from_points`</span>
 <span class="sd">        """</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"BoundedGrid.interpolate() is deprecated and will be removed in GridKit v2.0.0. "</span>
+            <span class="s2">"Use DataTile.interpolate() instead."</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"nearest"</span><span class="p">:</span>
             <span class="n">new_ids</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cell_at_point</span><span class="p">(</span><span class="n">sample_points</span><span class="p">)</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="n">new_ids</span><span class="p">)</span>
@@ -946,6 +969,10 @@
 <span class="sd">        :py:meth:`.BoundedGrid.interpolate`</span>
 <span class="sd">        :py:meth:`.BaseGrid.interp_from_points`</span>
 <span class="sd">        """</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"BoundedGrid.resample() is deprecated and will be removed in GridKit v2.0.0. "</span>
+            <span class="s2">"Use DataTile.resample() instead."</span>
+        <span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">alignment_grid</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                 <span class="s2">"`crs` not set for one or both grids. Assuming both grids have an identical CRS."</span>
@@ -1049,6 +1076,10 @@
       
         <li class="current">
           <a href="https://tmillenaar.github.io/GridKit/versions/dev/index.html">dev</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

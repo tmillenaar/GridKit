@@ -157,6 +157,10 @@ We sample the equation at pseudo-random locations.</p>
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">shapely</span><span class="nn">.</span><span class="nn">geometry</span><span class="w">
 </span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/tmp/gridkit_docs/dev/gridkit-py/examples/vector_synergy/interpolate_from_points.py:50: DeprecationWarning: 'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0.
+  empty_grid = HexGrid(size=6, shape="pointy", offset=(2, 0))
+</pre></div>
+</div>
 <p>Currently the interpolation methods “nearest”, “linear” and “cubic” are supported,
 based on scpiy’s <code class="docutils literal notranslate"><span class="pre">NearestNDInterpolator</span></code>, <code class="docutils literal notranslate"><span class="pre">LinearNDInterpolator</span></code> and <code class="docutils literal notranslate"><span class="pre">CloughTocher2DInterpolator</span></code>, respectively.
 Here we try each method and plot them next to each other to compare.</p>
@@ -200,7 +204,7 @@ Note how the DataTile has nodata values at the border in the “linear” and �
 The bounds of the grid are automatically chosen include all points.
 Cells of which the center is not within the convex hull of the data,
 but are within the selected tile, get a <cite>nodata_value</cite> as specified when calling <a class="reference internal" href="../../api/gridkit.tile.html#gridkit.tile.DataTile.from_interpolated_points" title="gridkit.tile.DataTile.from_interpolated_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.from_interpolated_points()</span></code></a> (default numpy.nan or dtype equivalent).</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.483 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.330 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-example-gallery-vector-synergy-interpolate-from-points-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/922a300fabe001b2c0ff3ef259f8f530/interpolate_from_points.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">interpolate_from_points.ipynb</span></code></a></p>
@@ -259,6 +263,10 @@ but are within the selected tile, get a <cite>nodata_value</cite> as specified w
       
         <li class="current">
           <a href="https://tmillenaar.github.io/GridKit/versions/dev/index.html">dev</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

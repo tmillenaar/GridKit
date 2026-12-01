@@ -69,7 +69,7 @@ https://www.eea.europa.eu/data-and-maps/data/copernicus-land-monitoring-service-
 
  .. code-block:: none
 
-    /tmp/gridkit_docs/dev/gridkit-py/gridkit/io.py:301: UserWarning: The data type '0.0' cannot be safely converted into 'int16' for file ../../tests/data/alps_dem.tiff. Falling back to unsafe cast. Consider fixing the nodata value in the metadata of the file.
+    /tmp/gridkit_docs/dev/gridkit-py/gridkit/io.py:313: UserWarning: The data type '0.0' cannot be safely converted into 'int16' for file ../../tests/data/alps_dem.tiff. Falling back to unsafe cast. Consider fixing the nodata value in the metadata of the file.
       warnings.warn(
 
 
@@ -284,7 +284,7 @@ In that scenario the averaged data tile will have the nodata_value set to that o
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.587 seconds)
+   **Total running time of the script:** (0 minutes 0.424 seconds)
 
 
 .. _sphx_glr_download_example_gallery_raster_operations_partial_overlap.py:

@@ -180,7 +180,11 @@ a looping animation.</p>
 </span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Starting configuration</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../_images/sphx_glr_game_of_life_001.png" srcset="../../_images/sphx_glr_game_of_life_001.png" alt="Starting configuration" class = "sphx-glr-single-img"/></section>
+<img src="../../_images/sphx_glr_game_of_life_001.png" srcset="../../_images/sphx_glr_game_of_life_001.png" alt="Starting configuration" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/tmp/gridkit_docs/dev/gridkit-py/examples/patterns/game_of_life.py:60: DeprecationWarning: BoundedRectGrid is deprecated and will be removed in GridKit v2.0.0. Use DataTile instead; see the v2.0 migration guide for how to replace bounded grids. To silence GridKit deprecation warnings, call gridkit.set_deprecation_warnings(False) or set the environment variable GRIDKIT_DEPRECATION_WARNINGS=0.
+  grid = BoundedRectGrid(data=data)
+</pre></div>
+</div>
+</section>
 <section id="the-naive-method">
 <h2>The naive method<a class="headerlink" href="#the-naive-method" title="Link to this heading"></a></h2>
 <p>We can convert the rules into code. The naive but intuitive way would look something like:</p>
@@ -461,42 +465,42 @@ input[type=range].anim-slider {
 </style>
 
 <div class="animation">
-  <img id="_anim_imgd147d4e7d1174adbb0aa678e40903537">
+  <img id="_anim_img65484351cdfe4ca0b84bdee515f0de86">
   <div class="anim-controls">
-    <input id="_anim_sliderd147d4e7d1174adbb0aa678e40903537" type="range" class="anim-slider"
+    <input id="_anim_slider65484351cdfe4ca0b84bdee515f0de86" type="range" class="anim-slider"
            name="points" min="0" max="1" step="1" value="0"
-           oninput="animd147d4e7d1174adbb0aa678e40903537.set_frame(parseInt(this.value));">
+           oninput="anim65484351cdfe4ca0b84bdee515f0de86.set_frame(parseInt(this.value));">
     <div class="anim-buttons">
-      <button title="Decrease speed" aria-label="Decrease speed" onclick="animd147d4e7d1174adbb0aa678e40903537.slower()">
+      <button title="Decrease speed" aria-label="Decrease speed" onclick="anim65484351cdfe4ca0b84bdee515f0de86.slower()">
           <i class="fa fa-minus"></i></button>
-      <button title="First frame" aria-label="First frame" onclick="animd147d4e7d1174adbb0aa678e40903537.first_frame()">
+      <button title="First frame" aria-label="First frame" onclick="anim65484351cdfe4ca0b84bdee515f0de86.first_frame()">
         <i class="fa fa-fast-backward"></i></button>
-      <button title="Previous frame" aria-label="Previous frame" onclick="animd147d4e7d1174adbb0aa678e40903537.previous_frame()">
+      <button title="Previous frame" aria-label="Previous frame" onclick="anim65484351cdfe4ca0b84bdee515f0de86.previous_frame()">
           <i class="fa fa-step-backward"></i></button>
-      <button title="Play backwards" aria-label="Play backwards" onclick="animd147d4e7d1174adbb0aa678e40903537.reverse_animation()">
+      <button title="Play backwards" aria-label="Play backwards" onclick="anim65484351cdfe4ca0b84bdee515f0de86.reverse_animation()">
           <i class="fa fa-play fa-flip-horizontal"></i></button>
-      <button title="Pause" aria-label="Pause" onclick="animd147d4e7d1174adbb0aa678e40903537.pause_animation()">
+      <button title="Pause" aria-label="Pause" onclick="anim65484351cdfe4ca0b84bdee515f0de86.pause_animation()">
           <i class="fa fa-pause"></i></button>
-      <button title="Play" aria-label="Play" onclick="animd147d4e7d1174adbb0aa678e40903537.play_animation()">
+      <button title="Play" aria-label="Play" onclick="anim65484351cdfe4ca0b84bdee515f0de86.play_animation()">
           <i class="fa fa-play"></i></button>
-      <button title="Next frame" aria-label="Next frame" onclick="animd147d4e7d1174adbb0aa678e40903537.next_frame()">
+      <button title="Next frame" aria-label="Next frame" onclick="anim65484351cdfe4ca0b84bdee515f0de86.next_frame()">
           <i class="fa fa-step-forward"></i></button>
-      <button title="Last frame" aria-label="Last frame" onclick="animd147d4e7d1174adbb0aa678e40903537.last_frame()">
+      <button title="Last frame" aria-label="Last frame" onclick="anim65484351cdfe4ca0b84bdee515f0de86.last_frame()">
           <i class="fa fa-fast-forward"></i></button>
-      <button title="Increase speed" aria-label="Increase speed" onclick="animd147d4e7d1174adbb0aa678e40903537.faster()">
+      <button title="Increase speed" aria-label="Increase speed" onclick="anim65484351cdfe4ca0b84bdee515f0de86.faster()">
           <i class="fa fa-plus"></i></button>
     </div>
-    <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_selectd147d4e7d1174adbb0aa678e40903537"
+    <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select65484351cdfe4ca0b84bdee515f0de86"
           class="anim-state">
-      <input type="radio" name="state" value="once" id="_anim_radio1_d147d4e7d1174adbb0aa678e40903537"
+      <input type="radio" name="state" value="once" id="_anim_radio1_65484351cdfe4ca0b84bdee515f0de86"
              >
-      <label for="_anim_radio1_d147d4e7d1174adbb0aa678e40903537">Once</label>
-      <input type="radio" name="state" value="loop" id="_anim_radio2_d147d4e7d1174adbb0aa678e40903537"
+      <label for="_anim_radio1_65484351cdfe4ca0b84bdee515f0de86">Once</label>
+      <input type="radio" name="state" value="loop" id="_anim_radio2_65484351cdfe4ca0b84bdee515f0de86"
              checked>
-      <label for="_anim_radio2_d147d4e7d1174adbb0aa678e40903537">Loop</label>
-      <input type="radio" name="state" value="reflect" id="_anim_radio3_d147d4e7d1174adbb0aa678e40903537"
+      <label for="_anim_radio2_65484351cdfe4ca0b84bdee515f0de86">Loop</label>
+      <input type="radio" name="state" value="reflect" id="_anim_radio3_65484351cdfe4ca0b84bdee515f0de86"
              >
-      <label for="_anim_radio3_d147d4e7d1174adbb0aa678e40903537">Reflect</label>
+      <label for="_anim_radio3_65484351cdfe4ca0b84bdee515f0de86">Reflect</label>
     </form>
   </div>
 </div>
@@ -506,9 +510,9 @@ input[type=range].anim-slider {
   /* Instantiate the Animation class. */
   /* The IDs given should match those used in the template above. */
   (function() {
-    var img_id = "_anim_imgd147d4e7d1174adbb0aa678e40903537";
-    var slider_id = "_anim_sliderd147d4e7d1174adbb0aa678e40903537";
-    var loop_select_id = "_anim_loop_selectd147d4e7d1174adbb0aa678e40903537";
+    var img_id = "_anim_img65484351cdfe4ca0b84bdee515f0de86";
+    var slider_id = "_anim_slider65484351cdfe4ca0b84bdee515f0de86";
+    var loop_select_id = "_anim_loop_select65484351cdfe4ca0b84bdee515f0de86";
     var frames = new Array(6);
 
   frames[0] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
@@ -837,12 +841,12 @@ bfUXAAAAAElFTkSuQmCC\
     /* set a timeout to make sure all the above elements are created before
        the object is initialized. */
     setTimeout(function() {
-        animd147d4e7d1174adbb0aa678e40903537 = new Animation(frames, img_id, slider_id, 299.0,
+        anim65484351cdfe4ca0b84bdee515f0de86 = new Animation(frames, img_id, slider_id, 299.0,
                                  loop_select_id);
     }, 0);
   })()
 </script></div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.800 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.567 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-example-gallery-patterns-game-of-life-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/db59fcf48fc31c66c74814d2cc0f0459/game_of_life.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">game_of_life.ipynb</span></code></a></p>
@@ -901,6 +905,10 @@ bfUXAAAAAElFTkSuQmCC\
       
         <li class="current">
           <a href="https://tmillenaar.github.io/GridKit/versions/dev/index.html">dev</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

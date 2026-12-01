@@ -55,7 +55,7 @@
 <li class="toctree-l1"><a class="reference internal" href="roadmap.html">Roadmap</a></li>
 <li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Release notes</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#version-1-1-0-oktober-23-2026">Version 1.1.0 (Oktober 23, 2026)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#version-1-1-0-december-1-2026">Version 1.1.0 (December 1, 2026)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#version-1-0-1-july-9-2025">Version 1.0.1 (July 9, 2025)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#version-1-0-0-june-29-2025">Version 1.0.0 (June 29, 2025)</a></li>
 <li class="toctree-l2"><a class="reference internal" href="#version-0-14-1-december-25-2024">Version 0.14.1 (December 25, 2024)</a></li>
@@ -136,35 +136,127 @@
   <section id="release-notes">
 <span id="id1"></span><h1>Release notes<a class="headerlink" href="#release-notes" title="Link to this heading"></a></h1>
 <p>This is the changelog, showing the evolution of GridKit over time.</p>
-<section id="version-1-1-0-oktober-23-2026">
-<h2>Version 1.1.0 (Oktober 23, 2026)<a class="headerlink" href="#version-1-1-0-oktober-23-2026" title="Link to this heading"></a></h2>
+<section id="version-1-1-0-december-1-2026">
+<h2>Version 1.1.0 (December 1, 2026)<a class="headerlink" href="#version-1-1-0-december-1-2026" title="Link to this heading"></a></h2>
 <dl class="simple">
-<dt>Fixes</dt><dd><ul class="simple">
-<li></li>
+<dt>Features</dt><dd><ul class="simple">
+<li><p>Added <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.sample_nearest_from" title="gridkit.tile.Tile.sample_nearest_from"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.sample_nearest_from()</span></code></a>, <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.sample_bilinear_from" title="gridkit.tile.Tile.sample_bilinear_from"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.sample_bilinear_from()</span></code></a> and
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.sample_inverse_distance_from" title="gridkit.tile.Tile.sample_inverse_distance_from"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.sample_inverse_distance_from()</span></code></a> to sample a <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> at
+another tile’s cell centroids. This allows for easy data sampling of tiles with a
+different resolution, cell shape or rotation.</p></li>
+<li><p>Added <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.upscale" title="gridkit.tile.Tile.upscale"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.upscale()</span></code></a> and <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.downscale" title="gridkit.tile.Tile.downscale"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.downscale()</span></code></a> to subdivide or merge
+cells while preserving the tile bounds and rotation. The corresponding methods
+on <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> raise an error because changing the tile dimensions would
+require the data to be resampled.</p></li>
+<li><p>Added <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.update" title="gridkit.tile.Tile.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.update()</span></code></a> to create a modified copy of a tile. The
+<code class="docutils literal notranslate"><span class="pre">start_id</span></code>, <code class="docutils literal notranslate"><span class="pre">nx</span></code> and <code class="docutils literal notranslate"><span class="pre">ny</span></code> attributes are now writable as well.</p></li>
+<li><p><a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.intersects" title="gridkit.tile.Tile.intersects"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.intersects()</span></code></a> now compares the world-space bounds of the tiles
+instead of the tile ids. This allows for intersections of tiles with different grids.</p></li>
+<li><p>Grid and <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.tile.Tile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tile</span></code></a> equality now compares the grid or tile attributes (cell
+size, offset, rotation, orientation and tile geometry) instead of object
+identity. In v1.0.1, two separately constructed but otherwise identical grids
+or tiles compared unequal because identity was compared; now they compare
+equal. Hashes are based on the same attributes, so equal grids and tiles also
+have equal hashes. The CRS is not included in equality or hashing. Equality
+uses a floating-point tolerance while hashing uses the exact stored values, and
+grids and tiles are mutable; do not modify them while they are used as
+dictionary keys or set members. <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> keeps its existing
+element-wise comparison behavior.</p></li>
 </ul>
 </dd>
 <dt>Performance</dt><dd><ul class="simple">
-<li><p>Skip rotation computations when rotation is 0</p></li>
-<li></li>
+<li><p>Native parallelism with Rust’s Rayon crate. Operations on large arrays of cells
+or points are split over multiple CPU cores, without the limitations of Python’s
+GIL. The order of the returned elements is preserved, so results are identical to
+single-threaded execution. The number of worker threads can be inspected and
+changed with <a class="reference internal" href="api/gridkit.html#gridkit.get_num_threads" title="gridkit.get_num_threads"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_num_threads()</span></code></a> and <a class="reference internal" href="api/gridkit.html#gridkit.set_num_threads" title="gridkit.set_num_threads"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_num_threads()</span></code></a>. By default
+GridKit uses one thread for each CPU core on the host.</p></li>
+<li><p>Skip rotation computations when the grid rotation is zero.</p></li>
+<li><p>Optimized the hot loops and reduced temporary allocations for cell corner,
+centroid, point and neighbourhood queries.</p></li>
 </ul>
 </dd>
-<dt>Features</dt><dd><ul class="simple">
-<li><p>Native parallelism with Rust’s Rayon crate. This allows for faster processing of
-operations involving large arrays of cells or points by splitting the work in
-batches over multuple CPU cores. These threads are significantly lighter than
-python processes and operates without the limitations of Python’s GIL. The order
-of the elements is preserved so there is no difference in output with respect to
-single threaded execution.</p></li>
+<dt>Fixes</dt><dd><ul class="simple">
+<li><p><a class="reference internal" href="api/gridkit.doc_utils.html#gridkit.doc_utils.plot_polygons" title="gridkit.doc_utils.plot_polygons"><code class="xref py py-func docutils literal notranslate"><span class="pre">plot_polygons()</span></code></a> now respects an explicitly supplied <code class="docutils literal notranslate"><span class="pre">vmax</span></code> instead of
+normalizing by the maximum data value. This changes the rendered colors of plots
+that pass both <code class="docutils literal notranslate"><span class="pre">vmin</span></code> and <code class="docutils literal notranslate"><span class="pre">vmax</span></code>.</p></li>
+<li><p><a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.overlap" title="gridkit.tile.Tile.overlap"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.overlap()</span></code></a> now verifies that both tiles live on the same grid.</p></li>
+<li><p>Fixed synchronization issues between a tile’s public grid, its geometry and the
+methods that use it. Changes to a tile’s grid are now reflected by its corners,
+centroids and other cell queries.</p></li>
+<li><p>Fixed dtype handling in <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.sum_data_tiles" title="gridkit.tile.sum_data_tiles"><code class="xref py py-func docutils literal notranslate"><span class="pre">sum_data_tiles()</span></code></a> and <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.average_data_tiles" title="gridkit.tile.average_data_tiles"><code class="xref py py-func docutils literal notranslate"><span class="pre">average_data_tiles()</span></code></a>.</p></li>
+<li><p><a class="reference internal" href="api/gridkit.tri_grid.html#gridkit.tri_grid.TriGrid.definition" title="gridkit.tri_grid.TriGrid.definition"><code class="xref py py-attr docutils literal notranslate"><span class="pre">TriGrid.definition</span></code></a> now includes <code class="docutils literal notranslate"><span class="pre">orientation</span></code>, so a TriGrid can be
+reconstructed correctly from its definition.</p></li>
+<li><p><a class="reference internal" href="api/gridkit.tri_grid.html#gridkit.tri_grid.TriGrid.relative_neighbours" title="gridkit.tri_grid.TriGrid.relative_neighbours"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TriGrid.relative_neighbours()</span></code></a> no longer has a default argument of None,
+which would result in an error when used.</p></li>
 </ul>
 </dd>
 </dl>
-<ul class="simple">
-<li></li>
+<p><strong>Future deprecations</strong></p>
+<p>GridKit deprecation warnings use Python’s <code class="docutils literal notranslate"><span class="pre">warnings</span></code> module and can be caught with
+<code class="docutils literal notranslate"><span class="pre">warnings.catch_warnings()</span></code>. Once the warnings have been reviewed they can be turned
+off for the rest of the session with <a class="reference internal" href="api/gridkit.deprecation.html#gridkit.deprecation.set_deprecation_warnings" title="gridkit.deprecation.set_deprecation_warnings"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_deprecation_warnings()</span></code></a> (<code class="docutils literal notranslate"><span class="pre">False</span></code> turns
+them off, <code class="docutils literal notranslate"><span class="pre">None</span></code> restores the default) or by setting the environment variable
+<code class="docutils literal notranslate"><span class="pre">GRIDKIT_DEPRECATION_WARNINGS=0</span></code>. <a class="reference internal" href="api/gridkit.deprecation.html#gridkit.deprecation.get_deprecation_warnings" title="gridkit.deprecation.get_deprecation_warnings"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_deprecation_warnings()</span></code></a> returns whether
+they are currently enabled.</p>
+<blockquote>
+<div><ul>
+<li><p>The bounded grid classes <code class="docutils literal notranslate"><span class="pre">BoundedGrid</span></code>, <code class="docutils literal notranslate"><span class="pre">BoundedRectGrid</span></code>, <code class="docutils literal notranslate"><span class="pre">BoundedHexGrid</span></code> and
+<code class="docutils literal notranslate"><span class="pre">BoundedTriGrid</span></code> are deprecated and will be removed in v2.0.0. Instantiating any of
+them emits a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>. Use <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> instead. For rectangular
+grids, <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.from_bounds_as_rect" title="gridkit.tile.DataTile.from_bounds_as_rect"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.from_bounds_as_rect()</span></code></a> is a direct replacement for
+<code class="docutils literal notranslate"><span class="pre">BoundedRectGrid</span></code>; for all grid types, create a <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.tile.Tile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tile</span></code></a> and call
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.to_data_tile" title="gridkit.tile.Tile.to_data_tile"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.to_data_tile()</span></code></a> or <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.to_data_tile_with_value" title="gridkit.tile.Tile.to_data_tile_with_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.to_data_tile_with_value()</span></code></a>, or use
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.from_interpolated_points" title="gridkit.tile.DataTile.from_interpolated_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.from_interpolated_points()</span></code></a>.</p></li>
+<li><p>Methods on the bounded grids that have a clear <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> or <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.tile.Tile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tile</span></code></a>
+successor emit a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code> that names the replacement:</p>
+<blockquote>
+<div><ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">.crop()</span></code> -&gt; <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.crop" title="gridkit.tile.DataTile.crop"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.crop()</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.resample()</span></code> -&gt; <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.resample" title="gridkit.tile.DataTile.resample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.resample()</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.interpolate()</span></code> -&gt; <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.interpolate" title="gridkit.tile.DataTile.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.interpolate()</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.value()</span></code> -&gt; <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.value" title="gridkit.tile.DataTile.value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.value()</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.to_crs()</span></code> -&gt; <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.to_crs" title="gridkit.tile.DataTile.to_crs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.to_crs()</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.percentile()</span></code> -&gt; <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.percentile" title="gridkit.tile.DataTile.percentile"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.percentile()</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.nodata()</span></code> -&gt; <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.nodata_cells" title="gridkit.tile.DataTile.nodata_cells"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DataTile.nodata_cells</span></code></a> or <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.is_nodata" title="gridkit.tile.DataTile.is_nodata"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.is_nodata()</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.grid_id_to_numpy_id()</span></code> -&gt; <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.grid_id_to_tile_id" title="gridkit.tile.Tile.grid_id_to_tile_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.grid_id_to_tile_id()</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.numpy_id_to_grid_id()</span></code> -&gt; <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.tile_id_to_grid_id" title="gridkit.tile.Tile.tile_id_to_grid_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.tile_id_to_grid_id()</span></code></a></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">.anchor()</span></code> -&gt; anchor the grid with <a class="reference internal" href="api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.anchor" title="gridkit.base_grid.BaseGrid.anchor"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.anchor()</span></code></a> and resample with <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.resample" title="gridkit.tile.DataTile.resample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.resample()</span></code></a>.</p></li>
 </ul>
+</div></blockquote>
+<p>Methods without a direct replacement, such as <code class="docutils literal notranslate"><span class="pre">.assign()</span></code>
+and <code class="docutils literal notranslate"><span class="pre">.interp_nodata()</span></code>, will be removed together with the bounded grids; the
+deprecation warning on initialization already covers them.</p>
+</li>
+<li><p>The following functions related to bounded grids are deprecated and will be removed in
+v2.0.0: <a class="reference internal" href="api/gridkit._statistical_functions.html#gridkit._statistical_functions.total_bounds" title="gridkit._statistical_functions.total_bounds"><code class="xref py py-func docutils literal notranslate"><span class="pre">total_bounds()</span></code></a>, <code class="docutils literal notranslate"><span class="pre">read_geotiff</span></code> (use <a class="reference internal" href="api/gridkit.io.html#gridkit.io.raster_to_data_tile" title="gridkit.io.raster_to_data_tile"><code class="xref py py-func docutils literal notranslate"><span class="pre">raster_to_data_tile()</span></code></a>),
+<a class="reference internal" href="api/gridkit.rect_grid.html#gridkit.rect_grid.RectGrid.to_bounded" title="gridkit.rect_grid.RectGrid.to_bounded"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RectGrid.to_bounded()</span></code></a>, <a class="reference internal" href="api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid.to_bounded" title="gridkit.hex_grid.HexGrid.to_bounded"><code class="xref py py-meth docutils literal notranslate"><span class="pre">HexGrid.to_bounded()</span></code></a> and <a class="reference internal" href="api/gridkit.tri_grid.html#gridkit.tri_grid.TriGrid.to_bounded" title="gridkit.tri_grid.TriGrid.to_bounded"><code class="xref py py-meth docutils literal notranslate"><span class="pre">TriGrid.to_bounded()</span></code></a>
+(use <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.from_bounds_as_rect" title="gridkit.tile.DataTile.from_bounds_as_rect"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.from_bounds_as_rect()</span></code></a> or <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.to_data_tile" title="gridkit.tile.Tile.to_data_tile"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.to_data_tile()</span></code></a>). In v2.0.0
+<a class="reference internal" href="api/gridkit.io.html#gridkit.io.read_raster" title="gridkit.io.read_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_raster()</span></code></a> will return a <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a>, <a class="reference internal" href="api/gridkit.io.html#gridkit.io.write_raster" title="gridkit.io.write_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_raster()</span></code></a> will no longer
+accept bounded grids, <a class="reference internal" href="api/gridkit._statistical_functions.html#gridkit._statistical_functions.count" title="gridkit._statistical_functions.count"><code class="xref py py-func docutils literal notranslate"><span class="pre">count()</span></code></a>, <a class="reference internal" href="api/gridkit._statistical_functions.html#gridkit._statistical_functions.sum" title="gridkit._statistical_functions.sum"><code class="xref py py-func docutils literal notranslate"><span class="pre">sum()</span></code></a> and <a class="reference internal" href="api/gridkit._statistical_functions.html#gridkit._statistical_functions.mean" title="gridkit._statistical_functions.mean"><code class="xref py py-func docutils literal notranslate"><span class="pre">mean()</span></code></a> will no longer accept
+them, and <a class="reference internal" href="api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.interp_from_points" title="gridkit.base_grid.BaseGrid.interp_from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.interp_from_points()</span></code></a> will return a <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a>.</p></li>
+<li><p>Accessing or assigning the <code class="docutils literal notranslate"><span class="pre">grid</span></code> attribute on a <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.tile.Tile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tile</span></code></a> or
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> is deprecated and emits a <code class="docutils literal notranslate"><span class="pre">DeprecationWarning</span></code>. The
+attribute remains usable in v1.1.0, and assigning to it is no longer silently
+ignored, but direct access and assignment will raise an error in v2.0.0. Use
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.get_grid" title="gridkit.tile.Tile.get_grid"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.get_grid()</span></code></a> to obtain a copy of the grid, <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.update" title="gridkit.tile.Tile.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.update()</span></code></a> to
+replace it on a Tile, or <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.resample" title="gridkit.tile.DataTile.resample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.resample()</span></code></a> to move data to a new grid
+on a DataTile.</p></li>
+<li><p>Method <a class="reference internal" href="api/gridkit.rect_grid.html#gridkit.rect_grid.RectGrid.relative_neighbours" title="gridkit.rect_grid.RectGrid.relative_neighbours"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RectGrid.relative_neighbours()</span></code></a> has an index argument as the last
+argument, whereas other grid types have it as the first argument. This will
+be moved to the front to match the other grid types, but it will remain optional
+for the rect-grid, as it does not actually matter for rect-grids, the relative
+neighbours are the same regardless of index. This is just to have a consistent
+API wiht the other grid types where this does matter.</p></li>
+</ul>
+</div></blockquote>
 <dl class="simple">
-<dt>Breaking changes</dt><dd><ul class="simple">
-<li><p><a class="reference internal" href="api/gridkit.rect_grid.html#gridkit.rect_grid.RectGrid.relative_neighbours" title="gridkit.rect_grid.RectGrid.relative_neighbours"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RectGrid.relative_neighbours()</span></code></a> now requires an index as first argument,
-to be consistent with the api of the other grid types</p></li>
+<dt>Examples</dt><dd><ul class="simple">
+<li><p>Added an example script demonstrating sampling DataTiles with other tiles.</p></li>
+<li><p>Updated the Dask aggregation example to comply with newer Dask versions by
+rebuilding the grid from serializable definition values inside each partition.</p></li>
+<li><p>Updated several example scripts to use <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.get_grid" title="gridkit.tile.Tile.get_grid"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.get_grid()</span></code></a> instead of the
+deprecated <code class="docutils literal notranslate"><span class="pre">grid</span></code> attribute.</p></li>
 </ul>
 </dd>
 </dl>
@@ -871,6 +963,10 @@ Since ‘flat’ HexGrids will be deprecated in release v1.0.0, fixing this is n
       
         <li class="current">
           <a href="https://tmillenaar.github.io/GridKit/versions/dev/index.html">dev</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

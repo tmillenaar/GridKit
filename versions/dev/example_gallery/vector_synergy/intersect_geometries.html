@@ -160,6 +160,10 @@ With that approach it might be worthwhile to call a <cite>numpy.unique</cite> on
 </span><span class="w">
 </span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.index.html#gridkit.index.GridIndex" title="gridkit.GridIndex"><span class="n">river_cell_ids</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.intersect_geometries" title="gridkit.BaseGrid.intersect_geometries"><span class="n">dem</span><span class="o">.</span><span class="n">intersect_geometries</span></a><span class="p">(</span><span class="n">water_bodies</span><span class="o">.</span><span class="n">geometry</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
+<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/tmp/gridkit_docs/dev/gridkit-py/examples/vector_synergy/intersect_geometries.py:43: DeprecationWarning: `read_raster` currently returns a BoundedRectGrid for backwards compatibility. Returning a bounded grid is deprecated and will be removed in GridKit v2.0.0, when this function will return a DataTile. Use 'raster_to_data_tile()' to obtain a DataTile now.
+  dem = read_raster("../../tests/data/alps_dem.tiff")
+</pre></div>
+</div>
 </section>
 <section id="visualization">
 <h2>Visualization<a class="headerlink" href="#visualization" title="Link to this heading"></a></h2>
@@ -194,13 +198,17 @@ A plot showing DEM, the geometries (orange) and the selected cells (red) is then
 </span><span class="n">generate_plot</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../_images/sphx_glr_intersect_geometries_001.png" srcset="../../_images/sphx_glr_intersect_geometries_001.png" alt="intersect geometries" class = "sphx-glr-single-img"/><p>A zoom-in of a section of the plot allows us to see more clearly what cells are selected.</p>
+<img src="../../_images/sphx_glr_intersect_geometries_001.png" srcset="../../_images/sphx_glr_intersect_geometries_001.png" alt="intersect geometries" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/tmp/gridkit_docs/dev/gridkit-py/examples/vector_synergy/intersect_geometries.py:57: DeprecationWarning: BoundedRectGrid.crop() is deprecated and will be removed in GridKit v2.0.0. Use DataTile.crop() with a Tile instead.
+  dem = dem.crop(water_bodies.total_bounds, bounds_crs=water_bodies.crs, buffer_cells=20)
+</pre></div>
+</div>
+<p>A zoom-in of a section of the plot allows us to see more clearly what cells are selected.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">ax</span> <span class="o">=</span> <span class="n">generate_plot</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span><span class="n">ax</span><span class="o">.</span><span class="n">set_xlim</span><span class="p">(</span><span class="mi">30040</span><span class="p">,</span> <span class="mi">30160</span><span class="p">)</span><span class="w">
 </span><span class="n">ax</span><span class="o">.</span><span class="n">set_ylim</span><span class="p">(</span><span class="mi">167230</span><span class="p">,</span> <span class="mi">167325</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../_images/sphx_glr_intersect_geometries_002.png" srcset="../../_images/sphx_glr_intersect_geometries_002.png" alt="intersect geometries" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 4.290 seconds)</p>
+<img src="../../_images/sphx_glr_intersect_geometries_002.png" srcset="../../_images/sphx_glr_intersect_geometries_002.png" alt="intersect geometries" class = "sphx-glr-single-img"/><p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 3.079 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-example-gallery-vector-synergy-intersect-geometries-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/4f897756f108f82a8f2e7e9c3eb00ccd/intersect_geometries.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">intersect_geometries.ipynb</span></code></a></p>
@@ -259,6 +267,10 @@ A plot showing DEM, the geometries (orange) and the selected cells (red) is then
       
         <li class="current">
           <a href="https://tmillenaar.github.io/GridKit/versions/dev/index.html">dev</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

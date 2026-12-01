@@ -105,6 +105,17 @@ From there we can figure out how to shift the grids in order to align them.
    :class: sphx-glr-single-img
 
 
+.. rst-class:: sphx-glr-script-out
+
+ .. code-block:: none
+
+    /tmp/gridkit_docs/v1.1.0/gridkit-py/examples/grid_definitions/triangles_in_hexes.py:54: DeprecationWarning: 'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0.
+      hex_grid = HexGrid(size=3 / 3**0.5, shape="flat")
+    /tmp/gridkit_docs/v1.1.0/gridkit-py/examples/grid_definitions/triangles_in_hexes.py:63: DeprecationWarning: Accessing the 'grid' attribute directly on a Tile is deprecated and will raise an error in v2.0.0. Use .get_grid() to obtain a copy of the grid instead.
+      tri_grid = tri_tile.grid
+    /tmp/gridkit_docs/v1.1.0/gridkit-py/examples/grid_definitions/triangles_in_hexes.py:64: DeprecationWarning: Accessing the 'grid' attribute directly on a Tile is deprecated and will raise an error in v2.0.0. Use .get_grid() to obtain a copy of the grid instead.
+      hex_grid = hex_tile.grid
+
 
 
 
@@ -300,7 +311,7 @@ Wea. Forecasting, 18, 918–932, `https://doi.org/10.1175/1520-0434(2003)018\<09
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.468 seconds)
+   **Total running time of the script:** (0 minutes 0.314 seconds)
 
 
 .. _sphx_glr_download_example_gallery_grid_definitions_triangles_in_hexes.py:

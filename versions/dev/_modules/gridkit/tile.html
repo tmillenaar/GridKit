@@ -84,6 +84,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../gridkit.html">gridkit</a></li>
       <li class="breadcrumb-item active">gridkit.tile</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -104,6 +105,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">shapely.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultiPoint</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.base_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseGrid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlignmentError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.gridkit_rs</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.hex_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">HexGrid</span>
@@ -265,12 +267,21 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">grid</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">""" """</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"Accessing the 'grid' attribute directly on a Tile is deprecated and will raise an error in v2.0.0. "</span>
+            <span class="s2">"Use .get_grid() to obtain a copy of the grid instead."</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="p">)</span>
         <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span>
 
     <span class="nd">@grid</span><span class="o">.</span><span class="n">setter</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">grid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">grid</span><span class="o">=</span><span class="n">value</span><span class="p">)</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"Setting the 'grid' attribute directly on a Tile is deprecated and will raise an error in v2.0.0. "</span>
+            <span class="s2">"Use :meth:`.Tile.update()` (e.g. `my_tile.update(grid=my_new_grid)`) to set a new grid instead."</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span> <span class="o">=</span> <span class="n">value</span>
 
 <div class="viewcode-block" id="Tile.get_grid">
 <a class="viewcode-back" href="../../api/gridkit.tile.html#gridkit.tile.Tile.get_grid">[docs]</a>
@@ -690,6 +701,9 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__ne__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
         <span class="k">return</span> <span class="ow">not</span> <span class="bp">self</span> <span class="o">==</span> <span class="n">other</span>
 
+    <span class="k">def</span><span class="w"> </span><span class="fm">__hash__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+        <span class="k">return</span> <span class="nb">hash</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tile</span><span class="p">)</span>
+
 <div class="viewcode-block" id="Tile.update">
 <a class="viewcode-back" href="../../api/gridkit.tile.html#gridkit.tile.Tile.update">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span>
@@ -1046,19 +1060,21 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">grid</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-<span class="w">            </span><span class="sd">"""The 'grid' attribute on a DataTile should not be modified directly in order to avoid synchronization issues.</span>
-<span class="sd">            You can obtain a copy of the grid through the .get_grid() method.</span>
-<span class="sd">            """</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"Accessing the 'grid' attribute directly on a DataTile is deprecated and will raise an error in v2.0.0. "</span>
+            <span class="s2">"Use .get_grid() to obtain a copy of the grid instead."</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span>
 
     <span class="nd">@grid</span><span class="o">.</span><span class="n">setter</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">grid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-<span class="w">            </span><span class="sd">"""The 'grid' attribute on a DataTile should not be modified directly in order to avoid synchronization issues.</span>
-<span class="sd">            Consider calling .resample() to interpolate the values onto a differnt grid.</span>
-<span class="sd">            """</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"Assigning to the 'grid' attribute on a DataTile is deprecated and will raise an error in v2.0.0. "</span>
+            <span class="s2">"Consider calling .resample() to interpolate the values onto a different grid instead."</span><span class="p">,</span>
+            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
         <span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span> <span class="o">=</span> <span class="n">value</span>
 
     <span class="c1"># @property</span>
     <span class="c1"># def _tile(self):</span>
@@ -2024,6 +2040,10 @@
       
         <li class="current">
           <a href="https://tmillenaar.github.io/GridKit/versions/dev/index.html">dev</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

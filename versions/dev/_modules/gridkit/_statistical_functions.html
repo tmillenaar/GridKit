@@ -84,6 +84,7 @@
   <ul class="wy-breadcrumbs">
       <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
           <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+          <li class="breadcrumb-item"><a href="../gridkit.html">gridkit</a></li>
       <li class="breadcrumb-item active">gridkit._statistical_functions</li>
       <li class="wy-breadcrumbs-aside">
       </li>
@@ -97,6 +98,7 @@
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.bounded_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoundedGrid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlignmentError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.index</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridIndex</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.tile</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tile</span><span class="p">,</span> <span class="n">average_data_tiles</span><span class="p">,</span> <span class="n">count_tiles</span><span class="p">,</span> <span class="n">sum_data_tiles</span>
@@ -114,6 +116,11 @@
 <div class="viewcode-block" id="total_bounds">
 <a class="viewcode-back" href="../../api/gridkit._statistical_functions.html#gridkit._statistical_functions.total_bounds">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">total_bounds</span><span class="p">(</span><span class="n">grids</span><span class="p">):</span>
+    <span class="n">warn_deprecated</span><span class="p">(</span>
+        <span class="s2">"total_bounds() is deprecated and will be removed in GridKit v2.0.0. "</span>
+        <span class="s2">"Compute the bounds from the tile corners instead, for example with "</span>
+        <span class="s2">"numpy.concatenate([tile.corners() for tile in tiles])."</span>
+    <span class="p">)</span>
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">grids</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">grids</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">bounds</span>
 
@@ -131,7 +138,9 @@
             <span class="s2">"Not all grids are aligned. Please `resample` all grids on the same grid."</span>
         <span class="p">)</span>
 
-    <span class="n">combined_bounds</span> <span class="o">=</span> <span class="n">total_bounds</span><span class="p">(</span><span class="n">grids</span><span class="p">)</span>
+    <span class="n">combined_bounds</span> <span class="o">=</span> <span class="n">grids</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">bounds</span>
+    <span class="k">for</span> <span class="n">grid</span> <span class="ow">in</span> <span class="n">grids</span><span class="p">[</span><span class="mi">1</span><span class="p">:]:</span>
+        <span class="n">combined_bounds</span> <span class="o">=</span> <span class="n">_total_bounds</span><span class="p">(</span><span class="n">combined_bounds</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">bounds</span><span class="p">)</span>
     <span class="n">_</span><span class="p">,</span> <span class="n">shape</span> <span class="o">=</span> <span class="n">grids</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">cells_in_bounds</span><span class="p">(</span>
         <span class="n">combined_bounds</span><span class="p">,</span> <span class="n">return_cell_count</span><span class="o">=</span><span class="kc">True</span>
     <span class="p">)</span>  <span class="c1"># TODO: split ids and shape outputs into different methods</span>
@@ -147,6 +156,10 @@
 <div class="viewcode-block" id="count_bounded_grids">
 <a class="viewcode-back" href="../../api/gridkit._statistical_functions.html#gridkit._statistical_functions.count_bounded_grids">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">count_bounded_grids</span><span class="p">(</span><span class="n">grids</span><span class="p">):</span>
+    <span class="n">warn_deprecated</span><span class="p">(</span>
+        <span class="s2">"count_bounded_grids() is deprecated and will be removed in GridKit v2.0.0. "</span>
+        <span class="s2">"Use count_tiles() with Tile or DataTile objects instead."</span>
+    <span class="p">)</span>
     <span class="n">empty_grid</span> <span class="o">=</span> <span class="n">_empty_combined_grid</span><span class="p">(</span><span class="n">grids</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="mi">0</span><span class="p">)</span>
     <span class="n">combined_grid</span> <span class="o">=</span> <span class="n">empty_grid</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="k">for</span> <span class="n">grid</span> <span class="ow">in</span> <span class="n">grids</span><span class="p">:</span>
@@ -165,6 +178,10 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">count</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""See :func:`gridkit.tile.count_tiles`"""</span>
     <span class="k">if</span> <span class="nb">all</span><span class="p">([</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">BoundedGrid</span><span class="p">)</span> <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">grids_or_tiles</span><span class="p">]):</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"Passing BoundedGrid objects to count() is deprecated and will be removed in "</span>
+            <span class="s2">"GridKit v2.0.0. Pass Tile or DataTile objects instead."</span>
+        <span class="p">)</span>
         <span class="k">return</span> <span class="n">count_bounded_grids</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">all</span><span class="p">([</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">Tile</span><span class="p">)</span> <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">grids_or_tiles</span><span class="p">]):</span>
         <span class="k">return</span> <span class="n">count_tiles</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">)</span>
@@ -177,6 +194,10 @@
 <div class="viewcode-block" id="sum_bounded_grids">
 <a class="viewcode-back" href="../../api/gridkit._statistical_functions.html#gridkit._statistical_functions.sum_bounded_grids">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">sum_bounded_grids</span><span class="p">(</span><span class="n">grids</span><span class="p">):</span>
+    <span class="n">warn_deprecated</span><span class="p">(</span>
+        <span class="s2">"sum_bounded_grids() is deprecated and will be removed in GridKit v2.0.0. "</span>
+        <span class="s2">"Use sum_data_tiles() with Tile or DataTile objects instead."</span>
+    <span class="p">)</span>
     <span class="n">empty_grid</span> <span class="o">=</span> <span class="n">_empty_combined_grid</span><span class="p">(</span><span class="n">grids</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">nan</span><span class="p">)</span>
     <span class="n">combined_grid</span> <span class="o">=</span> <span class="n">empty_grid</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
     <span class="k">for</span> <span class="p">(</span>
@@ -197,6 +218,10 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""See :func:`gridkit.tile.sum_data_tiles`"""</span>
     <span class="k">if</span> <span class="nb">all</span><span class="p">([</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">BoundedGrid</span><span class="p">)</span> <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">grids_or_tiles</span><span class="p">]):</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"Passing BoundedGrid objects to sum() is deprecated and will be removed in "</span>
+            <span class="s2">"GridKit v2.0.0. Pass Tile or DataTile objects instead."</span>
+        <span class="p">)</span>
         <span class="k">return</span> <span class="n">sum_bounded_grids</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">all</span><span class="p">([</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">Tile</span><span class="p">)</span> <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">grids_or_tiles</span><span class="p">]):</span>
         <span class="k">return</span> <span class="n">sum_data_tiles</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">)</span>
@@ -209,6 +234,10 @@
 <div class="viewcode-block" id="mean_bounded_grids">
 <a class="viewcode-back" href="../../api/gridkit._statistical_functions.html#gridkit._statistical_functions.mean_bounded_grids">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">mean_bounded_grids</span><span class="p">(</span><span class="n">grids</span><span class="p">):</span>
+    <span class="n">warn_deprecated</span><span class="p">(</span>
+        <span class="s2">"mean_bounded_grids() is deprecated and will be removed in GridKit v2.0.0. "</span>
+        <span class="s2">"Use average_data_tiles() with Tile or DataTile objects instead."</span>
+    <span class="p">)</span>
     <span class="k">return</span> <span class="nb">sum</span><span class="p">(</span><span class="n">grids</span><span class="p">)</span> <span class="o">/</span> <span class="n">count</span><span class="p">(</span><span class="n">grids</span><span class="p">)</span></div>
 
 
@@ -218,6 +247,10 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""See :func:`gridkit.tile.average_data_tiles`"""</span>
     <span class="k">if</span> <span class="nb">all</span><span class="p">([</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">BoundedGrid</span><span class="p">)</span> <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">grids_or_tiles</span><span class="p">]):</span>
+        <span class="n">warn_deprecated</span><span class="p">(</span>
+            <span class="s2">"Passing BoundedGrid objects to mean() is deprecated and will be removed in "</span>
+            <span class="s2">"GridKit v2.0.0. Pass Tile or DataTile objects instead."</span>
+        <span class="p">)</span>
         <span class="k">return</span> <span class="n">mean_bounded_grids</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">)</span>
     <span class="k">if</span> <span class="nb">all</span><span class="p">([</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">Tile</span><span class="p">)</span> <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">grids_or_tiles</span><span class="p">]):</span>
         <span class="k">return</span> <span class="n">average_data_tiles</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">)</span>
@@ -266,6 +299,10 @@
       
         <li class="current">
           <a href="https://tmillenaar.github.io/GridKit/versions/dev/index.html">dev</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

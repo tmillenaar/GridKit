@@ -72,7 +72,7 @@ First let's import the dependencies and read in the DEM.
 
  .. code-block:: none
 
-    /tmp/gridkit_docs/dev/gridkit-py/gridkit/io.py:301: UserWarning: The data type '0.0' cannot be safely converted into 'int16' for file ../../tests/data/alps_dem.tiff. Falling back to unsafe cast. Consider fixing the nodata value in the metadata of the file.
+    /tmp/gridkit_docs/dev/gridkit-py/gridkit/io.py:313: UserWarning: The data type '0.0' cannot be safely converted into 'int16' for file ../../tests/data/alps_dem.tiff. Falling back to unsafe cast. Consider fixing the nodata value in the metadata of the file.
       warnings.warn(
 
 
@@ -197,7 +197,7 @@ or intersected with a polygon to determine if the path crosses a particular zone
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.020 seconds)
+   **Total running time of the script:** (0 minutes 0.708 seconds)
 
 
 .. _sphx_glr_download_example_gallery_cell_centric_operations_downslope_path.py:

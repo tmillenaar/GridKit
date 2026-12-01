@@ -6,21 +6,22 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cellular automata: Conway’s game of life &mdash; GridKit v1.0.1 documentation</title>
+  <title>Cellular automata: Conway’s game of life &mdash; GridKit v1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=d2d258e8" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
 
   
-    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v1.0.1/example_gallery/patterns/game_of_life.html" />
+    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/example_gallery/patterns/game_of_life.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=d29a5c0e"></script>
+      <script src="../../_static/documentation_options.js?v=0737924e"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
     <link rel="search" title="Search" href="../../search.html" />
@@ -111,23 +112,17 @@ to download the full example code.</p>
 <span id="example-game-of-life"></span><span id="sphx-glr-example-gallery-patterns-game-of-life-py"></span><h1>Cellular automata: Conway’s game of life<a class="headerlink" href="#cellular-automata-conway-s-game-of-life" title="Link to this heading"></a></h1>
 <p>Cellular automata are a small set of rules relating to cells on a grid that can create complex patterns when applied repeatedly.
 There is a near infinite veriety of rules, but far and away the most well known set of rules is that of the so called Conway’s game of life.
-The setup is as follows:</p>
-<blockquote>
-<div><ul class="simple">
-<li><p>The board is a 2d rectangular grid</p></li>
-<li><p>The 8 neighbouring cells are considered, so this includes the diagonal neighbours</p></li>
-<li><p>A cell has two possbile states: alive or dead</p></li>
-</ul>
-</div></blockquote>
+The setup is as follows:
+- The board is a 2d rectangular grid
+- The 8 neighbouring cells are considered, so this includes the diagonal neighbours
+- A cell has two possbile states: alive or dead</p>
 <p>The rules as taken from <a class="reference external" href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life">https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life</a>:</p>
-<blockquote>
-<div><ol class="arabic simple">
+<ol class="arabic simple">
 <li><p>Any live cell with fewer than two live neighbours dies, as if by underpopulation.</p></li>
 <li><p>Any live cell with two or three live neighbours lives on to the next generation.</p></li>
 <li><p>Any live cell with more than three live neighbours dies, as if by overpopulation.</p></li>
 <li><p>Any dead cell with exactly three live neighbours becomes a live cell, as if by reproduction.</p></li>
 </ol>
-</div></blockquote>
 <section id="initial-conditions">
 <h2>Initial conditions<a class="headerlink" href="#initial-conditions" title="Link to this heading"></a></h2>
 <p>All cellular automata simulations are highly dependent on the initial conditions. We have to start with some dead cells and some live cells.
@@ -136,107 +131,107 @@ for they would need three live neighbours to become a live cell. Therefore we ne
 Let’s set up a starting scenario. Feel free to download this script as a notebook and start fiddeling yourself.
 The particular starting scenario I chose will replicate itself in three generations, which makes it convenient for creating
 a looping animation.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoundedRectGrid</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.doc_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_polygons</span>
-
-<span class="c1"># Initialize</span>
-<span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="mi">17</span><span class="p">)</span>
-<span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">14</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">14</span><span class="p">,</span> <span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span> <span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">,</span> <span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span> <span class="mi">9</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">,</span> <span class="mi">9</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span> <span class="mi">14</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-<span class="n">data</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">,</span> <span class="mi">14</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-
-<span class="n">grid</span> <span class="o">=</span> <span class="n">BoundedRectGrid</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
-
-<span class="n">neighbours</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">indices</span><span class="p">,</span> <span class="n">connect_corners</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="n">neighbours</span> <span class="o">=</span> <span class="n">neighbours</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span>
-    <span class="n">grid</span><span class="o">.</span><span class="n">grid_id_to_numpy_id</span><span class="p">(</span><span class="n">neighbours</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
-<span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="o">*</span><span class="n">shape</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
-
-<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;gray_r&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Starting configuration&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w">
+</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid" title="gridkit.BoundedRectGrid"><span class="n">BoundedRectGrid</span></a><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="nn">.</span><span class="nn">doc_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_polygons</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Initialize</span><span class="w">
+</span><span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="mi">17</span><span class="p">)</span><span class="w">
+</span><span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">shape</span><span class="p">)</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">2</span><span class="p">,</span> <span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">7</span><span class="p">,</span> <span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">14</span><span class="p">,</span> <span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">14</span><span class="p">,</span> <span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">,</span> <span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span> <span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">,</span> <span class="mi">7</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span> <span class="mi">9</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">,</span> <span class="mi">9</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span> <span class="mi">14</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">,</span> <span class="mi">14</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid" title="gridkit.BoundedRectGrid"><span class="n">grid</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid" title="gridkit.BoundedRectGrid"><span class="n">BoundedRectGrid</span></a><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">neighbours</span> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.neighbours" title="gridkit.BaseGrid.neighbours"><span class="n">grid</span><span class="o">.</span><span class="n">neighbours</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.indices" title="gridkit.bounded_grid.BoundedGrid.indices"><span class="n">grid</span><span class="o">.</span><span class="n">indices</span></a><span class="p">,</span> <span class="n">connect_corners</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span><span class="n">neighbours</span> <span class="o">=</span> <span class="n">neighbours</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid.grid_id_to_numpy_id" title="gridkit.BoundedRectGrid.grid_id_to_numpy_id"><span class="n">grid</span><span class="o">.</span><span class="n">grid_id_to_numpy_id</span></a><span class="p">(</span><span class="n">neighbours</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="p">(</span><span class="o">*</span><span class="n">shape</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid" title="gridkit.BoundedRectGrid"><span class="n">grid</span></a><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.mpl_extent" title="gridkit.bounded_grid.BoundedGrid.mpl_extent"><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Starting configuration</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
+<img src="../../_images/sphx_glr_game_of_life_001.png" srcset="../../_images/sphx_glr_game_of_life_001.png" alt="Starting configuration" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/tmp/gridkit_docs/v1.1.0/gridkit-py/examples/patterns/game_of_life.py:60: DeprecationWarning: BoundedRectGrid is deprecated and will be removed in GridKit v2.0.0. Use DataTile instead; see the v2.0 migration guide for how to replace bounded grids. To silence GridKit deprecation warnings, call gridkit.set_deprecation_warnings(False) or set the environment variable GRIDKIT_DEPRECATION_WARNINGS=0.
+  grid = BoundedRectGrid(data=data)
 </pre></div>
 </div>
-<img src="../../_images/sphx_glr_game_of_life_001.png" srcset="../../_images/sphx_glr_game_of_life_001.png" alt="Starting configuration" class = "sphx-glr-single-img"/></section>
+</section>
 <section id="the-naive-method">
 <h2>The naive method<a class="headerlink" href="#the-naive-method" title="Link to this heading"></a></h2>
 <p>We can convert the rules into code. The naive but intuitive way would look something like:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">data_second_gen</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
-    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
-        <span class="n">nb</span> <span class="o">=</span> <span class="n">neighbours</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
-        <span class="n">nr_nb_live</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">nb</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">nb</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-        <span class="k">if</span> <span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>  <span class="c1"># live cell</span>
-            <span class="k">if</span> <span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
-                <span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
-        <span class="k">else</span><span class="p">:</span>  <span class="c1"># Dead cell</span>
-            <span class="k">if</span> <span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
-                <span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
-
-<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data_second_gen</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;gray_r&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Second generation&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</pre></div>
-</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">data_second_gen</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>        <span class="n">nb</span> <span class="o">=</span> <span class="n">neighbours</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span><span class="w">
+</span>        <span class="n">nr_nb_live</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">nb</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">,</span> <span class="n">nb</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span>        <span class="k">if</span> <span class="n">data</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>  <span class="c1"># live cell</span><span class="w">
+</span>            <span class="k">if</span> <span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span><span class="w">
+</span>                <span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span>            <span class="k">else</span><span class="p">:</span><span class="w">
+</span>                <span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="w">
+</span>        <span class="k">else</span><span class="p">:</span>  <span class="c1"># Dead cell</span><span class="w">
+</span>            <span class="k">if</span> <span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span><span class="w">
+</span>                <span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
+</span>            <span class="k">else</span><span class="p">:</span><span class="w">
+</span>                <span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="w">
+</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data_second_gen</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.mpl_extent" title="gridkit.bounded_grid.BoundedGrid.mpl_extent"><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Second generation</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
 <img src="../../_images/sphx_glr_game_of_life_002.png" srcset="../../_images/sphx_glr_game_of_life_002.png" alt="Second generation" class = "sphx-glr-single-img"/></section>
 <section id="the-performant-method">
 <h2>The performant method<a class="headerlink" href="#the-performant-method" title="Link to this heading"></a></h2>
 <p>The unfortunate thing about this method is that it loops over all cells in python, which is slow.
 As a first optimization we can get rid of the conditionals by adding all the contributions.
 This can looks something like:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">data_third_gen</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
-    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">):</span>
-        <span class="n">nb</span> <span class="o">=</span> <span class="n">neighbours</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span>
-        <span class="n">nr_nb_live</span> <span class="o">=</span> <span class="n">data_second_gen</span><span class="p">[</span><span class="n">nb</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">nb</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="mi">1</span><span class="p">]]</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span>
-        <span class="n">data_third_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="mi">0</span>
-            <span class="o">+</span> <span class="p">(</span><span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span>
-            <span class="o">+</span> <span class="p">(</span><span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span>
-        <span class="p">)</span>
-
-<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data_third_gen</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;gray_r&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Third generation&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</pre></div>
-</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">data_third_gen</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>        <span class="n">nb</span> <span class="o">=</span> <span class="n">neighbours</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span><span class="w">
+</span>        <span class="n">nr_nb_live</span> <span class="o">=</span> <span class="n">data_second_gen</span><span class="p">[</span><span class="n">nb</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">,</span> <span class="n">nb</span><span class="o">.</span><span class="n">T</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span>        <span class="n">data_third_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="w">
+</span>            <span class="mi">0</span><span class="w">
+</span>            <span class="o">+</span> <span class="p">(</span><span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">2</span> <span class="ow">or</span> <span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span><span class="w">
+</span>            <span class="o">+</span> <span class="p">(</span><span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span><span class="w">
+</span>        <span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data_third_gen</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.mpl_extent" title="gridkit.bounded_grid.BoundedGrid.mpl_extent"><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Third generation</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
 <img src="../../_images/sphx_glr_game_of_life_003.png" srcset="../../_images/sphx_glr_game_of_life_003.png" alt="Third generation" class = "sphx-glr-single-img"/><p>With the code written like this, it is clear that we can also remove the double python loop by utilizing numpy slices:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">nb</span> <span class="o">=</span> <span class="n">data_third_gen</span><span class="p">[</span>
-    <span class="n">neighbours</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">],</span>
-    <span class="n">neighbours</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">],</span>
-<span class="p">]</span>
-<span class="n">nr_nb_live</span> <span class="o">=</span> <span class="n">nb</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">is_live</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span>
-<span class="n">data_fourth_gen</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="mi">0</span> <span class="o">+</span> <span class="n">is_live</span> <span class="o">*</span> <span class="p">((</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">2</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">))</span> <span class="o">+</span> <span class="o">~</span><span class="n">is_live</span> <span class="o">*</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span>
-<span class="p">)</span>
-
-<span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data_fourth_gen</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;gray_r&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;Fourth generation&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</pre></div>
-</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">nb</span> <span class="o">=</span> <span class="n">data_third_gen</span><span class="p">[</span><span class="w">
+</span>    <span class="n">neighbours</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="p">:</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>    <span class="n">neighbours</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="p">:</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span><span class="p">]</span><span class="w">
+</span><span class="n">nr_nb_live</span> <span class="o">=</span> <span class="n">nb</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w">
+</span><span class="n">is_live</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="w">
+</span><span class="n">data_fourth_gen</span> <span class="o">=</span> <span class="p">(</span><span class="w">
+</span>    <span class="mi">0</span> <span class="o">+</span> <span class="n">is_live</span> <span class="o">*</span> <span class="p">(</span><span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">2</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span><span class="p">)</span> <span class="o">+</span> <span class="o">~</span><span class="n">is_live</span> <span class="o">*</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data_fourth_gen</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.mpl_extent" title="gridkit.bounded_grid.BoundedGrid.mpl_extent"><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Fourth generation</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
 <img src="../../_images/sphx_glr_game_of_life_004.png" srcset="../../_images/sphx_glr_game_of_life_004.png" alt="Fourth generation" class = "sphx-glr-single-img"/><p>Note how this fourth generation looks the same as the starting conditions. The pattern loops every three frames/generations.</p>
 <p>Written this way, you could even run this logic on a GPU using PyTorch or wgpu,
 but since most time is now spent plotting using matplotlib you might also want to consider
@@ -246,34 +241,33 @@ a different visualization method (for example py-gfx) if a speedup for larger gr
 <h2>Animation<a class="headerlink" href="#animation" title="Link to this heading"></a></h2>
 <p>Since we are iterating over time, cellular automata lend itself well for an animation.
 Given the logic above, the animation code can look like so:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">update_frame</span><span class="p">(</span><span class="n">frame</span><span class="p">):</span>
-    <span class="n">nb</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span>
-        <span class="n">neighbours</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">],</span>
-        <span class="n">neighbours</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">],</span>
-    <span class="p">]</span>
-    <span class="n">nr_nb_live</span> <span class="o">=</span> <span class="n">nb</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
-    <span class="n">is_live</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span>
-    <span class="n">data</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="mi">0</span>
-        <span class="o">+</span> <span class="n">is_live</span> <span class="o">*</span> <span class="p">((</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">2</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">))</span>
-        <span class="o">+</span> <span class="o">~</span><span class="n">is_live</span> <span class="o">*</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span>
-    <span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;gray_r&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
-
-
-<span class="c1"># Create animation</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.animation</span><span class="w"> </span><span class="kn">import</span> <span class="n">FuncAnimation</span>
-
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">&quot;equal&quot;</span><span class="p">)</span>
-<span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;gray_r&quot;</span><span class="p">)</span>
-<span class="n">anim</span> <span class="o">=</span> <span class="n">FuncAnimation</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">update_frame</span><span class="p">,</span> <span class="n">frames</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">),</span> <span class="n">repeat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</pre></div>
-</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="k">def</span><span class="w"> </span><span class="nf">update_frame</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="n">nb</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="w">
+</span>        <span class="n">neighbours</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="p">:</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="n">neighbours</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="p">:</span><span class="p">,</span> <span class="mi">1</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>    <span class="p">]</span><span class="w">
+</span>    <span class="n">nr_nb_live</span> <span class="o">=</span> <span class="n">nb</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span><span class="w">
+</span>    <span class="n">is_live</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="w">
+</span>    <span class="n">data</span><span class="p">[</span><span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span> <span class="p">:</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="w">
+</span>        <span class="mi">0</span><span class="w">
+</span>        <span class="o">+</span> <span class="n">is_live</span> <span class="o">*</span> <span class="p">(</span><span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">2</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span>        <span class="o">+</span> <span class="o">~</span><span class="n">is_live</span> <span class="o">*</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">clear</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.mpl_extent" title="gridkit.bounded_grid.BoundedGrid.mpl_extent"><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Create animation</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">animation</span><span class="w"> </span><span class="kn">import</span> <span class="n">FuncAnimation</span><span class="w">
+</span><span class="w">
+</span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">equal</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.mpl_extent" title="gridkit.bounded_grid.BoundedGrid.mpl_extent"><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">anim</span> <span class="o">=</span> <span class="n">FuncAnimation</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">update_frame</span><span class="p">,</span> <span class="n">frames</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
 <div class="sphx-glr-animation docutils container">
 <link rel="stylesheet"
 href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
@@ -459,42 +453,42 @@ input[type=range].anim-slider {
 </style>
 
 <div class="animation">
-  <img id="_anim_imgd1363e38b7c24b1098e11a3c47a3a1e0">
+  <img id="_anim_imgb81b2f44e9564cfb8a2035406dafd796">
   <div class="anim-controls">
-    <input id="_anim_sliderd1363e38b7c24b1098e11a3c47a3a1e0" type="range" class="anim-slider"
+    <input id="_anim_sliderb81b2f44e9564cfb8a2035406dafd796" type="range" class="anim-slider"
            name="points" min="0" max="1" step="1" value="0"
-           oninput="animd1363e38b7c24b1098e11a3c47a3a1e0.set_frame(parseInt(this.value));">
+           oninput="animb81b2f44e9564cfb8a2035406dafd796.set_frame(parseInt(this.value));">
     <div class="anim-buttons">
-      <button title="Decrease speed" aria-label="Decrease speed" onclick="animd1363e38b7c24b1098e11a3c47a3a1e0.slower()">
+      <button title="Decrease speed" aria-label="Decrease speed" onclick="animb81b2f44e9564cfb8a2035406dafd796.slower()">
           <i class="fa fa-minus"></i></button>
-      <button title="First frame" aria-label="First frame" onclick="animd1363e38b7c24b1098e11a3c47a3a1e0.first_frame()">
+      <button title="First frame" aria-label="First frame" onclick="animb81b2f44e9564cfb8a2035406dafd796.first_frame()">
         <i class="fa fa-fast-backward"></i></button>
-      <button title="Previous frame" aria-label="Previous frame" onclick="animd1363e38b7c24b1098e11a3c47a3a1e0.previous_frame()">
+      <button title="Previous frame" aria-label="Previous frame" onclick="animb81b2f44e9564cfb8a2035406dafd796.previous_frame()">
           <i class="fa fa-step-backward"></i></button>
-      <button title="Play backwards" aria-label="Play backwards" onclick="animd1363e38b7c24b1098e11a3c47a3a1e0.reverse_animation()">
+      <button title="Play backwards" aria-label="Play backwards" onclick="animb81b2f44e9564cfb8a2035406dafd796.reverse_animation()">
           <i class="fa fa-play fa-flip-horizontal"></i></button>
-      <button title="Pause" aria-label="Pause" onclick="animd1363e38b7c24b1098e11a3c47a3a1e0.pause_animation()">
+      <button title="Pause" aria-label="Pause" onclick="animb81b2f44e9564cfb8a2035406dafd796.pause_animation()">
           <i class="fa fa-pause"></i></button>
-      <button title="Play" aria-label="Play" onclick="animd1363e38b7c24b1098e11a3c47a3a1e0.play_animation()">
+      <button title="Play" aria-label="Play" onclick="animb81b2f44e9564cfb8a2035406dafd796.play_animation()">
           <i class="fa fa-play"></i></button>
-      <button title="Next frame" aria-label="Next frame" onclick="animd1363e38b7c24b1098e11a3c47a3a1e0.next_frame()">
+      <button title="Next frame" aria-label="Next frame" onclick="animb81b2f44e9564cfb8a2035406dafd796.next_frame()">
           <i class="fa fa-step-forward"></i></button>
-      <button title="Last frame" aria-label="Last frame" onclick="animd1363e38b7c24b1098e11a3c47a3a1e0.last_frame()">
+      <button title="Last frame" aria-label="Last frame" onclick="animb81b2f44e9564cfb8a2035406dafd796.last_frame()">
           <i class="fa fa-fast-forward"></i></button>
-      <button title="Increase speed" aria-label="Increase speed" onclick="animd1363e38b7c24b1098e11a3c47a3a1e0.faster()">
+      <button title="Increase speed" aria-label="Increase speed" onclick="animb81b2f44e9564cfb8a2035406dafd796.faster()">
           <i class="fa fa-plus"></i></button>
     </div>
-    <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_selectd1363e38b7c24b1098e11a3c47a3a1e0"
+    <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_selectb81b2f44e9564cfb8a2035406dafd796"
           class="anim-state">
-      <input type="radio" name="state" value="once" id="_anim_radio1_d1363e38b7c24b1098e11a3c47a3a1e0"
+      <input type="radio" name="state" value="once" id="_anim_radio1_b81b2f44e9564cfb8a2035406dafd796"
              >
-      <label for="_anim_radio1_d1363e38b7c24b1098e11a3c47a3a1e0">Once</label>
-      <input type="radio" name="state" value="loop" id="_anim_radio2_d1363e38b7c24b1098e11a3c47a3a1e0"
+      <label for="_anim_radio1_b81b2f44e9564cfb8a2035406dafd796">Once</label>
+      <input type="radio" name="state" value="loop" id="_anim_radio2_b81b2f44e9564cfb8a2035406dafd796"
              checked>
-      <label for="_anim_radio2_d1363e38b7c24b1098e11a3c47a3a1e0">Loop</label>
-      <input type="radio" name="state" value="reflect" id="_anim_radio3_d1363e38b7c24b1098e11a3c47a3a1e0"
+      <label for="_anim_radio2_b81b2f44e9564cfb8a2035406dafd796">Loop</label>
+      <input type="radio" name="state" value="reflect" id="_anim_radio3_b81b2f44e9564cfb8a2035406dafd796"
              >
-      <label for="_anim_radio3_d1363e38b7c24b1098e11a3c47a3a1e0">Reflect</label>
+      <label for="_anim_radio3_b81b2f44e9564cfb8a2035406dafd796">Reflect</label>
     </form>
   </div>
 </div>
@@ -504,13 +498,13 @@ input[type=range].anim-slider {
   /* Instantiate the Animation class. */
   /* The IDs given should match those used in the template above. */
   (function() {
-    var img_id = "_anim_imgd1363e38b7c24b1098e11a3c47a3a1e0";
-    var slider_id = "_anim_sliderd1363e38b7c24b1098e11a3c47a3a1e0";
-    var loop_select_id = "_anim_loop_selectd1363e38b7c24b1098e11a3c47a3a1e0";
+    var img_id = "_anim_imgb81b2f44e9564cfb8a2035406dafd796";
+    var slider_id = "_anim_sliderb81b2f44e9564cfb8a2035406dafd796";
+    var loop_select_id = "_anim_loop_selectb81b2f44e9564cfb8a2035406dafd796";
     var frames = new Array(6);
 
   frames[0] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQAACwNJREFUeJzt3bFqFlsDhtE9fwKaxlJIwE5OJWLldwmCtVY2guAVCGJhZSkI\
 toKIYOkd2IqijdZWgmDARrAxKWRO8eeIkjbJGJ+1yv3B8MIM4WEjOM3zPA8AADL+t/QAAACOlgAE\
 AIgRgAAAMQIQACBGAAIAxAhAAIAYAQgAECMAAQBiBCAAQIwABACIEYAAADECEAAgRgACAMQIQACA\
@@ -564,7 +558,7 @@ ECMAAQBiBCAAQIwABACIEYAAADECEAAgRgACAMQIQACAGAEIABDzL65dy317iEeUAAAAAElFTkSu\
 QmCC\
 "
   frames[1] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQAACnZJREFUeJzt3DGKVUkAhtGq4YGhYNRmvQMj9+BmXIPgGlyAe3Ab5oYiiCYG\
 BuY1wSTSTNAyfV/1ne+ctOHyU/e95qNoeq611gAAIOOv3QMAALguAQgAECMAAQBiBCAAQIwABACI\
 EYAAADECEAAgRgACAMQIQACAGAEIABAjAAEAYgQgAECMAAQAiBGAAAAxAhAAIEYAAgDECEAAgBgB\
@@ -615,7 +609,7 @@ QACAGAEIABAjAAEAYgQgAECMAAQAiBGAAAAxAhAAIEYAAgDECEAAgBgBCAAQIwABAGIEIABAjAAE\
 AIgRgAAAMQIQACDmb7YcoHRUXLq1AAAAAElFTkSuQmCC\
 "
   frames[2] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQAAC1dJREFUeJzt3LuqFVsChtFZ7cbE1MjAB/CWKIiYmBqYeUl8BDNfxUfQB9DY\
 RMQLiLloLGgiCgaCyOxAafpgn9NH2GuXdb4xQjcUP7XK4mPqXsuccw4AADL+tfYAAAAOlgAEAIgR\
 gAAAMQIQACBGAAIAxAhAAIAYAQgAECMAAQBiBCAAQIwABACIEYAAADECEAAgRgACAMQIQACAGAEI\
@@ -670,7 +664,7 @@ CEAAgBgBCAAQIwABAGIEIABAjAAEAIgRgAAAMQIQACBGAAIAxAhAAIAYAQgAECMAAQBiBCAAQIwA\
 BACIEYAAADH/BrwoFsms9uuoAAAAAElFTkSuQmCC\
 "
   frames[3] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQAACvxJREFUeJzt2zFrFd0ChtE9GoRPtBMExcbSNn1KyxSiWNppZeXvsBMkhY0g\
 iGCjhb9BLEUIdoKICEKiaASR+YprcxWuxT3JGJ61yhTDC7MJD/ucM83zPA8AADKOLD0AAICDJQAB\
 AGIEIABAjAAEAIgRgAAAMQIQACBGAAIAxAhAAIAYAQgAECMAAQBiBCAAQIwABACIEYAAADECEAAg\
@@ -723,7 +717,7 @@ IwABAGIEIABAjAAEAIgRgAAAMQIQACBGAAIAxAhAAIAYAQgAECMAAQBiBCAAQIwABACIEYAAADEC\
 EAAgRgACAMQIQACAGAEIABAjAAEAYgQgAECMAAQAiPkXYsnZJcZPNjcAAAAASUVORK5CYII=\
 "
   frames[4] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQAACvNJREFUeJzt3DGKVVsChtGzmxsbFJgLBiblHHQWDsC0cAKlmXmZiWMQnICB\
 OAYzEwUxUSMTQYr9gpbmYXe/9tH33FPXb62wkMPPPrfkYxdVY845FwAAMv6x9QAAAA5LAAIAxAhA\
 AIAYAQgAECMAAQBiBCAAQIwABACIEYAAADECEAAgRgACAMQIQACAGAEIABAjAAEAYgQgAECMAAQA\
@@ -776,7 +770,7 @@ RgACAMQIQACAGAEIABAjAAEAYgQgAECMAAQAiBGAAAAxAhAAIEYAAgDECEAAgBgBCAAQIwABAGIE\
 IABAjAAEAIgRgAAAMQIQACBGAAIAxPwBUzLZvmDXurkAAAAASUVORK5CYII=\
 "
   frames[5] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQAAC0hJREFUeJzt3bGODusDx/EZWbISUaHTbaORKDQSEiQKjYIbcANuwQ2olHo3\
 oNJRodBoVBs3oCMaIc+/oHGc/M/ZZGfHnO/nk2i2mPwy75h887xk5zHGmAAAyDi29gAAAI6WAAQA\
 iBGAAAAxAhAAIEYAAgDECEAAgBgBCAAQIwABAGIEIABAjAAEAIgRgAAAMQIQACBGAAIAxAhAAIAY\
@@ -835,12 +829,12 @@ bfUXAAAAAElFTkSuQmCC\
     /* set a timeout to make sure all the above elements are created before
        the object is initialized. */
     setTimeout(function() {
-        animd1363e38b7c24b1098e11a3c47a3a1e0 = new Animation(frames, img_id, slider_id, 299.0,
+        animb81b2f44e9564cfb8a2035406dafd796 = new Animation(frames, img_id, slider_id, 299.0,
                                  loop_select_id);
     }, 0);
   })()
 </script></div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.811 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.588 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-example-gallery-patterns-game-of-life-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/db59fcf48fc31c66c74814d2cc0f0459/game_of_life.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">game_of_life.ipynb</span></code></a></p>
@@ -889,7 +883,7 @@ bfUXAAAAAElFTkSuQmCC\
     }
   </style>
   <span class="rst-current-version" data-toggle="rst-current-version">
-    Version: v1.0.1
+    Version: v1.1.0
     <span class="fa fa-caret-down"></span>
   </span>
   <div class="rst-other-versions">
@@ -902,7 +896,11 @@ bfUXAAAAAElFTkSuQmCC\
         </li>
       
         <li class="current">
-          <a href="https://tmillenaar.github.io/GridKit/versions/v1.0.1/index.html">v1.0.1</a>   <--
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.0.1/index.html">v1.0.1</a> 
         </li>
       
         <li >

@@ -6,21 +6,22 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2D Diffusion &mdash; GridKit v1.0.1 documentation</title>
+  <title>2D Diffusion &mdash; GridKit v1.1.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
-      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=e59714d7" />
-      <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=d2d258e8" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-binder.css?v=f4aeca0c" />
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-dataframe.css?v=2082cf3c" />
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
 
   
-    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v1.0.1/example_gallery/cell_centric_operations/2d_diff_hex_anim.html" />
+    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/example_gallery/cell_centric_operations/2d_diff_hex_anim.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=d29a5c0e"></script>
+      <script src="../../_static/documentation_options.js?v=0737924e"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
       <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
     <script src="../../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../../genindex.html" />
@@ -185,32 +186,31 @@ two perpendicular directions of flow, <cite>dx</cite> and <cite>dy</cite>. The d
 We will have to describe the directions in terms of the surrounding cells.
 Since a hexagon has 6 surrounding cells, we can describe the total flow as having three directions in a 2D plane.
 To demonstrate what I mean, I will create a plot demonstrating the flow in three directions, x1, x2 and x3:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">HexGrid</span><span class="p">,</span> <span class="n">Tile</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.doc_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_polygons</span>
-
-<span class="n">grid</span> <span class="o">=</span> <span class="n">HexGrid</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-<span class="n">ids</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">neighbours</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
-<span class="n">centroids</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">centroid</span><span class="p">(</span><span class="n">ids</span><span class="o">.</span><span class="n">sort</span><span class="p">())</span>
-
-<span class="n">plot_polygons</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">to_shapely</span><span class="p">(</span><span class="n">ids</span><span class="p">),</span> <span class="n">fill</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span>
-    <span class="o">*</span><span class="n">grid</span><span class="o">.</span><span class="n">centroid</span><span class="p">([</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]),</span> <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;h&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;purple&quot;</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">100</span>
-<span class="p">)</span>  <span class="c1"># plot center, indicating location of temperature</span>
-<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">):</span>
-    <span class="n">from_</span> <span class="o">=</span> <span class="n">centroids</span><span class="p">[</span><span class="mi">0</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span>
-    <span class="n">to</span> <span class="o">=</span> <span class="n">centroids</span><span class="p">[</span><span class="mi">5</span> <span class="o">-</span> <span class="n">i</span><span class="p">]</span>
-    <span class="c1"># to = centroids[3+i]</span>
-    <span class="n">plt</span><span class="o">.</span><span class="n">arrow</span><span class="p">(</span>
-        <span class="o">*</span><span class="n">from_</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">to</span> <span class="o">-</span> <span class="n">from_</span><span class="p">),</span> <span class="n">head_width</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span> <span class="n">overhang</span><span class="o">=-</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">length_includes_head</span><span class="o">=</span><span class="kc">True</span>
-    <span class="p">)</span>
-    <span class="n">plt</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="o">*</span><span class="n">centroids</span><span class="p">[</span><span class="mi">0</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.02</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;x_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">&quot;off&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</pre></div>
-</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
+</span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w">
+</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">HexGrid</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.Tile"><span class="n">Tile</span></a><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="nn">.</span><span class="nn">doc_utils</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-gridkit-doc_utils sphx-glr-backref-type-py-function reference internal" href="../../api/gridkit.doc_utils.html#gridkit.doc_utils.plot_polygons" title="gridkit.doc_utils.plot_polygons"><span class="n">plot_polygons</span></a><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">grid</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">HexGrid</span></a><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.index.html#gridkit.index.GridIndex" title="gridkit.GridIndex"><span class="n">ids</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.neighbours" title="gridkit.BaseGrid.neighbours"><span class="n">grid</span><span class="o">.</span><span class="n">neighbours</span></a><span class="p">(</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="w">
+</span><span class="n">centroids</span> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid.centroid" title="gridkit.HexGrid.centroid"><span class="n">grid</span><span class="o">.</span><span class="n">centroid</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.index.html#gridkit.index.GridIndex.sort" title="gridkit.GridIndex.sort"><span class="n">ids</span><span class="o">.</span><span class="n">sort</span></a><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><a class="sphx-glr-backref-module-gridkit-doc_utils sphx-glr-backref-type-py-function reference internal" href="../../api/gridkit.doc_utils.html#gridkit.doc_utils.plot_polygons" title="gridkit.doc_utils.plot_polygons"><span class="n">plot_polygons</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.to_shapely" title="gridkit.BaseGrid.to_shapely"><span class="n">grid</span><span class="o">.</span><span class="n">to_shapely</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.index.html#gridkit.index.GridIndex" title="gridkit.GridIndex"><span class="n">ids</span></a><span class="p">)</span><span class="p">,</span> <span class="n">fill</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">linewidth</span><span class="o">=</span><span class="mi">3</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">scatter</span><span class="p">(</span><span class="w">
+</span>    <span class="o">*</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid.centroid" title="gridkit.HexGrid.centroid"><span class="n">grid</span><span class="o">.</span><span class="n">centroid</span></a><span class="p">(</span><span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span><span class="p">)</span><span class="p">,</span> <span class="n">marker</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">h</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">color</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">purple</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="mi">100</span><span class="w">
+</span><span class="p">)</span>  <span class="c1"># plot center, indicating location of temperature</span><span class="w">
+</span><span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="n">from_</span> <span class="o">=</span> <span class="n">centroids</span><span class="p">[</span><span class="mi">0</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span><span class="w">
+</span>    <span class="n">to</span> <span class="o">=</span> <span class="n">centroids</span><span class="p">[</span><span class="mi">5</span> <span class="o">-</span> <span class="n">i</span><span class="p">]</span><span class="w">
+</span>    <span class="c1"># to = centroids[3+i]</span><span class="w">
+</span>    <span class="n">plt</span><span class="o">.</span><span class="n">arrow</span><span class="p">(</span><span class="w">
+</span>        <span class="o">*</span><span class="n">from_</span><span class="p">,</span> <span class="o">*</span><span class="p">(</span><span class="n">to</span> <span class="o">-</span> <span class="n">from_</span><span class="p">)</span><span class="p">,</span> <span class="n">head_width</span><span class="o">=</span><span class="mf">0.07</span><span class="p">,</span> <span class="n">overhang</span><span class="o">=</span><span class="o">-</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">length_includes_head</span><span class="o">=</span><span class="kc">True</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">plt</span><span class="o">.</span><span class="n">text</span><span class="p">(</span><span class="o">*</span><span class="n">centroids</span><span class="p">[</span><span class="mi">0</span> <span class="o">+</span> <span class="n">i</span><span class="p">]</span> <span class="o">+</span> <span class="mf">0.02</span><span class="p">,</span> <span class="sa">f</span><span class="s2">&quot;</span><span class="s2">x_</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">off</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
 <img src="../../_images/sphx_glr_2d_diff_hex_anim_001.png" srcset="../../_images/sphx_glr_2d_diff_hex_anim_001.png" alt="2d diff hex anim" class = "sphx-glr-single-img"/><p>Using these three directions, we can modify the diffusion equation appropriately:</p>
 <div class="math notranslate nohighlight">
 \[\frac{ \delta T }{ \delta t } = D \Big( \frac{ \delta ^2 T }{ (\delta (x_1)^2 } + \frac{ \delta ^2 T }{ (\delta  x_2) ^2 } + \frac{ \delta ^2 T }{ (\delta x_3)^2 } \Big)\]</div>
@@ -271,124 +271,116 @@ Taking some artistic liberty with mathematical notation, this can then be writte
 The setup is inspired by the following article: <a class="reference external" href="https://scipython.com/book/chapter-7-matplotlib/examples/the-two-dimensional-diffusion-equation/">https://scipython.com/book/chapter-7-matplotlib/examples/the-two-dimensional-diffusion-equation/</a>
 Though we will modify it a bit, to make it look a bit more interesting.
 First, let’s define a region and divide that up in hexagons.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="c1"># Grid size</span>
-<span class="n">grid</span> <span class="o">=</span> <span class="n">HexGrid</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># Define grid in mm</span>
-<span class="n">nr_cells_x</span> <span class="o">=</span> <span class="n">nr_cells_y</span> <span class="o">=</span> <span class="mi">30</span>
-
-<span class="c1"># Thermal properties</span>
-<span class="n">D</span> <span class="o">=</span> <span class="mf">4.0</span>  <span class="c1"># Thermal diffusivity of steel, mm2.s-1</span>
-<span class="n">T_cold</span><span class="p">,</span> <span class="n">T_hot</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1000</span>  <span class="c1"># Temperatures in degrees</span>
-
-<span class="c1"># plotting</span>
-<span class="n">plot_interval</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># time in seconds</span>
-<span class="n">t_max</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># time in seconds</span>
-</pre></div>
-</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="c1"># Grid size</span><span class="w">
+</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">grid</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">HexGrid</span></a><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># Define grid in mm</span><span class="w">
+</span><span class="n">nr_cells_x</span> <span class="o">=</span> <span class="n">nr_cells_y</span> <span class="o">=</span> <span class="mi">30</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Thermal properties</span><span class="w">
+</span><span class="n">D</span> <span class="o">=</span> <span class="mf">4.0</span>  <span class="c1"># Thermal diffusivity of steel, mm2.s-1</span><span class="w">
+</span><span class="n">T_cold</span><span class="p">,</span> <span class="n">T_hot</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1000</span>  <span class="c1"># Temperatures in degrees</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># plotting</span><span class="w">
+</span><span class="n">plot_interval</span> <span class="o">=</span> <span class="mf">0.1</span>  <span class="c1"># time in seconds</span><span class="w">
+</span><span class="n">t_max</span> <span class="o">=</span> <span class="mf">1.0</span>  <span class="c1"># time in seconds</span><span class="w">
+</span></pre></div></div>
 <p>For the boundary conditions, we will have a hot rim surrounding the modelled area.
 Let’s define an inner and an outer tile, where the inner tile will be cold,
 and the cells outside the inner tile and inside the outer tile are hot.
 The hot cells at the boundary will remain hot and will not be updated in the time loop.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">tile_outer</span> <span class="o">=</span> <span class="n">Tile</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">nr_cells_x</span><span class="p">,</span> <span class="n">nr_cells_y</span><span class="p">)</span>
-<span class="n">tile_inner</span> <span class="o">=</span> <span class="n">Tile</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">),</span> <span class="n">nr_cells_x</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span> <span class="n">nr_cells_y</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span>
-
-<span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span>
-    <span class="p">(</span><span class="n">tile_outer</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span> <span class="n">tile_outer</span><span class="o">.</span><span class="n">nx</span><span class="p">),</span> <span class="n">fill_value</span><span class="o">=</span><span class="n">T_hot</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span>
-<span class="p">)</span>  <span class="c1"># Be mindfull that 2D numpy arrays are indexed in order y,x</span>
-<span class="n">np_ids_inner</span> <span class="o">=</span> <span class="n">tile_outer</span><span class="o">.</span><span class="n">grid_id_to_tile_id</span><span class="p">(</span><span class="n">tile_inner</span><span class="o">.</span><span class="n">indices</span><span class="p">)</span>
-<span class="n">np_ids_outer</span> <span class="o">=</span> <span class="n">tile_outer</span><span class="o">.</span><span class="n">grid_id_to_tile_id</span><span class="p">(</span><span class="n">tile_outer</span><span class="o">.</span><span class="n">indices</span><span class="p">)</span>
-<span class="n">data</span><span class="p">[</span><span class="n">np_ids_inner</span><span class="p">]</span> <span class="o">=</span> <span class="n">T_cold</span>
-</pre></div>
-</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.Tile"><span class="n">tile_outer</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.Tile"><span class="n">Tile</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">grid</span></a><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="p">,</span> <span class="n">nr_cells_x</span><span class="p">,</span> <span class="n">nr_cells_y</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.Tile"><span class="n">tile_inner</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.Tile"><span class="n">Tile</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">grid</span></a><span class="p">,</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span><span class="p">,</span> <span class="n">nr_cells_x</span> <span class="o">-</span> <span class="mi">2</span><span class="p">,</span> <span class="n">nr_cells_y</span> <span class="o">-</span> <span class="mi">2</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="w">
+</span>    <span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.Tile"><span class="n">tile_outer</span></a><span class="o">.</span><span class="n">ny</span><span class="p">,</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.Tile"><span class="n">tile_outer</span></a><span class="o">.</span><span class="n">nx</span><span class="p">)</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="n">T_hot</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="w">
+</span><span class="p">)</span>  <span class="c1"># Be mindfull that 2D numpy arrays are indexed in order y,x</span><span class="w">
+</span><span class="n">np_ids_inner</span> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.grid_id_to_tile_id" title="gridkit.Tile.grid_id_to_tile_id"><span class="n">tile_outer</span><span class="o">.</span><span class="n">grid_id_to_tile_id</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.indices" title="gridkit.Tile.indices"><span class="n">tile_inner</span><span class="o">.</span><span class="n">indices</span></a><span class="p">)</span><span class="w">
+</span><span class="n">np_ids_outer</span> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.grid_id_to_tile_id" title="gridkit.Tile.grid_id_to_tile_id"><span class="n">tile_outer</span><span class="o">.</span><span class="n">grid_id_to_tile_id</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.indices" title="gridkit.Tile.indices"><span class="n">tile_outer</span><span class="o">.</span><span class="n">indices</span></a><span class="p">)</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="n">np_ids_inner</span><span class="p">]</span> <span class="o">=</span> <span class="n">T_cold</span><span class="w">
+</span></pre></div></div>
 <p>Also, let’s select some cells form inside the cold region and give them a hot starting temperature to
 make it look more interesting.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">hot_ids</span> <span class="o">=</span> <span class="p">(</span>
-    <span class="n">grid</span><span class="o">.</span><span class="n">neighbours</span><span class="p">([[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">11</span><span class="p">],</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">14</span><span class="p">],</span> <span class="p">[</span><span class="mi">21</span><span class="p">,</span> <span class="mi">19</span><span class="p">]],</span> <span class="n">depth</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">include_selected</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-    <span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
-    <span class="o">.</span><span class="n">unique</span><span class="p">()</span>
-<span class="p">)</span>
-<span class="n">np_ids_hot</span> <span class="o">=</span> <span class="n">tile_outer</span><span class="o">.</span><span class="n">grid_id_to_tile_id</span><span class="p">(</span><span class="n">hot_ids</span><span class="p">)</span>
-<span class="n">data</span><span class="p">[</span><span class="n">np_ids_hot</span><span class="p">]</span> <span class="o">=</span> <span class="n">T_hot</span>
-</pre></div>
-</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.index.html#gridkit.index.GridIndex" title="gridkit.GridIndex"><span class="n">hot_ids</span></a> <span class="o">=</span> <span class="p">(</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.neighbours" title="gridkit.BaseGrid.neighbours"><span class="n">grid</span><span class="o">.</span><span class="n">neighbours</span></a><span class="p">(</span><span class="p">[</span><span class="p">[</span><span class="mi">9</span><span class="p">,</span> <span class="mi">11</span><span class="p">]</span><span class="p">,</span> <span class="p">[</span><span class="mi">12</span><span class="p">,</span> <span class="mi">14</span><span class="p">]</span><span class="p">,</span> <span class="p">[</span><span class="mi">21</span><span class="p">,</span> <span class="mi">19</span><span class="p">]</span><span class="p">]</span><span class="p">,</span> <span class="n">depth</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">include_selected</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span>    <span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span>    <span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="n">np_ids_hot</span> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.grid_id_to_tile_id" title="gridkit.Tile.grid_id_to_tile_id"><span class="n">tile_outer</span><span class="o">.</span><span class="n">grid_id_to_tile_id</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.index.html#gridkit.index.GridIndex" title="gridkit.GridIndex"><span class="n">hot_ids</span></a><span class="p">)</span><span class="w">
+</span><span class="n">data</span><span class="p">[</span><span class="n">np_ids_hot</span><span class="p">]</span> <span class="o">=</span> <span class="n">T_hot</span><span class="w">
+</span></pre></div></div>
 <p>Let’s take a look at what these starting conditions look like</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">plot_polygons</span><span class="p">(</span>
-    <span class="n">tile_outer</span><span class="o">.</span><span class="n">to_shapely</span><span class="p">(),</span>
-    <span class="n">colors</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span>
-    <span class="n">fill</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;magma&quot;</span><span class="p">,</span>
-    <span class="n">edgecolor</span><span class="o">=</span><span class="s2">&quot;grey&quot;</span><span class="p">,</span>
-    <span class="n">add_colorbar</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-<span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">&quot;off&quot;</span><span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</pre></div>
-</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-gridkit-doc_utils sphx-glr-backref-type-py-function reference internal" href="../../api/gridkit.doc_utils.html#gridkit.doc_utils.plot_polygons" title="gridkit.doc_utils.plot_polygons"><span class="n">plot_polygons</span></a><span class="p">(</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.to_shapely" title="gridkit.Tile.to_shapely"><span class="n">tile_outer</span><span class="o">.</span><span class="n">to_shapely</span></a><span class="p">(</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">colors</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="p">)</span><span class="p">,</span><span class="w">
+</span>    <span class="n">fill</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
+</span>    <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">magma</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">edgecolor</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">grey</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>    <span class="n">add_colorbar</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">axis</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">off</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
 <img src="../../_images/sphx_glr_2d_diff_hex_anim_002.png" srcset="../../_images/sphx_glr_2d_diff_hex_anim_002.png" alt="2d diff hex anim" class = "sphx-glr-single-img"/><p>Here, all beige cells are the cells that start out hot and the black cells start out cold.</p>
 </section>
 <section id="the-model">
 <h2>The model<a class="headerlink" href="#the-model" title="Link to this heading"></a></h2>
 <p>For this grid, the important variables we will need for the diffusion equation are:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">cell_width</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">dx</span>
-<span class="n">dt</span> <span class="o">=</span> <span class="n">cell_width</span><span class="o">**</span><span class="mi">4</span> <span class="o">/</span> <span class="p">(</span><span class="mi">6</span> <span class="o">*</span> <span class="n">D</span><span class="p">)</span>
-</pre></div>
-</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">cell_width</span> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid.dx" title="gridkit.HexGrid.dx"><span class="n">grid</span><span class="o">.</span><span class="n">dx</span></a><span class="w">
+</span><span class="n">dt</span> <span class="o">=</span> <span class="n">cell_width</span><span class="o">*</span><span class="o">*</span><span class="mi">4</span> <span class="o">/</span> <span class="p">(</span><span class="mi">6</span> <span class="o">*</span> <span class="n">D</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
 <p>We will only have to obtain the neighbour indices once and reuse these every time step.</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">neighbours</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">tile_inner</span><span class="o">.</span><span class="n">indices</span><span class="p">)</span>
-<span class="n">nbr_ids_np</span> <span class="o">=</span> <span class="n">tile_outer</span><span class="o">.</span><span class="n">grid_id_to_tile_id</span><span class="p">(</span><span class="n">neighbours</span><span class="p">)</span>
-</pre></div>
-</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.index.html#gridkit.index.GridIndex" title="gridkit.GridIndex"><span class="n">neighbours</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.neighbours" title="gridkit.BaseGrid.neighbours"><span class="n">grid</span><span class="o">.</span><span class="n">neighbours</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.indices" title="gridkit.Tile.indices"><span class="n">tile_inner</span><span class="o">.</span><span class="n">indices</span></a><span class="p">)</span><span class="w">
+</span><span class="n">nbr_ids_np</span> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.grid_id_to_tile_id" title="gridkit.Tile.grid_id_to_tile_id"><span class="n">tile_outer</span><span class="o">.</span><span class="n">grid_id_to_tile_id</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.index.html#gridkit.index.GridIndex" title="gridkit.GridIndex"><span class="n">neighbours</span></a><span class="p">)</span><span class="w">
+</span></pre></div></div>
 <p>It’s finally time to do the real work.
 Loop through time, solve the diffusion equation and save the intermediate data for later plotting:</p>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="n">time</span> <span class="o">=</span> <span class="mi">0</span>
-<span class="n">time_since_last_plot</span> <span class="o">=</span> <span class="n">plot_interval</span>  <span class="c1"># start with a plot of the initial state</span>
-<span class="n">plot_data</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="n">plot_titles</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">while</span> <span class="n">time</span> <span class="o">&lt;</span> <span class="n">t_max</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">time_since_last_plot</span> <span class="o">&gt;=</span> <span class="n">plot_interval</span><span class="p">:</span>  <span class="c1"># Save data every plot_interval</span>
-        <span class="n">plot_data</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">copy</span><span class="p">())</span>
-        <span class="n">plot_titles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">{:.1f}</span><span class="s2"> ms&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">time</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">))</span>
-        <span class="n">time_since_last_plot</span> <span class="o">=</span> <span class="mi">0</span>
-    <span class="c1"># Solve diffusion equation for this timestep</span>
-    <span class="n">data</span><span class="p">[</span><span class="n">np_ids_inner</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">np_ids_inner</span><span class="p">]</span> <span class="o">+</span> <span class="n">D</span> <span class="o">*</span> <span class="n">dt</span> <span class="o">*</span> <span class="p">(</span>
-        <span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">nbr_ids_np</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">data</span><span class="p">[</span><span class="n">np_ids_inner</span><span class="p">])</span>
-        <span class="o">/</span> <span class="n">cell_width</span><span class="o">**</span><span class="mi">2</span>
-    <span class="p">)</span>
-    <span class="n">time</span> <span class="o">+=</span> <span class="n">dt</span>
-    <span class="n">time_since_last_plot</span> <span class="o">+=</span> <span class="n">dt</span>
-</pre></div>
-</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="n">time</span> <span class="o">=</span> <span class="mi">0</span><span class="w">
+</span><span class="n">time_since_last_plot</span> <span class="o">=</span> <span class="n">plot_interval</span>  <span class="c1"># start with a plot of the initial state</span><span class="w">
+</span><span class="n">plot_data</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
+</span><span class="n">plot_titles</span> <span class="o">=</span> <span class="p">[</span><span class="p">]</span><span class="w">
+</span><span class="k">while</span> <span class="n">time</span> <span class="o">&lt;</span> <span class="n">t_max</span><span class="p">:</span><span class="w">
+</span>    <span class="k">if</span> <span class="n">time_since_last_plot</span> <span class="o">&gt;</span><span class="o">=</span> <span class="n">plot_interval</span><span class="p">:</span>  <span class="c1"># Save data every plot_interval</span><span class="w">
+</span>        <span class="n">plot_data</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="p">)</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span>        <span class="n">plot_titles</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">&quot;</span><span class="si">{:.1f}</span><span class="s2"> ms</span><span class="s2">&quot;</span><span class="o">.</span><span class="n">format</span><span class="p">(</span><span class="n">time</span> <span class="o">*</span> <span class="mi">1000</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span>        <span class="n">time_since_last_plot</span> <span class="o">=</span> <span class="mi">0</span><span class="w">
+</span>    <span class="c1"># Solve diffusion equation for this timestep</span><span class="w">
+</span>    <span class="n">data</span><span class="p">[</span><span class="n">np_ids_inner</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="n">np_ids_inner</span><span class="p">]</span> <span class="o">+</span> <span class="n">D</span> <span class="o">*</span> <span class="n">dt</span> <span class="o">*</span> <span class="p">(</span><span class="w">
+</span>        <span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">nbr_ids_np</span><span class="p">]</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">axis</span><span class="o">=</span><span class="o">-</span><span class="mi">1</span><span class="p">)</span> <span class="o">-</span> <span class="mi">6</span> <span class="o">*</span> <span class="n">data</span><span class="p">[</span><span class="n">np_ids_inner</span><span class="p">]</span><span class="p">)</span><span class="w">
+</span>        <span class="o">/</span> <span class="n">cell_width</span><span class="o">*</span><span class="o">*</span><span class="mi">2</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">time</span> <span class="o">+</span><span class="o">=</span> <span class="n">dt</span><span class="w">
+</span>    <span class="n">time_since_last_plot</span> <span class="o">+</span><span class="o">=</span> <span class="n">dt</span><span class="w">
+</span></pre></div></div>
 </section>
 <section id="animation">
 <h2>Animation<a class="headerlink" href="#animation" title="Link to this heading"></a></h2>
-<div class="highlight-Python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib.animation</span><span class="w"> </span><span class="kn">import</span> <span class="n">FuncAnimation</span>
-
-<span class="n">all_geoms</span> <span class="o">=</span> <span class="n">tile_outer</span><span class="o">.</span><span class="n">to_shapely</span><span class="p">()</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">update_frame</span><span class="p">(</span><span class="n">frame_id</span><span class="p">):</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">clear</span><span class="p">()</span>
-    <span class="n">im</span> <span class="o">=</span> <span class="n">plot_polygons</span><span class="p">(</span>
-        <span class="n">all_geoms</span><span class="p">,</span>
-        <span class="n">colors</span><span class="o">=</span><span class="n">plot_data</span><span class="p">[</span><span class="n">frame_id</span><span class="p">],</span>
-        <span class="n">fill</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-        <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span>
-        <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;magma&quot;</span><span class="p">,</span>
-        <span class="n">vmin</span><span class="o">=</span><span class="n">T_cold</span><span class="p">,</span>
-        <span class="n">vmax</span><span class="o">=</span><span class="n">T_hot</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">plot_titles</span><span class="p">[</span><span class="n">frame_id</span><span class="p">])</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">&quot;equal&quot;</span><span class="p">)</span>
-    <span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">()</span>
-
-
-<span class="c1"># Create animation</span>
-<span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">()</span>
-<span class="n">anim</span> <span class="o">=</span> <span class="n">FuncAnimation</span><span class="p">(</span>
-    <span class="n">fig</span><span class="p">,</span> <span class="n">update_frame</span><span class="p">,</span> <span class="n">frames</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">plot_data</span><span class="p">)),</span> <span class="n">repeat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mi">200</span>
-<span class="p">)</span>
-<span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
-</pre></div>
-</div>
+<div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">animation</span><span class="w"> </span><span class="kn">import</span> <span class="n">FuncAnimation</span><span class="w">
+</span><span class="w">
+</span><span class="n">all_geoms</span> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.to_shapely" title="gridkit.Tile.to_shapely"><span class="n">tile_outer</span><span class="o">.</span><span class="n">to_shapely</span></a><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><span class="k">def</span><span class="w"> </span><span class="nf">update_frame</span><span class="p">(</span><span class="n">frame_id</span><span class="p">)</span><span class="p">:</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">clear</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span>    <span class="n">im</span> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit-doc_utils sphx-glr-backref-type-py-function reference internal" href="../../api/gridkit.doc_utils.html#gridkit.doc_utils.plot_polygons" title="gridkit.doc_utils.plot_polygons"><span class="n">plot_polygons</span></a><span class="p">(</span><span class="w">
+</span>        <span class="n">all_geoms</span><span class="p">,</span><span class="w">
+</span>        <span class="n">colors</span><span class="o">=</span><span class="n">plot_data</span><span class="p">[</span><span class="n">frame_id</span><span class="p">]</span><span class="p">,</span><span class="w">
+</span>        <span class="n">fill</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span><span class="w">
+</span>        <span class="n">ax</span><span class="o">=</span><span class="n">ax</span><span class="p">,</span><span class="w">
+</span>        <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">magma</span><span class="s2">&quot;</span><span class="p">,</span><span class="w">
+</span>        <span class="n">vmin</span><span class="o">=</span><span class="n">T_cold</span><span class="p">,</span><span class="w">
+</span>        <span class="n">vmax</span><span class="o">=</span><span class="n">T_hot</span><span class="p">,</span><span class="w">
+</span>    <span class="p">)</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">plot_titles</span><span class="p">[</span><span class="n">frame_id</span><span class="p">]</span><span class="p">)</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">equal</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="w">
+</span><span class="w">
+</span><span class="c1"># Create animation</span><span class="w">
+</span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span><span class="n">anim</span> <span class="o">=</span> <span class="n">FuncAnimation</span><span class="p">(</span><span class="w">
+</span>    <span class="n">fig</span><span class="p">,</span> <span class="n">update_frame</span><span class="p">,</span> <span class="n">frames</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">plot_data</span><span class="p">)</span><span class="p">)</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mi">200</span><span class="w">
+</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
+</span></pre></div></div>
 <div class="sphx-glr-animation docutils container">
 <link rel="stylesheet"
 href="https://maxcdn.bootstrapcdn.com/font-awesome/4.4.0/css/font-awesome.min.css">
@@ -574,42 +566,42 @@ input[type=range].anim-slider {
 </style>
 
 <div class="animation">
-  <img id="_anim_img8ef2181a6ac24e1e95a5f7c1bd90c99c">
+  <img id="_anim_img3f636f9f1ace4609a6db281d98fa7262">
   <div class="anim-controls">
-    <input id="_anim_slider8ef2181a6ac24e1e95a5f7c1bd90c99c" type="range" class="anim-slider"
+    <input id="_anim_slider3f636f9f1ace4609a6db281d98fa7262" type="range" class="anim-slider"
            name="points" min="0" max="1" step="1" value="0"
-           oninput="anim8ef2181a6ac24e1e95a5f7c1bd90c99c.set_frame(parseInt(this.value));">
+           oninput="anim3f636f9f1ace4609a6db281d98fa7262.set_frame(parseInt(this.value));">
     <div class="anim-buttons">
-      <button title="Decrease speed" aria-label="Decrease speed" onclick="anim8ef2181a6ac24e1e95a5f7c1bd90c99c.slower()">
+      <button title="Decrease speed" aria-label="Decrease speed" onclick="anim3f636f9f1ace4609a6db281d98fa7262.slower()">
           <i class="fa fa-minus"></i></button>
-      <button title="First frame" aria-label="First frame" onclick="anim8ef2181a6ac24e1e95a5f7c1bd90c99c.first_frame()">
+      <button title="First frame" aria-label="First frame" onclick="anim3f636f9f1ace4609a6db281d98fa7262.first_frame()">
         <i class="fa fa-fast-backward"></i></button>
-      <button title="Previous frame" aria-label="Previous frame" onclick="anim8ef2181a6ac24e1e95a5f7c1bd90c99c.previous_frame()">
+      <button title="Previous frame" aria-label="Previous frame" onclick="anim3f636f9f1ace4609a6db281d98fa7262.previous_frame()">
           <i class="fa fa-step-backward"></i></button>
-      <button title="Play backwards" aria-label="Play backwards" onclick="anim8ef2181a6ac24e1e95a5f7c1bd90c99c.reverse_animation()">
+      <button title="Play backwards" aria-label="Play backwards" onclick="anim3f636f9f1ace4609a6db281d98fa7262.reverse_animation()">
           <i class="fa fa-play fa-flip-horizontal"></i></button>
-      <button title="Pause" aria-label="Pause" onclick="anim8ef2181a6ac24e1e95a5f7c1bd90c99c.pause_animation()">
+      <button title="Pause" aria-label="Pause" onclick="anim3f636f9f1ace4609a6db281d98fa7262.pause_animation()">
           <i class="fa fa-pause"></i></button>
-      <button title="Play" aria-label="Play" onclick="anim8ef2181a6ac24e1e95a5f7c1bd90c99c.play_animation()">
+      <button title="Play" aria-label="Play" onclick="anim3f636f9f1ace4609a6db281d98fa7262.play_animation()">
           <i class="fa fa-play"></i></button>
-      <button title="Next frame" aria-label="Next frame" onclick="anim8ef2181a6ac24e1e95a5f7c1bd90c99c.next_frame()">
+      <button title="Next frame" aria-label="Next frame" onclick="anim3f636f9f1ace4609a6db281d98fa7262.next_frame()">
           <i class="fa fa-step-forward"></i></button>
-      <button title="Last frame" aria-label="Last frame" onclick="anim8ef2181a6ac24e1e95a5f7c1bd90c99c.last_frame()">
+      <button title="Last frame" aria-label="Last frame" onclick="anim3f636f9f1ace4609a6db281d98fa7262.last_frame()">
           <i class="fa fa-fast-forward"></i></button>
-      <button title="Increase speed" aria-label="Increase speed" onclick="anim8ef2181a6ac24e1e95a5f7c1bd90c99c.faster()">
+      <button title="Increase speed" aria-label="Increase speed" onclick="anim3f636f9f1ace4609a6db281d98fa7262.faster()">
           <i class="fa fa-plus"></i></button>
     </div>
-    <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select8ef2181a6ac24e1e95a5f7c1bd90c99c"
+    <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select3f636f9f1ace4609a6db281d98fa7262"
           class="anim-state">
-      <input type="radio" name="state" value="once" id="_anim_radio1_8ef2181a6ac24e1e95a5f7c1bd90c99c"
+      <input type="radio" name="state" value="once" id="_anim_radio1_3f636f9f1ace4609a6db281d98fa7262"
              >
-      <label for="_anim_radio1_8ef2181a6ac24e1e95a5f7c1bd90c99c">Once</label>
-      <input type="radio" name="state" value="loop" id="_anim_radio2_8ef2181a6ac24e1e95a5f7c1bd90c99c"
+      <label for="_anim_radio1_3f636f9f1ace4609a6db281d98fa7262">Once</label>
+      <input type="radio" name="state" value="loop" id="_anim_radio2_3f636f9f1ace4609a6db281d98fa7262"
              checked>
-      <label for="_anim_radio2_8ef2181a6ac24e1e95a5f7c1bd90c99c">Loop</label>
-      <input type="radio" name="state" value="reflect" id="_anim_radio3_8ef2181a6ac24e1e95a5f7c1bd90c99c"
+      <label for="_anim_radio2_3f636f9f1ace4609a6db281d98fa7262">Loop</label>
+      <input type="radio" name="state" value="reflect" id="_anim_radio3_3f636f9f1ace4609a6db281d98fa7262"
              >
-      <label for="_anim_radio3_8ef2181a6ac24e1e95a5f7c1bd90c99c">Reflect</label>
+      <label for="_anim_radio3_3f636f9f1ace4609a6db281d98fa7262">Reflect</label>
     </form>
   </div>
 </div>
@@ -619,13 +611,13 @@ input[type=range].anim-slider {
   /* Instantiate the Animation class. */
   /* The IDs given should match those used in the template above. */
   (function() {
-    var img_id = "_anim_img8ef2181a6ac24e1e95a5f7c1bd90c99c";
-    var slider_id = "_anim_slider8ef2181a6ac24e1e95a5f7c1bd90c99c";
-    var loop_select_id = "_anim_loop_select8ef2181a6ac24e1e95a5f7c1bd90c99c";
+    var img_id = "_anim_img3f636f9f1ace4609a6db281d98fa7262";
+    var slider_id = "_anim_slider3f636f9f1ace4609a6db281d98fa7262";
+    var loop_select_id = "_anim_loop_select3f636f9f1ace4609a6db281d98fa7262";
     var frames = new Array(9);
 
   frames[0] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQAAaPNJREFUeJzt3Xd8U2X7BvDrOSfd0ELZe5UhWxQQFzgR9wBciAgIMjrYe+89\
 yhIQQXDC+1MQN8uF4kIUZUPZu4VCd855fn8kqR1pmxNS0uZc389Hfd+Wu7lp8uRc5yR5biGllCAi\
 IiIi01C83QARERER3VwMgEREREQmwwBIREREZDIMgEREREQmwwBIREREZDIMgEREREQmwwBIRERE\
@@ -1100,7 +1092,7 @@ ACQiIiIyGQZAIiIiIpNhACQiIiIyGQZAIiIiIpNhACQiIiIyGQZAIiIiIpNhACQiIiIyGQZAIiIi\
 IpNhACQiIiIyGQZAIiIiIpNhACQiIiIyGQZAIiIiIpP5fwUfCuGrtuh1AAAAAElFTkSuQmCC\
 "
   frames[1] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQABAABJREFUeJzs/XeYLdlZ3g3/VoWdO+fTJ+fJSZpR1kgghEAIYQQWoFdgYTDI\
 YMtcGIfX/rC/y/bHCzZgYwTGWBLCL1gghEAJJKGAUJgZTZ45OYfOuXeq+Hx/VO2OO9XWJHWvn64z\
 Oqf3vnvV3rVWrbtWVT23EhFBo9FoNBqNRrNrMF7sDdBoNBqNRqPRvLBoA6jRaDQajUazy9AGUKPR\
@@ -2332,7 +2324,7 @@ RERiRgVQREREJGZUAEVERERiRgVQREREJGZUAEVERERiRgVQREREJGZUAEVERERiRgVQREREJGZU\
 AEVERERiRgVQREREJGZUAEVERERi5v8BH0P6VTRapqEAAAAASUVORK5CYII=\
 "
   frames[2] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQABAABJREFUeJzs/WmQLdld3o3+1sphjzXXqTp15tPn9DyoB3VLCCE0YCNekGUb\
 IZCMbWFfcHgIB4SNIwjCH7AjXsAOf3Fwde0bfm0wCC4gA2KQZZBAAxpbrR7V45mnqjo1V+0xh/W/\
 HzJ3TXvM3a3u1qn1U+j0OXvvZ6/cmblWPrky8/8oEREsFovFYrFYLAcG/UYvgMVisVgsFovl9cUa\
@@ -3653,7 +3645,7 @@ EKLJSAEUQgghhGgyUgCFEEIIIZqMFEAhhBBCiCYjBVAIIYQQoslIARRCCCGEaDJSAIUQQgghmowU\
 QCGEEEKIJiMFUAghhBCiyUgBFEIIIYRoMlIAhRBCCCGazP8HaUiYq+uzZ88AAAAASUVORK5CYII=\
 "
   frames[3] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQABAABJREFUeJzs/WmMLNd9341/zqmlt+me/c7dV16SIkWK2igp8SPLlq3HsSXF\
 iRQ7zgolgf0ucOI4QIDkD/iV4RhG4gCx4xcxkhgKDK+PF8mWEkeKHWunKErc774vs/f0XlXn939R\
 1T0zvVa1uOXO+RC8l+zp75zq6jqnvnVO1e+rRESwWCwWi8VisRwY9Ju9ARaLxWKxWCyWNxZrAC0W\
@@ -4969,7 +4961,7 @@ QEEQBEEQhCZDAqAgCIIgCEKTIQFQEARBEAShyZAAKAiCIAiC0GRIABQEQRAEQWgy/j9VzGzqJZQI\
 5wAAAABJRU5ErkJggg==\
 "
   frames[4] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQABAABJREFUeJzs/WmsJVl61ov/1oppz/uMOWfWPHZ1V7vdg91uu+3bvp5AGGEb\
 +IAYJSMhY2EGgRHTB5BB2EZCf0tggxgMX7ClewXc62sM7sZtt3tyd1dVV9aclVk5Z548455iWu//\
 Q8Q+5+yzp4jdNTnP+pUqq3Lv/ewVOyJWxBNrRbyPEhHBYrFYLBaLxXJs0O/1AlgsFovFYrFY3l2s\
@@ -6266,7 +6258,7 @@ EgAFQRAEQRA6DAmAgiAIgiAIHYYEQEEQBEEQhA5DAqAgCIIgCEKHIQFQEARBEAShw5AAKAiCIAiC\
 0GH8f+FM8SL03p6/AAAAAElFTkSuQmCC\
 "
   frames[5] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQABAABJREFUeJzs/XmsLdl91g9/1qpxT2e88+2+PXe7u91ttx07JITEIVJ+guAg\
 krwmieAPB4TCEBQIAUVKhAJCEUQIiJRJQAahRCgOyS+IAMkLxG8go7Hbdrd7vmPf+Z57pj3XsL7v\
 H1V7n7Pnqt1j7lmfVt/bfc5+9qq9q9aqp9aq+j5KRASLxWKxWCwWy5FBv9cbYLFYLBaLxWJ5d7EG\
@@ -7533,7 +7525,7 @@ UQEUERERaTMqgCIiIiJtRgVQREREpM2oAIqIiIi0GRVAERERkTajAigiIiLSZlQARURERNqMCqCI\
 iIhIm/n/ABwM+89hRHcAAAAASUVORK5CYII=\
 "
   frames[6] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQABAABJREFUeJzs/WmsLVma3oX/3hXTns50zx1zniuzKrOq3Li72sY2BUYqJoFQ\
 d1s0iEEgNcgyCNMGCwsjPjRYAoElpJaMbcRg2cJ2S8Z/kJBFyzR0u6vnmrJyujnevPN0pj3GsN7/\
 hxX7nLPniJ1DZd2zfqm8N3Of/ZwVO2KtiCfWiv0+oqqKx+PxeDwej+fMYH7UG+DxeDwej8fj+Xzx\
@@ -8765,7 +8757,7 @@ ioiIiKSMCqCIiIhIyqgAioiIiKSMCqCIiIhIyqgAioiIiKSMCqCIiIhIyqgAioiIiKSMCqCIiIhI\
 yqgAioiIiKSMCqCIiIhIyqgAioiIiKTM/wNekxB6wDwQ9AAAAABJRU5ErkJggg==\
 "
   frames[7] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQABAABJREFUeJzs/WmsJFl63wf/nhNbbnervbqr92X2GcoUKYnvS4qEAAleRBkc\
 SpZtwYYtmR+EMQFZlg1JBiTItuwvogADpLXAgCGCWizDsCz5pQwYFG1q4Tacfaanu6u6u7qWru3u\
 ucVynvfDibw394zI7q7urnt+jbrVdTP/eSIjI875xzmRz19UVfF4PB6Px+PxnBnMR70BHo/H4/F4\
@@ -9968,7 +9960,7 @@ AJKhAAIAACRDAQQAAEiGAggAAJAMBRAAACAZCiAAAEAyFEAAAIBkKIAAAADJUAABAACSoQACAAAk\
 QwEEAABIhgIIAACQDAUQAAAgmX8BiZsjTHMHE3MAAAAASUVORK5CYII=\
 "
   frames[8] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
-bGliIHZlcnNpb24zLjEwLjMsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvZiW1igAAAAlwSFlzAAAP\
+bGliIHZlcnNpb24zLjEwLjksIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvJkbTWQAAAAlwSFlzAAAP\
 YQAAD2EBqD+naQABAABJREFUeJzs/WmsLVma1wf/nhXDns5858ybU2VmjV2DoQG9fjFvG0ELJNNG\
 MpY8yLRsEC3awvABgcSgFgi1gPpkNQKbDwbZRrQMCBsbbNSybBl4eaGBnqorqyrHO8/nnmlPMazn\
 /bAi9jl7jojMvJV5zvqV7r2V5+z/XhE7YsX6x1qxn7+oquLxeDwej8fjuTCYH/YGeDwej8fj8Xhe\
@@ -11149,12 +11141,12 @@ P7tRX+XZUFB0AAAAAElFTkSuQmCC\
     /* set a timeout to make sure all the above elements are created before
        the object is initialized. */
     setTimeout(function() {
-        anim8ef2181a6ac24e1e95a5f7c1bd90c99c = new Animation(frames, img_id, slider_id, 200.0,
+        anim3f636f9f1ace4609a6db281d98fa7262 = new Animation(frames, img_id, slider_id, 200.0,
                                  loop_select_id);
     }, 0);
   })()
 </script></div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 2.930 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 2.106 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-example-gallery-cell-centric-operations-2d-diff-hex-anim-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/be9a205be0e4825e42f57a2d24e3f803/2d_diff_hex_anim.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">2d_diff_hex_anim.ipynb</span></code></a></p>
@@ -11203,7 +11195,7 @@ P7tRX+XZUFB0AAAAAElFTkSuQmCC\
     }
   </style>
   <span class="rst-current-version" data-toggle="rst-current-version">
-    Version: v1.0.1
+    Version: v1.1.0
     <span class="fa fa-caret-down"></span>
   </span>
   <div class="rst-other-versions">
@@ -11216,7 +11208,11 @@ P7tRX+XZUFB0AAAAAElFTkSuQmCC\
         </li>
       
         <li class="current">
-          <a href="https://tmillenaar.github.io/GridKit/versions/v1.0.1/index.html">v1.0.1</a>   <--
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.0.1/index.html">v1.0.1</a> 
         </li>
       
         <li >
