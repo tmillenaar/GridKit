@@ -58,7 +58,7 @@ Several grids with different cell shapes are then defined on which the DEM data 
 
  .. code-block:: none
 
-    /tmp/gridkit_docs/dev/gridkit-py/gridkit/io.py:313: UserWarning: The data type '0.0' cannot be safely converted into 'int16' for file ../../tests/data/alps_dem.tiff. Falling back to unsafe cast. Consider fixing the nodata value in the metadata of the file.
+    /tmp/gridkit_docs/dev/gridkit-py/gridkit/io.py:123: UserWarning: The data type '0.0' cannot be safely converted into 'int16' for file ../../tests/data/alps_dem.tiff. Falling back to unsafe cast. Consider fixing the nodata value in the metadata of the file.
       warnings.warn(
     Original resolution in (dx, dy): (2.0, 2.0)
 
@@ -164,15 +164,6 @@ for a fair visual comparison.
 
 
 
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /tmp/gridkit_docs/dev/gridkit-py/examples/raster_operations/resampling.py:76: DeprecationWarning: 'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0.
-      HexGrid(area=rectdem.get_grid().area, shape="flat", crs=dem.get_grid().crs),
-    /tmp/gridkit_docs/dev/gridkit-py/examples/raster_operations/resampling.py:80: DeprecationWarning: 'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0.
-      HexGrid(area=rectdem.get_grid().area, shape="pointy", crs=dem.get_grid().crs),
 
 
 
@@ -331,7 +322,7 @@ This concludes the example. Naturally, this example can also be used to upsample
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.163 seconds)
+   **Total running time of the script:** (0 minutes 0.549 seconds)
 
 
 .. _sphx_glr_download_example_gallery_raster_operations_resampling.py:

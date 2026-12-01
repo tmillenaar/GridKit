@@ -58,15 +58,15 @@ With that approach it might be worthwhile to call a `numpy.unique` on axis 0 aft
     import matplotlib.pyplot as plt
     import pandas
 
-    from gridkit import read_raster
+    from gridkit import Tile, read_raster
 
     rivers = geopandas.read_file("../../tests/data/streams.gpkg")
     lakes = geopandas.read_file("../../tests/data/lakes.gpkg")
     dem = read_raster("../../tests/data/alps_dem.tiff")
 
-    water_bodies = pandas.concat([rivers, lakes]).reset_index().to_crs(dem.crs)
+    water_bodies = pandas.concat([rivers, lakes]).reset_index().to_crs(dem.get_grid().crs)
 
-    river_cell_ids = dem.intersect_geometries(water_bodies.geometry)
+    river_cell_ids = dem.get_grid().intersect_geometries(water_bodies.geometry)
 
 
 
@@ -75,8 +75,8 @@ With that approach it might be worthwhile to call a `numpy.unique` on axis 0 aft
 
  .. code-block:: none
 
-    /tmp/gridkit_docs/dev/gridkit-py/examples/vector_synergy/intersect_geometries.py:43: DeprecationWarning: `read_raster` currently returns a BoundedRectGrid for backwards compatibility. Returning a bounded grid is deprecated and will be removed in GridKit v2.0.0, when this function will return a DataTile. Use 'raster_to_data_tile()' to obtain a DataTile now.
-      dem = read_raster("../../tests/data/alps_dem.tiff")
+    /tmp/gridkit_docs/dev/gridkit-py/gridkit/io.py:123: UserWarning: The data type '0.0' cannot be safely converted into 'int16' for file ../../tests/data/alps_dem.tiff. Falling back to unsafe cast. Consider fixing the nodata value in the metadata of the file.
+      warnings.warn(
 
 
 
@@ -90,12 +90,24 @@ For that reason, the dem is cropped to the extent of the water bodies with a lit
 Since ``intersect_geometries`` does it's own cropping, cropping the grid before ``intersect_geometries`` does not increase performance.
 A plot showing DEM, the geometries (orange) and the selected cells (red) is then generated as follows:
 
-.. GENERATED FROM PYTHON SOURCE LINES 56-84
+.. GENERATED FROM PYTHON SOURCE LINES 56-96
 
 .. code-block:: Python
 
 
-    dem = dem.crop(water_bodies.total_bounds, bounds_crs=water_bodies.crs, buffer_cells=20)
+    grid = dem.get_grid()
+    start_id = grid.cell_at_point(water_bodies.total_bounds[:2])
+    end_id = grid.cell_at_point(water_bodies.total_bounds[2:])
+    buffer_cells = 20
+    start_id.index -= buffer_cells
+    end_id.index += buffer_cells
+    crop_tile = Tile(
+        grid,
+        start_id,
+        end_id.x - start_id.x,
+        end_id.y - start_id.y,
+    )
+    dem = dem.crop(crop_tile)
 
 
     def generate_plot():
@@ -131,21 +143,14 @@ A plot showing DEM, the geometries (orange) and the selected cells (red) is then
    :class: sphx-glr-single-img
 
 
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /tmp/gridkit_docs/dev/gridkit-py/examples/vector_synergy/intersect_geometries.py:57: DeprecationWarning: BoundedRectGrid.crop() is deprecated and will be removed in GridKit v2.0.0. Use DataTile.crop() with a Tile instead.
-      dem = dem.crop(water_bodies.total_bounds, bounds_crs=water_bodies.crs, buffer_cells=20)
 
 
 
-
-.. GENERATED FROM PYTHON SOURCE LINES 85-86
+.. GENERATED FROM PYTHON SOURCE LINES 97-98
 
 A zoom-in of a section of the plot allows us to see more clearly what cells are selected.
 
-.. GENERATED FROM PYTHON SOURCE LINES 86-91
+.. GENERATED FROM PYTHON SOURCE LINES 98-103
 
 .. code-block:: Python
 
@@ -169,7 +174,7 @@ A zoom-in of a section of the plot allows us to see more clearly what cells are 
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 4.389 seconds)
+   **Total running time of the script:** (0 minutes 2.286 seconds)
 
 
 .. _sphx_glr_download_example_gallery_vector_synergy_intersect_geometries.py:

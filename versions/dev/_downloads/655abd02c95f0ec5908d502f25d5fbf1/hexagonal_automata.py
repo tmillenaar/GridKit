@@ -29,17 +29,19 @@ import matplotlib.pyplot as plt
 import numpy
 from matplotlib.animation import FuncAnimation
 
-from gridkit import BoundedHexGrid
+from gridkit import HexGrid, Tile
 from gridkit.doc_utils import plot_polygons
 
 # Initialize
 shape = (33, 33)
 data = numpy.zeros(shape)
-grid = BoundedHexGrid(data=data)
-geoms = grid.to_shapely()  # Used for plotting
+grid = HexGrid(size=1)
+tile = Tile(grid, (0, 0), shape[1], shape[0])  # Note that numpy shapes are in order y,x
+data_tile = tile.to_data_tile_with_value(0)
+geoms = data_tile.to_shapely()  # Used for plotting
 
-neighbours = grid.neighbours(grid.indices)
-neighbours = numpy.stack(grid.grid_id_to_numpy_id(neighbours.ravel())).T.reshape(
+neighbours = grid.neighbours(data_tile.indices)
+neighbours = numpy.stack(data_tile.grid_id_to_tile_id(neighbours.ravel())).T.reshape(
     (*shape, 6, 2)
 )
 

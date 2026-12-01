@@ -103,10 +103,8 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">scipy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">Transformer</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">shapely.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">MultiPoint</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.base_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseGrid</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlignmentError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.gridkit_rs</span><span class="w"> </span><span class="kn">import</span> <span class="o">*</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.hex_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">HexGrid</span>
@@ -132,7 +130,8 @@
 <span class="sd">    and ``nx`` and ``ny``, which are the number of cells in the x and y directions, respectively.</span>
 
 <span class="sd">    Each tile is associated with a particular grid and the Tile refers to a selection</span>
-<span class="sd">    of grid indices on that grid. The associated grid can be accessed using the ``.grid`` property.</span>
+<span class="sd">    of grid indices on that grid. A copy of the associated grid can be obtained using</span>
+<span class="sd">    :meth:`.Tile.get_grid`.</span>
 
 <span class="sd">    .. Note ::</span>
 
@@ -268,21 +267,19 @@
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">grid</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="n">warn_deprecated</span><span class="p">(</span>
-            <span class="s2">"Accessing the 'grid' attribute directly on a Tile is deprecated and will raise an error in v2.0.0. "</span>
-            <span class="s2">"Use .get_grid() to obtain a copy of the grid instead."</span><span class="p">,</span>
-            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">"""The 'grid' attribute on a Tile should not be accessed directly in order to avoid synchronization issues with the underlying rust representation.</span>
+<span class="sd">            You can obtain a copy of the grid through the .get_grid() method.</span>
+<span class="sd">            """</span>
         <span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span>
 
     <span class="nd">@grid</span><span class="o">.</span><span class="n">setter</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">grid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-        <span class="n">warn_deprecated</span><span class="p">(</span>
-            <span class="s2">"Setting the 'grid' attribute directly on a Tile is deprecated and will raise an error in v2.0.0. "</span>
-            <span class="s2">"Use :meth:`.Tile.update()` (e.g. `my_tile.update(grid=my_new_grid)`) to set a new grid instead."</span><span class="p">,</span>
-            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">"""The 'grid' attribute on a Tile should not be modified directly in order to avoid synchronization issues with the underlying rust representation.</span>
+<span class="sd">            Use `Tile.update()` (e.g. `my_tile.update(grid=my_new_grid)`) to set a new grid instead.</span>
+<span class="sd">            """</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span> <span class="o">=</span> <span class="n">value</span>
 
 <div class="viewcode-block" id="Tile.get_grid">
 <a class="viewcode-back" href="../../api/gridkit.tile.html#gridkit.tile.Tile.get_grid">[docs]</a>
@@ -739,7 +736,7 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">BaseGrid</span><span class="p">):</span>
                 <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Expected a TriGrid, RectGrid or HexGrid, got a </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+                    <span class="sa">f</span><span class="s2">"Expected a TriGrid, RectGrid or HexGrid, got a </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
         <span class="k">if</span> <span class="n">start_id</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">start_id</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_id</span>
@@ -888,9 +885,8 @@
 
 <span class="sd">        See also</span>
 <span class="sd">        --------</span>
-<span class="sd">        :py:meth:`.BoundedGrid.resample`</span>
-<span class="sd">        :py:meth:`.BoundedGrid.interpolate`</span>
-<span class="sd">        :py:meth:`.interp_from_points`</span>
+<span class="sd">        :meth:`.BaseGrid.interp_from_points`</span>
+<span class="sd">        :meth:`.DataTile.interpolate`</span>
 <span class="sd">        """</span>
         <span class="n">points</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
         <span class="n">values</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
@@ -1047,39 +1043,24 @@
 
         <span class="n">new_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
         <span class="n">new_data</span><span class="p">[</span><span class="n">item</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
-        <span class="n">grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_grid</span><span class="p">()</span>
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">TriGrid</span><span class="p">):</span>
-            <span class="n">tile</span> <span class="o">=</span> <span class="n">PyO3Tile</span><span class="o">.</span><span class="n">from_tri_grid</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">_grid</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_id</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ny</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">RectGrid</span><span class="p">):</span>
-            <span class="n">tile</span> <span class="o">=</span> <span class="n">PyO3Tile</span><span class="o">.</span><span class="n">from_rect_grid</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">_grid</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_id</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ny</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">HexGrid</span><span class="p">):</span>
-            <span class="n">tile</span> <span class="o">=</span> <span class="n">PyO3Tile</span><span class="o">.</span><span class="n">from_hex_grid</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">_grid</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">start_id</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">ny</span><span class="p">)</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unrecognized grid type: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">get_grid</span><span class="p">())</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">new_data_tile</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">to_data_tile</span><span class="p">(</span><span class="n">new_data</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodata_value</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_data_tile</span> <span class="o">=</span> <span class="n">new_data_tile</span><span class="o">.</span><span class="n">_data_tile</span>
 
     <span class="nd">@property</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">grid</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="n">warn_deprecated</span><span class="p">(</span>
-            <span class="s2">"Accessing the 'grid' attribute directly on a DataTile is deprecated and will raise an error in v2.0.0. "</span>
-            <span class="s2">"Use .get_grid() to obtain a copy of the grid instead."</span><span class="p">,</span>
-            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">"""The 'grid' attribute on a DataTile should not be accessed directly in order to avoid synchronization issues with the underlying rust representation.</span>
+<span class="sd">            You can obtain a copy of the grid through the .get_grid() method.</span>
+<span class="sd">            """</span>
         <span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span>
 
     <span class="nd">@grid</span><span class="o">.</span><span class="n">setter</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">grid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-        <span class="n">warn_deprecated</span><span class="p">(</span>
-            <span class="s2">"Assigning to the 'grid' attribute on a DataTile is deprecated and will raise an error in v2.0.0. "</span>
-            <span class="s2">"Consider calling .resample() to interpolate the values onto a different grid instead."</span><span class="p">,</span>
-            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+<span class="w">            </span><span class="sd">"""The 'grid' attribute on a DataTile should not be modified directly in order to avoid synchronization issues with the underlying rust representation.</span>
+<span class="sd">            Consider calling .resample() to interpolate the values onto a different grid.</span>
+<span class="sd">            """</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span> <span class="o">=</span> <span class="n">value</span>
-
-    <span class="c1"># @property</span>
-    <span class="c1"># def _tile(self):</span>
-    <span class="c1">#     return PyO3Tile()</span>
 
 <div class="viewcode-block" id="DataTile.update">
 <a class="viewcode-back" href="../../api/gridkit.tile.html#gridkit.tile.DataTile.update">[docs]</a>
@@ -1265,7 +1246,7 @@
 
 <span class="sd">        See also</span>
 <span class="sd">        --------</span>
-<span class="sd">        :py:meth:`.BoundedGrid.resample`</span>
+<span class="sd">        ``BoundedGrid.resample``</span>
 <span class="sd">        :py:meth:`.BaseGrid.interp_from_points`</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"nearest"</span><span class="p">:</span>
@@ -1329,12 +1310,12 @@
 <span class="sd">            The keyword argument passed to the interpolation function corresponding to the specified `method`</span>
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        :class:`.BoundedGrid`</span>
+<span class="sd">        ``BoundedGrid``</span>
 <span class="sd">            The interpolated values at the supplied points</span>
 
 <span class="sd">        See also</span>
 <span class="sd">        --------</span>
-<span class="sd">        :py:meth:`.BoundedGrid.interpolate`</span>
+<span class="sd">        ``BoundedGrid.interpolate``</span>
 <span class="sd">        :py:meth:`.BaseGrid.interp_from_points`</span>
 
 <span class="sd">        """</span>
@@ -1477,7 +1458,7 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        :class:`~.rect_grid.BoundedRectGrid`</span>
+<span class="sd">        ``BoundedRectGrid``</span>
 <span class="sd">            A copy of the grid with modified cell spacing and bounds to match the specified CRS</span>
 
 <span class="sd">        See also</span>
@@ -1898,14 +1879,14 @@
         <span class="n">result_data_tiles_only</span> <span class="o">=</span> <span class="n">DataTile</span><span class="o">.</span><span class="n">from_pyo3_data_tile</span><span class="p">(</span>
             <span class="n">tiles</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">get_grid</span><span class="p">(),</span> <span class="n">pyo3_data_tile</span>
         <span class="p">)</span>
-
     <span class="k">if</span> <span class="n">pyo3_tiles</span> <span class="ow">and</span> <span class="n">pyo3_data_tiles</span><span class="p">:</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">result_tiles_only</span> <span class="o">+</span> <span class="n">result_data_tiles_only</span>
         <span class="c1"># Note: After summation, nodata values are added in the corners where no tiles are present</span>
         <span class="c1">#       if the DataTiles do not have the exact same coverage as the supplied Tiles.</span>
         <span class="c1">#       Since we want a count to say 0 where no tile is present, we replace the nans</span>
-        <span class="c1">#       introduced by the summation with zeros.</span>
-        <span class="n">result</span><span class="p">[</span><span class="o">~</span><span class="n">numpy</span><span class="o">.</span><span class="n">isfinite</span><span class="p">(</span><span class="n">result</span><span class="p">)]</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="c1">#       introduced by the summation with zeros. We do leave the nodata_value as is,</span>
+        <span class="c1">#       in this case, a value of 0 coverage is also data.</span>
+        <span class="n">result</span><span class="p">[</span><span class="n">result</span><span class="o">.</span><span class="n">nodata_cells</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="k">return</span> <span class="n">result</span>
     <span class="k">if</span> <span class="n">pyo3_tiles</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">result_tiles_only</span>

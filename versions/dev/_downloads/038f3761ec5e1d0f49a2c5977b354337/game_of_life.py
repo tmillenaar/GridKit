@@ -34,8 +34,7 @@ a looping animation.
 import matplotlib.pyplot as plt
 import numpy
 
-from gridkit import BoundedRectGrid
-from gridkit.doc_utils import plot_polygons
+from gridkit import RectGrid, Tile
 
 # Initialize
 shape = (17, 17)
@@ -57,14 +56,16 @@ data[10:13, 9] = 1
 data[4:7, 14] = 1
 data[10:13, 14] = 1
 
-grid = BoundedRectGrid(data=data)
+grid = RectGrid(size=1)
+tile = Tile(grid, (0, 0), shape[1], shape[0])  # Note that numpy shapes are in order y,x
+data_tile = tile.to_data_tile(data=data)
 
-neighbours = grid.neighbours(grid.indices, connect_corners=True)
+neighbours = grid.neighbours(data_tile.indices, connect_corners=True)
 neighbours = neighbours = numpy.stack(
-    grid.grid_id_to_numpy_id(neighbours.ravel())
+    data_tile.grid_id_to_tile_id(neighbours.ravel())
 ).T.reshape((*shape, 8, 2))
 
-plt.imshow(grid, extent=grid.mpl_extent, cmap="gray_r")
+plt.imshow(data_tile, extent=data_tile.mpl_extent, cmap="gray_r")
 plt.title("Starting configuration")
 plt.show()
 
@@ -92,7 +93,7 @@ for i in range(1, shape[0] - 1):
             else:
                 data_second_gen[i, j] = 0
 
-plt.imshow(data_second_gen, extent=grid.mpl_extent, cmap="gray_r")
+plt.imshow(data_second_gen, extent=data_tile.mpl_extent, cmap="gray_r")
 plt.title("Second generation")
 plt.show()
 
@@ -115,7 +116,7 @@ for i in range(1, shape[0] - 1):
             + (data_second_gen[i, j] != 1) * (nr_nb_live == 3)
         )
 
-plt.imshow(data_third_gen, extent=grid.mpl_extent, cmap="gray_r")
+plt.imshow(data_third_gen, extent=data_tile.mpl_extent, cmap="gray_r")
 plt.title("Third generation")
 plt.show()
 
@@ -135,7 +136,7 @@ data_fourth_gen = (
     0 + is_live * ((nr_nb_live == 2) | (nr_nb_live == 3)) + ~is_live * (nr_nb_live == 3)
 )
 
-plt.imshow(data_fourth_gen, extent=grid.mpl_extent, cmap="gray_r")
+plt.imshow(data_fourth_gen, extent=data_tile.mpl_extent, cmap="gray_r")
 plt.title("Fourth generation")
 plt.show()
 
@@ -171,7 +172,7 @@ def update_frame(frame):
         + ~is_live * (nr_nb_live == 3)
     )
     ax.clear()
-    ax.imshow(data, extent=grid.mpl_extent, cmap="gray_r")
+    ax.imshow(data, extent=data_tile.mpl_extent, cmap="gray_r")
     ax.set_title(frame)
     ax.set_axis_off()
 
@@ -181,6 +182,6 @@ from matplotlib.animation import FuncAnimation
 
 fig, ax = plt.subplots()
 ax.set_aspect("equal")
-ax.imshow(data, extent=grid.mpl_extent, cmap="gray_r")
+ax.imshow(data, extent=data_tile.mpl_extent, cmap="gray_r")
 anim = FuncAnimation(fig, update_frame, frames=range(0, 6), repeat=True, interval=300)
 plt.show()

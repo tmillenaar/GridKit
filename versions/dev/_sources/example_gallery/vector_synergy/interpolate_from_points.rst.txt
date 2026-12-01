@@ -106,13 +106,6 @@ Now we can create a grid with your desired specifications and interpolate onto t
 
 
 
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /tmp/gridkit_docs/dev/gridkit-py/examples/vector_synergy/interpolate_from_points.py:50: DeprecationWarning: 'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0.
-      empty_grid = HexGrid(size=6, shape="pointy", offset=(2, 0))
-
 
 
 
@@ -184,7 +177,7 @@ but are within the selected tile, get a `nodata_value` as specified when calling
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.489 seconds)
+   **Total running time of the script:** (0 minutes 0.249 seconds)
 
 
 .. _sphx_glr_download_example_gallery_vector_synergy_interpolate_from_points.py:

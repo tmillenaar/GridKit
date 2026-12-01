@@ -1,9 +1,0 @@
-
-deprecation
-===================
-
-.. automodule:: gridkit.deprecation
-    :members:
-    :undoc-members:
-    :special-members:
-    :show-inheritance:

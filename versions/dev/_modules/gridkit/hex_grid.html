@@ -96,15 +96,14 @@
            <div itemprop="articleBody">
              
   <h1>Source code for gridkit.hex_grid</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Tuple</span>
+<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Tuple</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">CRS</span><span class="p">,</span> <span class="n">Transformer</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">shapely.geometry</span><span class="w"> </span><span class="kn">import</span> <span class="n">Polygon</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.base_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseGrid</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.bounded_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoundedGrid</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">AlignmentError</span><span class="p">,</span> <span class="n">IntersectionError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.gridkit_rs</span><span class="w"> </span><span class="kn">import</span> <span class="n">PyO3HexGrid</span><span class="p">,</span> <span class="n">interp</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.index</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridIndex</span><span class="p">,</span> <span class="n">validate_index</span>
@@ -152,7 +151,7 @@
 <span class="sd">    --------</span>
 <span class="sd">    :class:`.TriGrid`</span>
 <span class="sd">    :class:`.RectGrid`</span>
-<span class="sd">    :class:`.BoundedHexGrid`</span>
+<span class="sd">    ``BoundedHexGrid``</span>
 
 <span class="sd">    """</span>
 
@@ -175,8 +174,9 @@
                 <span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">orientation</span> <span class="o">=</span> <span class="n">shape</span>
-                <span class="n">warn_deprecated</span><span class="p">(</span>
-                    <span class="s2">"'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0."</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="s2">"'shape' has been renamed to 'orientation' and will be deprecated in a future version"</span><span class="p">,</span>
+                    <span class="ne">DeprecationWarning</span><span class="p">,</span>
                 <span class="p">)</span>
         <span class="k">elif</span> <span class="n">orientation</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># Set default</span>
             <span class="n">orientation</span> <span class="o">=</span> <span class="s2">"pointy"</span>
@@ -238,7 +238,6 @@
             <span class="n">offset</span><span class="o">=</span><span class="n">offset</span><span class="p">,</span>
             <span class="n">rotation</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_rotation</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">bounded_cls</span> <span class="o">=</span> <span class="n">BoundedHexGrid</span>
         <span class="nb">super</span><span class="p">(</span><span class="n">HexGrid</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
 
     <span class="nd">@property</span>
@@ -356,25 +355,6 @@
 <span class="sd">        """</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span> <span class="o">=</span> <span class="n">value</span>
 
-<div class="viewcode-block" id="HexGrid.to_bounded">
-<a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid.to_bounded">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">to_bounded</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">nan</span><span class="p">):</span>
-        <span class="n">warn_deprecated</span><span class="p">(</span>
-            <span class="s2">"HexGrid.to_bounded() is deprecated and will be removed in GridKit v2.0.0. "</span>
-            <span class="s2">"Create a Tile and call Tile.to_data_tile() or Tile.to_data_tile_with_value() "</span>
-            <span class="s2">"to obtain a DataTile instead."</span>
-        <span class="p">)</span>
-        <span class="n">_</span><span class="p">,</span> <span class="n">shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cells_in_bounds</span><span class="p">(</span><span class="n">bounds</span><span class="p">,</span> <span class="n">return_cell_count</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span><span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="n">fill_value</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">bounded_cls</span><span class="p">(</span>
-            <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span>
-            <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
-            <span class="n">nodata_value</span><span class="o">=</span><span class="n">fill_value</span><span class="p">,</span>
-            <span class="n">orientation</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">orientation</span><span class="p">,</span>
-            <span class="n">crs</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span>
-        <span class="p">)</span></div>
-
-
 <div class="viewcode-block" id="HexGrid.relative_neighbours">
 <a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid.relative_neighbours">[docs]</a>
     <span class="nd">@validate_index</span>
@@ -468,11 +448,8 @@
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">depth</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"'depth' cannot be lower than 1"</span><span class="p">)</span>
-        <span class="n">index</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">index</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="k">if</span> <span class="n">index</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">index</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">index</span>
-        <span class="p">)</span>
         <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span><span class="o">.</span><span class="n">relative_neighbours</span><span class="p">(</span>
-            <span class="n">index</span><span class="p">,</span>
+            <span class="n">index</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
             <span class="n">depth</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">depth</span><span class="p">),</span>
             <span class="n">connect_corners</span><span class="o">=</span><span class="n">connect_corners</span><span class="p">,</span>
             <span class="n">include_selected</span><span class="o">=</span><span class="n">include_selected</span><span class="p">,</span>
@@ -679,8 +656,8 @@
 <span class="sd">        Methods:</span>
 
 <span class="sd">        :meth:`.RectGrid.to_crs`</span>
-<span class="sd">        :meth:`.BoundedRectGrid.to_crs`</span>
-<span class="sd">        :meth:`.BoundedHexGrid.to_crs`</span>
+<span class="sd">        ``BoundedRectGrid.to_crs``</span>
+<span class="sd">        ``BoundedHexGrid.to_crs``</span>
 
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -949,8 +926,9 @@
         <span class="k">if</span> <span class="n">shape</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">orientation</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
                 <span class="n">orientation</span> <span class="o">=</span> <span class="n">shape</span>
-                <span class="n">warn_deprecated</span><span class="p">(</span>
-                    <span class="s2">"'Shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0."</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="s2">"'Shape' has been renamed to 'orientation' and will be removed in a future version."</span><span class="p">,</span>
+                    <span class="ne">DeprecationWarning</span><span class="p">,</span>
                 <span class="p">)</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
@@ -972,494 +950,6 @@
             <span class="n">rotation</span><span class="o">=</span><span class="n">rotation</span><span class="p">,</span>
             <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">,</span>
             <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-        <span class="p">)</span></div>
-</div>
-
-
-
-<div class="viewcode-block" id="BoundedHexGrid">
-<a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">BoundedHexGrid</span><span class="p">(</span><span class="n">BoundedGrid</span><span class="p">,</span> <span class="n">HexGrid</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""A HexGrid with data encapsulated within a bounding box.</span>
-
-<span class="sd">    Initialization parameters</span>
-<span class="sd">    -------------------------</span>
-<span class="sd">    data: `numpy.ndarray`</span>
-<span class="sd">        A 2D ndarray containing the data</span>
-<span class="sd">    bounds: `Tuple(float, float, float, float)`</span>
-<span class="sd">        The extend of the data in minx, miny, maxx, maxy.</span>
-<span class="sd">    orientation: `Literal["pointy", "flat"]`, "pointy"</span>
-<span class="sd">        Formerly called 'shape'.</span>
-<span class="sd">        The orientation of the cells in the grid.</span>
-<span class="sd">        If ``orientation`` is "pointy" the cells will be pointy side up and the regular axis will be in horizontal direction.</span>
-<span class="sd">        If ``orientation`` is "flat", the cells will be flat side up and the regular axis will be in vertical direction.</span>
-<span class="sd">    shape: `Literal["pointy", "flat"]`, None</span>
-<span class="sd">        Renamed to 'orientation'. Still a vible arguement for now for legacy reasons, will be removed in the future.</span>
-<span class="sd">    crs: `pyproj.CRS` (optional)</span>
-<span class="sd">        The coordinate reference system of the grid.</span>
-<span class="sd">        The value can be anything accepted by pyproj.CRS.from_user_input(),</span>
-<span class="sd">        such as an epsg integer (eg 4326), an authority string (eg “EPSG:4326”) or a WKT string.</span>
-<span class="sd">        Default: None</span>
-
-<span class="sd">    See also</span>
-<span class="sd">    --------</span>
-<span class="sd">    :class:`.HexGrid`</span>
-<span class="sd">    :class:`.BoundedTriGrid`</span>
-<span class="sd">    :class:`.BoundedRectGrid`</span>
-
-<span class="sd">    """</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span>
-    <span class="p">):</span>
-        <span class="k">if</span> <span class="n">shape</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">orientation</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">"Both 'orientation' and 'shape' have been provided. 'shape' is deprecated, please only use 'orientaiton'."</span>
-                <span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">orientation</span> <span class="o">=</span> <span class="n">shape</span>
-                <span class="n">warn_deprecated</span><span class="p">(</span>
-                    <span class="s2">"'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0."</span>
-                <span class="p">)</span>
-        <span class="k">elif</span> <span class="n">orientation</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># Set default</span>
-            <span class="n">orientation</span> <span class="o">=</span> <span class="s2">"pointy"</span>
-
-        <span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">data</span><span class="p">)</span> <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">ndarray</span><span class="p">)</span> <span class="k">else</span> <span class="n">data</span>
-
-        <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">ndim</span> <span class="o">!=</span> <span class="mi">2</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Expected a 2D numpy array, got data with shape </span><span class="si">{</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="si">}</span><span class="s2">"</span>
-            <span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">bounds</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">orientation</span> <span class="o">==</span> <span class="s2">"pointy"</span><span class="p">:</span>
-                <span class="n">bounds</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">*</span> <span class="mi">2</span> <span class="o">/</span> <span class="mi">3</span><span class="o">**</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="n">bounds</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">3</span><span class="o">**</span><span class="mf">0.5</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-
-        <span class="k">if</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">or</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">1</span><span class="p">]:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Incerrect bounds. Minimum value exceeds maximum value for bounds </span><span class="si">{</span><span class="n">bounds</span><span class="si">}</span><span class="s2">"</span>
-            <span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">orientation</span> <span class="o">==</span> <span class="s2">"pointy"</span><span class="p">:</span>
-            <span class="n">dx</span> <span class="o">=</span> <span class="p">(</span><span class="n">bounds</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-            <span class="n">dy</span> <span class="o">=</span> <span class="p">(</span><span class="n">bounds</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-            <span class="n">size</span> <span class="o">=</span> <span class="n">dx</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">size</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">dy</span> <span class="o">/</span> <span class="mi">3</span><span class="o">**</span><span class="mf">0.5</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">"The supplied data cannot be covered by hexagons with sides of equal length."</span>
-                <span class="p">)</span>
-        <span class="k">elif</span> <span class="n">orientation</span> <span class="o">==</span> <span class="s2">"flat"</span><span class="p">:</span>
-            <span class="n">dx</span> <span class="o">=</span> <span class="p">(</span><span class="n">bounds</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">/</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-            <span class="n">dy</span> <span class="o">=</span> <span class="p">(</span><span class="n">bounds</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="o">/</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-            <span class="n">size</span> <span class="o">=</span> <span class="n">dy</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">size</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">dx</span> <span class="o">/</span> <span class="mi">3</span><span class="o">**</span><span class="mf">0.5</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">"The supplied data cannot be covered by hexagons with sides of equal length."</span>
-                <span class="p">)</span>
-
-        <span class="n">offset_x</span> <span class="o">=</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">%</span> <span class="n">dx</span>
-        <span class="n">offset_y</span> <span class="o">=</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">%</span> <span class="n">dy</span>
-        <span class="n">offset_x</span> <span class="o">=</span> <span class="n">dx</span> <span class="o">-</span> <span class="n">offset_x</span> <span class="k">if</span> <span class="n">offset_x</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">offset_x</span>
-        <span class="n">offset</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="mi">0</span> <span class="k">if</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">offset_x</span><span class="p">,</span> <span class="n">dx</span><span class="p">)</span> <span class="k">else</span> <span class="n">offset_x</span><span class="p">,</span>
-            <span class="mi">0</span> <span class="k">if</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">offset_y</span><span class="p">,</span> <span class="n">dy</span><span class="p">)</span> <span class="k">else</span> <span class="n">offset_y</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="nb">super</span><span class="p">(</span><span class="n">BoundedHexGrid</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span>
-            <span class="n">data</span><span class="p">,</span>
-            <span class="o">*</span><span class="n">args</span><span class="p">,</span>
-            <span class="n">size</span><span class="o">=</span><span class="n">size</span><span class="p">,</span>
-            <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
-            <span class="n">offset</span><span class="o">=</span><span class="n">offset</span><span class="p">,</span>
-            <span class="n">orientation</span><span class="o">=</span><span class="n">orientation</span><span class="p">,</span>
-            <span class="o">**</span><span class="n">kwargs</span><span class="p">,</span>
-        <span class="p">)</span>
-
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">are_bounds_aligned</span><span class="p">(</span><span class="n">bounds</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="n">AlignmentError</span><span class="p">(</span>
-                <span class="s2">"Something went wrong, the supplied bounds are not aligned with the resulting grid."</span>
-            <span class="p">)</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">height</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Raster height</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        :class:`int`</span>
-<span class="sd">            The number of grid cells in y-direction</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="s2">"flat"</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">width</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Raster width</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        :class:`int`</span>
-<span class="sd">            The number of grid cells in x-direction</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">shape</span> <span class="o">==</span> <span class="s2">"flat"</span> <span class="k">else</span> <span class="bp">self</span><span class="o">.</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">nr_cells</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-        <span class="k">return</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">height</span><span class="p">)</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">lon</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Array of long values</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        `numpy.ndarray`</span>
-<span class="sd">            1D-Array of size `width`, containing the longitudinal values from left to right</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">bounds</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">width</span>
-        <span class="p">)</span>
-
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">lat</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Array of lat values</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        `numpy.ndarray`</span>
-<span class="sd">            1D-Array of size `height`, containing the latitudinal values from top to bottom</span>
-<span class="sd">        """</span>
-        <span class="k">return</span> <span class="n">numpy</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">bounds</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">bounds</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">height</span>
-        <span class="p">)</span>
-
-<div class="viewcode-block" id="BoundedHexGrid.intersecting_cells">
-<a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.intersecting_cells">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">intersecting_cells</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">other</span><span class="p">):</span>
-        <span class="k">raise</span> <span class="ne">NotImplementedError</span><span class="p">()</span></div>
-
-
-<div class="viewcode-block" id="BoundedHexGrid.crop">
-<a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.crop">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">crop</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">new_bounds</span><span class="p">,</span> <span class="n">bounds_crs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">buffer_cells</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
-        <span class="n">warn_deprecated</span><span class="p">(</span>
-            <span class="s2">"BoundedHexGrid.crop() is deprecated and will be removed in GridKit v2.0.0. "</span>
-            <span class="s2">"Use DataTile.crop() with a Tile instead."</span>
-        <span class="p">)</span>
-        <span class="k">if</span> <span class="n">bounds_crs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">bounds_crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="o">.</span><span class="n">from_user_input</span><span class="p">(</span><span class="n">bounds_crs</span><span class="p">)</span>
-            <span class="n">transformer</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="n">bounds_crs</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-            <span class="n">new_bounds</span> <span class="o">=</span> <span class="n">transformer</span><span class="o">.</span><span class="n">transform_bounds</span><span class="p">(</span><span class="o">*</span><span class="n">new_bounds</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">intersects</span><span class="p">(</span><span class="n">new_bounds</span><span class="p">):</span>
-            <span class="k">raise</span> <span class="n">IntersectionError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Cannot crop grid with bounds </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">bounds</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">new_bounds</span><span class="si">}</span><span class="s2"> for they do not intersect."</span>
-            <span class="p">)</span>
-        <span class="n">new_bounds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">shared_bounds</span><span class="p">(</span><span class="n">new_bounds</span><span class="p">)</span>
-
-        <span class="n">new_bounds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">align_bounds</span><span class="p">(</span><span class="n">new_bounds</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"contract"</span><span class="p">)</span>
-        <span class="n">slice_y</span><span class="p">,</span> <span class="n">slice_x</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data_slice_from_bounds</span><span class="p">(</span><span class="n">new_bounds</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">buffer_cells</span><span class="p">:</span>
-            <span class="n">slice_x</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">slice_x</span><span class="o">.</span><span class="n">start</span> <span class="o">-</span> <span class="n">buffer_cells</span><span class="p">,</span> <span class="n">slice_x</span><span class="o">.</span><span class="n">stop</span> <span class="o">+</span> <span class="n">buffer_cells</span><span class="p">)</span>
-            <span class="n">slice_y</span> <span class="o">=</span> <span class="nb">slice</span><span class="p">(</span><span class="n">slice_y</span><span class="o">.</span><span class="n">start</span> <span class="o">-</span> <span class="n">buffer_cells</span><span class="p">,</span> <span class="n">slice_y</span><span class="o">.</span><span class="n">stop</span> <span class="o">+</span> <span class="n">buffer_cells</span><span class="p">)</span>
-            <span class="n">new_bounds</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="n">new_bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="n">buffer_cells</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">dx</span><span class="p">,</span>
-                <span class="n">new_bounds</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">buffer_cells</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span><span class="p">,</span>
-                <span class="n">new_bounds</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">+</span> <span class="n">buffer_cells</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">dx</span><span class="p">,</span>
-                <span class="n">new_bounds</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">+</span> <span class="n">buffer_cells</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span><span class="p">,</span>
-            <span class="p">)</span>
-        <span class="n">cropped_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data</span><span class="p">[</span>
-            <span class="n">slice_y</span><span class="p">,</span> <span class="n">slice_x</span>
-        <span class="p">]</span>  <span class="c1"># Note: array slicing is in order [y,x]</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">cropped_data</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="n">new_bounds</span><span class="p">)</span></div>
-
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_data_slice_from_bounds</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bounds</span><span class="p">):</span>
-        <span class="n">slice_y</span><span class="p">,</span> <span class="n">slice_x</span> <span class="o">=</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">_data_slice_from_bounds</span><span class="p">(</span><span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">)</span>
-        <span class="k">return</span> <span class="p">(</span>
-            <span class="p">(</span><span class="n">slice_y</span><span class="p">,</span> <span class="n">slice_x</span><span class="p">)</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span> <span class="o">==</span> <span class="s2">"pointy"</span> <span class="k">else</span> <span class="p">(</span><span class="n">slice_x</span><span class="p">,</span> <span class="n">slice_y</span><span class="p">)</span>
-        <span class="p">)</span>
-
-<div class="viewcode-block" id="BoundedHexGrid.cell_corners">
-<a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.cell_corners">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">cell_corners</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="n">numpy</span><span class="o">.</span><span class="n">ndarray</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">numpy</span><span class="o">.</span><span class="n">ndarray</span><span class="p">:</span>
-        <span class="k">if</span> <span class="n">index</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">indices</span><span class="p">()</span>
-        <span class="k">return</span> <span class="nb">super</span><span class="p">(</span><span class="n">BoundedHexGrid</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">cell_corners</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">index</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="BoundedHexGrid.to_shapely">
-<a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.to_shapely">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">to_shapely</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">as_multipolygon</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Refer to :meth:`.BaseGrid.to_shapely`</span>
-
-<span class="sd">        Difference with :meth:`.BaseGrid.to_shapely`:</span>
-<span class="sd">            `index` is optional.</span>
-<span class="sd">            If `index` is None (default) the cells containing data are used as the `index` argument.</span>
-
-<span class="sd">        See also</span>
-<span class="sd">        --------</span>
-<span class="sd">        :meth:`.BaseGrid.to_shapely`</span>
-<span class="sd">        :meth:`.BoundedRectGrid.to_shapely`</span>
-<span class="sd">        """</span>
-        <span class="k">if</span> <span class="n">index</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">indices</span>
-        <span class="k">return</span> <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="n">to_shapely</span><span class="p">(</span><span class="n">index</span><span class="p">,</span> <span class="n">as_multipolygon</span><span class="o">=</span><span class="n">as_multipolygon</span><span class="p">)</span></div>
-
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_bilinear_interpolation</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">sample_points</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Interpolate the value at the location of `sample_points` by doing a bilinear interpolation</span>
-<span class="sd">        using the 4 cells around the point.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        sample_points: `numpy.ndarray`</span>
-<span class="sd">            The coordinates of the points at which to sample the data</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        `numpy.ndarray`</span>
-<span class="sd">            The interpolated values at the supplied points</span>
-
-<span class="sd">        See also</span>
-<span class="sd">        --------</span>
-<span class="sd">        :py:meth:`.RectGrid.cell_at_point`</span>
-<span class="sd">        """</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sample_points</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">ndarray</span><span class="p">):</span>
-            <span class="n">sample_points</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">sample_points</span><span class="p">)</span>
-        <span class="n">original_shape</span> <span class="o">=</span> <span class="n">sample_points</span><span class="o">.</span><span class="n">shape</span>
-        <span class="n">sample_points</span> <span class="o">=</span> <span class="n">sample_points</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-
-        <span class="n">all_nearby_cells</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cells_near_point</span><span class="p">(</span>
-            <span class="n">sample_points</span>
-        <span class="p">)</span>  <span class="c1"># (points, nearby_cells, xy)</span>
-        <span class="n">nearby_centroids</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">centroid</span><span class="p">(</span><span class="n">all_nearby_cells</span><span class="p">)</span>
-        <span class="n">weights</span> <span class="o">=</span> <span class="n">interp</span><span class="o">.</span><span class="n">linear_interp_weights_triangles</span><span class="p">(</span>
-            <span class="n">sample_points</span><span class="p">,</span> <span class="n">nearby_centroids</span>
-        <span class="p">)</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">weights</span> <span class="o">*</span> <span class="bp">self</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="n">all_nearby_cells</span><span class="p">),</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
-        <span class="c1"># TODO: remove rows and cols with nans around the edge after bilinear</span>
-        <span class="k">return</span> <span class="n">values</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">*</span><span class="n">original_shape</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
-
-<div class="viewcode-block" id="BoundedHexGrid.to_crs">
-<a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.to_crs">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">to_crs</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">crs</span><span class="p">,</span> <span class="n">resample_method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Transforms the Coordinate Reference System (CRS) from the current CRS to the desired CRS.</span>
-<span class="sd">        This will modify the cell size and the bounds accordingly.</span>
-
-<span class="sd">        The ``crs`` attribute on the current grid must be set.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        crs: Union[int, str, pyproj.CRS]</span>
-<span class="sd">            The value can be anything accepted</span>
-<span class="sd">            by :meth:`pyproj.CRS.from_user_input() &lt;pyproj.crs.CRS.from_user_input&gt;`,</span>
-<span class="sd">            such as an epsg integer (eg 4326), an authority string (eg "EPSG:4326") or a WKT string.</span>
-<span class="sd">        resample_method: :class:`str`</span>
-<span class="sd">            The resampling method to be used for :meth:`.BoundedGrid.resample`.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        :class:`~.hex_grid.BoundedHexGrid`</span>
-<span class="sd">            A copy of the grid with modified cell spacing and bounds to match the specified CRS</span>
-
-<span class="sd">        See also</span>
-<span class="sd">        --------</span>
-<span class="sd">        Examples:</span>
-
-<span class="sd">        :ref:`Example: coordinate transformations &lt;example coordinate transformations&gt;`</span>
-
-<span class="sd">        Methods:</span>
-
-<span class="sd">        :meth:`.RectGrid.to_crs`</span>
-<span class="sd">        :meth:`.BoundedRectGrid.to_crs`</span>
-<span class="sd">        :meth:`.HexGrid.to_crs`</span>
-
-<span class="sd">        """</span>
-        <span class="n">warn_deprecated</span><span class="p">(</span>
-            <span class="s2">"BoundedHexGrid.to_crs() is deprecated and will be removed in GridKit v2.0.0. "</span>
-            <span class="s2">"Use DataTile.to_crs() instead."</span>
-        <span class="p">)</span>
-        <span class="n">new_inf_grid</span> <span class="o">=</span> <span class="nb">super</span><span class="p">(</span><span class="n">BoundedHexGrid</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">new_inf_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">resample_method</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="BoundedHexGrid.numpy_id_to_grid_id">
-<a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.numpy_id_to_grid_id">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">numpy_id_to_grid_id</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">np_index</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Turn numpy indices that select values from self.data into a GridIndex instance that represents those same cells and can be used on the Grid object.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        np_index: `numpy.ndarray`</span>
-<span class="sd">            The numpy indices to convert</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        :class:`~.index.GridIndex`</span>
-<span class="sd">            The GridIndex representation of the cells</span>
-<span class="sd">        """</span>
-        <span class="n">warn_deprecated</span><span class="p">(</span>
-            <span class="s2">"BoundedHexGrid.numpy_id_to_grid_id() is deprecated and will be removed in "</span>
-            <span class="s2">"GridKit v2.0.0. Use DataTile.tile_id_to_grid_id() instead."</span>
-        <span class="p">)</span>
-        <span class="n">centroid_topleft</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">bounds</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-        <span class="n">index_topleft</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cell_at_point</span><span class="p">(</span><span class="n">centroid_topleft</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span> <span class="o">==</span> <span class="s2">"pointy"</span><span class="p">:</span>
-            <span class="n">index</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-                <span class="p">[</span>
-                    <span class="n">index_topleft</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="n">np_index</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
-                    <span class="n">index_topleft</span><span class="o">.</span><span class="n">y</span>
-                    <span class="o">-</span> <span class="n">np_index</span><span class="p">[</span>
-                        <span class="mi">0</span>
-                    <span class="p">],</span>  <span class="c1"># grid y is numpy [0] and is positive from top to bottom</span>
-                <span class="p">]</span>
-            <span class="p">)</span>
-            <span class="n">offset_rows</span> <span class="o">=</span> <span class="n">index</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span>
-            <span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="n">offset_rows</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
-        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span> <span class="o">==</span> <span class="s2">"flat"</span><span class="p">:</span>
-            <span class="n">index</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
-                <span class="p">[</span>
-                    <span class="n">index_topleft</span><span class="o">.</span><span class="n">x</span> <span class="o">+</span> <span class="n">np_index</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
-                    <span class="n">index_topleft</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="n">np_index</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
-                <span class="p">]</span>
-            <span class="p">)</span>
-            <span class="n">offset_rows</span> <span class="o">=</span> <span class="n">index</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span>
-            <span class="n">index</span><span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="n">offset_rows</span><span class="p">]</span> <span class="o">-=</span> <span class="mi">1</span>
-
-        <span class="k">return</span> <span class="n">GridIndex</span><span class="p">(</span><span class="n">index</span><span class="o">.</span><span class="n">T</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="BoundedHexGrid.grid_id_to_numpy_id">
-<a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.grid_id_to_numpy_id">[docs]</a>
-    <span class="nd">@validate_index</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">grid_id_to_numpy_id</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
-        <span class="n">warn_deprecated</span><span class="p">(</span>
-            <span class="s2">"BoundedHexGrid.grid_id_to_numpy_id() is deprecated and will be removed in "</span>
-            <span class="s2">"GridKit v2.0.0. Use DataTile.grid_id_to_tile_id() instead."</span>
-        <span class="p">)</span>
-        <span class="k">if</span> <span class="n">index</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">ndim</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"Cannot convert nd-index to numpy index. Consider flattening the index using `index.ravel()`"</span>
-            <span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span> <span class="o">==</span> <span class="s2">"pointy"</span><span class="p">:</span>
-            <span class="n">offset_rows</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">y</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span>
-            <span class="n">index</span><span class="o">.</span><span class="n">x</span><span class="p">[</span><span class="n">offset_rows</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span> <span class="o">==</span> <span class="s2">"flat"</span><span class="p">:</span>
-            <span class="n">offset_rows</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">x</span> <span class="o">%</span> <span class="mi">2</span> <span class="o">==</span> <span class="mi">1</span>
-            <span class="n">index</span><span class="o">.</span><span class="n">y</span><span class="p">[</span><span class="n">offset_rows</span><span class="p">]</span> <span class="o">+=</span> <span class="mi">1</span>
-
-        <span class="n">centroid_topleft</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">bounds</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">-</span> <span class="bp">self</span><span class="o">.</span><span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span><span class="p">)</span>
-        <span class="n">index_topleft</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cell_at_point</span><span class="p">(</span><span class="n">centroid_topleft</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span> <span class="o">==</span> <span class="s2">"pointy"</span><span class="p">:</span>
-            <span class="n">np_id</span> <span class="o">=</span> <span class="p">(</span><span class="n">index_topleft</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="n">index</span><span class="o">.</span><span class="n">y</span><span class="p">,</span> <span class="n">index</span><span class="o">.</span><span class="n">x</span> <span class="o">-</span> <span class="n">index_topleft</span><span class="o">.</span><span class="n">x</span><span class="p">)</span>
-        <span class="k">elif</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span> <span class="o">==</span> <span class="s2">"flat"</span><span class="p">:</span>
-            <span class="n">np_id</span> <span class="o">=</span> <span class="p">((</span><span class="n">index</span><span class="o">.</span><span class="n">x</span> <span class="o">-</span> <span class="n">index_topleft</span><span class="o">.</span><span class="n">x</span><span class="p">),</span> <span class="p">(</span><span class="n">index_topleft</span><span class="o">.</span><span class="n">y</span> <span class="o">-</span> <span class="n">index</span><span class="o">.</span><span class="n">y</span><span class="p">))</span>
-        <span class="k">return</span> <span class="n">np_id</span></div>
-
-
-<div class="viewcode-block" id="BoundedHexGrid.interp_nodata">
-<a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.interp_nodata">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">interp_nodata</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Please refer to :func:`~gridkit.bounded_grid.BoundedGrid.interp_nodata`."""</span>
-        <span class="c1"># Fixme: in the case of a rectangular grid, a performance improvement can be obtained by using scipy.interpolate.interpn</span>
-        <span class="k">return</span> <span class="nb">super</span><span class="p">(</span><span class="n">BoundedHexGrid</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">interp_nodata</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="BoundedHexGrid.centroid">
-<a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.centroid">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">centroid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">index</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"indices"</span><span class="p">):</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">"For grids that do not contain data, argument `index` is to be supplied to method `centroid`."</span>
-                <span class="p">)</span>
-            <span class="n">index</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">indices</span>
-        <span class="k">return</span> <span class="nb">super</span><span class="p">(</span><span class="n">BoundedHexGrid</span><span class="p">,</span> <span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="n">centroid</span><span class="p">(</span><span class="n">index</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="BoundedHexGrid.anchor">
-<a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.anchor">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">anchor</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">target_loc</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">],</span>
-        <span class="n">cell_element</span><span class="p">:</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"centroid"</span><span class="p">,</span> <span class="s2">"corner"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"centroid"</span><span class="p">,</span>
-        <span class="n">resample_method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">,</span>
-    <span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Position a specified part of a grid cell at a specified location.</span>
-<span class="sd">        This shifts (the origin of) the grid such that the specified ``cell_element`` is positioned at the specified ``target_loc``.</span>
-<span class="sd">        This is useful for example to align two grids by anchoring them to the same location.</span>
-<span class="sd">        The data values for the new grid will need to be resampled since it has been shifted.</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        target_loc: Tuple[float, float]</span>
-<span class="sd">            The coordinates of the point at which to anchor the grid in (x,y)</span>
-<span class="sd">        cell_element: Literal["centroid", "corner"] - Default: "centroid"</span>
-<span class="sd">            The part of the cell that is to be positioned at the specified ``target_loc``.</span>
-<span class="sd">            Currently only "centroid" and "corner" are supported.</span>
-<span class="sd">            When "centroid" is specified, the cell is centered around the ``target_loc``.</span>
-<span class="sd">            When "corner" is specified, a nearby cell_corner is placed onto the ``target_loc``.</span>
-<span class="sd">        resample_method: :class:`str`</span>
-<span class="sd">            The resampling method to be used for :meth:`.BoundedGrid.resample`.</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        :class:`.BoundedGrid`</span>
-<span class="sd">            The shifted and resampled grid</span>
-
-<span class="sd">        See also</span>
-<span class="sd">        --------</span>
-
-<span class="sd">        :meth:`.BaseGrid.anchor`</span>
-<span class="sd">        """</span>
-        <span class="n">warn_deprecated</span><span class="p">(</span>
-            <span class="s2">"BoundedHexGrid.anchor() is deprecated and will be removed in GridKit v2.0.0. "</span>
-            <span class="s2">"Anchor the grid with DataTile.get_grid().anchor() and resample the data with "</span>
-            <span class="s2">"DataTile.resample() instead."</span>
-        <span class="p">)</span>
-        <span class="n">new_inf_grid</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parent_grid</span><span class="o">.</span><span class="n">anchor</span><span class="p">(</span><span class="n">target_loc</span><span class="p">,</span> <span class="n">cell_element</span><span class="p">,</span> <span class="n">in_place</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">new_inf_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">resample_method</span><span class="p">)</span></div>
-
-
-<div class="viewcode-block" id="BoundedHexGrid.update">
-<a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.update">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">(</span>
-        <span class="bp">self</span><span class="p">,</span>
-        <span class="n">new_data</span><span class="p">,</span>
-        <span class="n">bounds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">crs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">nodata_value</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">orientation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">shape</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>  <span class="c1"># Deprecated in favor of orientation</span>
-    <span class="p">):</span>
-        <span class="c1"># TODO figure out how to update size, offset</span>
-        <span class="k">if</span> <span class="n">shape</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">orientation</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">orientation</span> <span class="o">=</span> <span class="n">shape</span>
-                <span class="n">warn_deprecated</span><span class="p">(</span>
-                    <span class="s2">"'Shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0."</span>
-                <span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                    <span class="s2">"Both 'shape' and 'orientation' were supplied, please only use 'orientation' and not use 'shape', which will be deprecated."</span>
-                <span class="p">)</span>
-        <span class="k">if</span> <span class="n">orientation</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">orientation</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">bounds</span><span class="p">:</span>
-            <span class="n">bounds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">bounds</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">crs</span><span class="p">:</span>
-            <span class="n">crs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">nodata_value</span><span class="p">:</span>
-            <span class="n">nodata_value</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">nodata_value</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="vm">__class__</span><span class="p">(</span>
-            <span class="n">new_data</span><span class="p">,</span>
-            <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
-            <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">,</span>
-            <span class="n">nodata_value</span><span class="o">=</span><span class="n">nodata_value</span><span class="p">,</span>
-            <span class="n">orientation</span><span class="o">=</span><span class="n">orientation</span><span class="p">,</span>
         <span class="p">)</span></div>
 </div>
 

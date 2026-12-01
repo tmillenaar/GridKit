@@ -81,8 +81,8 @@ From there we can figure out how to shift the grids in order to align them.
     # does not unexpectedly change when the original grid object changes.
     # In this example we do actually want to change the grid that is related to the tile
     # so let's redefine the grids to point to the copies that are related to the respective tiles.
-    tri_grid = tri_tile.grid
-    hex_grid = hex_tile.grid
+    tri_grid = tri_tile.get_grid()
+    hex_grid = hex_tile.get_grid()
 
     ax = plt.subplot()
     tri_geoms = tri_tile.to_shapely()
@@ -104,17 +104,6 @@ From there we can figure out how to shift the grids in order to align them.
    :srcset: /example_gallery/grid_definitions/images/sphx_glr_triangles_in_hexes_001.png
    :class: sphx-glr-single-img
 
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /tmp/gridkit_docs/dev/gridkit-py/examples/grid_definitions/triangles_in_hexes.py:54: DeprecationWarning: 'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0.
-      hex_grid = HexGrid(size=3 / 3**0.5, shape="flat")
-    /tmp/gridkit_docs/dev/gridkit-py/examples/grid_definitions/triangles_in_hexes.py:63: DeprecationWarning: Accessing the 'grid' attribute directly on a Tile is deprecated and will raise an error in v2.0.0. Use .get_grid() to obtain a copy of the grid instead.
-      tri_grid = tri_tile.grid
-    /tmp/gridkit_docs/dev/gridkit-py/examples/grid_definitions/triangles_in_hexes.py:64: DeprecationWarning: Accessing the 'grid' attribute directly on a Tile is deprecated and will raise an error in v2.0.0. Use .get_grid() to obtain a copy of the grid instead.
-      hex_grid = hex_tile.grid
 
 
 
@@ -311,7 +300,7 @@ Wea. Forecasting, 18, 918–932, `https://doi.org/10.1175/1520-0434(2003)018\<09
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.469 seconds)
+   **Total running time of the script:** (0 minutes 0.226 seconds)
 
 
 .. _sphx_glr_download_example_gallery_grid_definitions_triangles_in_hexes.py:

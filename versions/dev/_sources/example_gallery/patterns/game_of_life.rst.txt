@@ -47,7 +47,7 @@ Let's set up a starting scenario. Feel free to download this script as a noteboo
 The particular starting scenario I chose will replicate itself in three generations, which makes it convenient for creating
 a looping animation.
 
-.. GENERATED FROM PYTHON SOURCE LINES 31-70
+.. GENERATED FROM PYTHON SOURCE LINES 31-71
 
 .. code-block:: Python
 
@@ -56,8 +56,7 @@ a looping animation.
     import matplotlib.pyplot as plt
     import numpy
 
-    from gridkit import BoundedRectGrid
-    from gridkit.doc_utils import plot_polygons
+    from gridkit import RectGrid, Tile
 
     # Initialize
     shape = (17, 17)
@@ -79,14 +78,16 @@ a looping animation.
     data[4:7, 14] = 1
     data[10:13, 14] = 1
 
-    grid = BoundedRectGrid(data=data)
+    grid = RectGrid(size=1)
+    tile = Tile(grid, (0, 0), shape[1], shape[0])  # Note that numpy shapes are in order y,x
+    data_tile = tile.to_data_tile(data=data)
 
-    neighbours = grid.neighbours(grid.indices, connect_corners=True)
+    neighbours = grid.neighbours(data_tile.indices, connect_corners=True)
     neighbours = neighbours = numpy.stack(
-        grid.grid_id_to_numpy_id(neighbours.ravel())
+        data_tile.grid_id_to_tile_id(neighbours.ravel())
     ).T.reshape((*shape, 8, 2))
 
-    plt.imshow(grid, extent=grid.mpl_extent, cmap="gray_r")
+    plt.imshow(data_tile, extent=data_tile.mpl_extent, cmap="gray_r")
     plt.title("Starting configuration")
     plt.show()
 
@@ -99,17 +100,10 @@ a looping animation.
    :class: sphx-glr-single-img
 
 
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /tmp/gridkit_docs/dev/gridkit-py/examples/patterns/game_of_life.py:60: DeprecationWarning: BoundedRectGrid is deprecated and will be removed in GridKit v2.0.0. Use DataTile instead; see the v2.0 migration guide for how to replace bounded grids. To silence GridKit deprecation warnings, call gridkit.set_deprecation_warnings(False) or set the environment variable GRIDKIT_DEPRECATION_WARNINGS=0.
-      grid = BoundedRectGrid(data=data)
 
 
 
-
-.. GENERATED FROM PYTHON SOURCE LINES 72-77
+.. GENERATED FROM PYTHON SOURCE LINES 73-78
 
 The naive method
 ----------------
@@ -117,7 +111,7 @@ The naive method
 We can convert the rules into code. The naive but intuitive way would look something like:
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 78-99
+.. GENERATED FROM PYTHON SOURCE LINES 79-100
 
 .. code-block:: Python
 
@@ -138,7 +132,7 @@ We can convert the rules into code. The naive but intuitive way would look somet
                 else:
                     data_second_gen[i, j] = 0
 
-    plt.imshow(data_second_gen, extent=grid.mpl_extent, cmap="gray_r")
+    plt.imshow(data_second_gen, extent=data_tile.mpl_extent, cmap="gray_r")
     plt.title("Second generation")
     plt.show()
 
@@ -154,7 +148,7 @@ We can convert the rules into code. The naive but intuitive way would look somet
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 100-106
+.. GENERATED FROM PYTHON SOURCE LINES 101-107
 
 The performant method
 ---------------------
@@ -163,7 +157,7 @@ The unfortunate thing about this method is that it loops over all cells in pytho
 As a first optimization we can get rid of the conditionals by adding all the contributions.
 This can looks something like:
 
-.. GENERATED FROM PYTHON SOURCE LINES 107-122
+.. GENERATED FROM PYTHON SOURCE LINES 108-123
 
 .. code-block:: Python
 
@@ -178,7 +172,7 @@ This can looks something like:
                 + (data_second_gen[i, j] != 1) * (nr_nb_live == 3)
             )
 
-    plt.imshow(data_third_gen, extent=grid.mpl_extent, cmap="gray_r")
+    plt.imshow(data_third_gen, extent=data_tile.mpl_extent, cmap="gray_r")
     plt.title("Third generation")
     plt.show()
 
@@ -194,13 +188,13 @@ This can looks something like:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 123-126
+.. GENERATED FROM PYTHON SOURCE LINES 124-127
 
 With the code written like this, it is clear that we can also remove the double python loop by utilizing numpy slices:
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 127-142
+.. GENERATED FROM PYTHON SOURCE LINES 128-143
 
 .. code-block:: Python
 
@@ -215,7 +209,7 @@ With the code written like this, it is clear that we can also remove the double 
         0 + is_live * ((nr_nb_live == 2) | (nr_nb_live == 3)) + ~is_live * (nr_nb_live == 3)
     )
 
-    plt.imshow(data_fourth_gen, extent=grid.mpl_extent, cmap="gray_r")
+    plt.imshow(data_fourth_gen, extent=data_tile.mpl_extent, cmap="gray_r")
     plt.title("Fourth generation")
     plt.show()
 
@@ -231,7 +225,7 @@ With the code written like this, it is clear that we can also remove the double 
 
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 143-149
+.. GENERATED FROM PYTHON SOURCE LINES 144-150
 
 Note how this fourth generation looks the same as the starting conditions. The pattern loops every three frames/generations.
 
@@ -240,7 +234,7 @@ but since most time is now spent plotting using matplotlib you might also want t
 a different visualization method (for example py-gfx) if a speedup for larger grids is desired.
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 152-158
+.. GENERATED FROM PYTHON SOURCE LINES 153-159
 
 Animation
 ---------
@@ -249,7 +243,7 @@ Since we are iterating over time, cellular automata lend itself well for an anim
 Given the logic above, the animation code can look like so:
 
 
-.. GENERATED FROM PYTHON SOURCE LINES 159-187
+.. GENERATED FROM PYTHON SOURCE LINES 160-188
 
 .. code-block:: Python
 
@@ -268,7 +262,7 @@ Given the logic above, the animation code can look like so:
             + ~is_live * (nr_nb_live == 3)
         )
         ax.clear()
-        ax.imshow(data, extent=grid.mpl_extent, cmap="gray_r")
+        ax.imshow(data, extent=data_tile.mpl_extent, cmap="gray_r")
         ax.set_title(frame)
         ax.set_axis_off()
 
@@ -278,7 +272,7 @@ Given the logic above, the animation code can look like so:
 
     fig, ax = plt.subplots()
     ax.set_aspect("equal")
-    ax.imshow(data, extent=grid.mpl_extent, cmap="gray_r")
+    ax.imshow(data, extent=data_tile.mpl_extent, cmap="gray_r")
     anim = FuncAnimation(fig, update_frame, frames=range(0, 6), repeat=True, interval=300)
     plt.show()
 
@@ -473,42 +467,42 @@ Given the logic above, the animation code can look like so:
      </style>
 
      <div class="animation">
-       <img id="_anim_img51823a827a864d88b64434fc2e5d5376">
+       <img id="_anim_img6b3374ec202548c0a6831df177d88854">
        <div class="anim-controls">
-         <input id="_anim_slider51823a827a864d88b64434fc2e5d5376" type="range" class="anim-slider"
+         <input id="_anim_slider6b3374ec202548c0a6831df177d88854" type="range" class="anim-slider"
                 name="points" min="0" max="1" step="1" value="0"
-                oninput="anim51823a827a864d88b64434fc2e5d5376.set_frame(parseInt(this.value));">
+                oninput="anim6b3374ec202548c0a6831df177d88854.set_frame(parseInt(this.value));">
          <div class="anim-buttons">
-           <button title="Decrease speed" aria-label="Decrease speed" onclick="anim51823a827a864d88b64434fc2e5d5376.slower()">
+           <button title="Decrease speed" aria-label="Decrease speed" onclick="anim6b3374ec202548c0a6831df177d88854.slower()">
                <i class="fa fa-minus"></i></button>
-           <button title="First frame" aria-label="First frame" onclick="anim51823a827a864d88b64434fc2e5d5376.first_frame()">
+           <button title="First frame" aria-label="First frame" onclick="anim6b3374ec202548c0a6831df177d88854.first_frame()">
              <i class="fa fa-fast-backward"></i></button>
-           <button title="Previous frame" aria-label="Previous frame" onclick="anim51823a827a864d88b64434fc2e5d5376.previous_frame()">
+           <button title="Previous frame" aria-label="Previous frame" onclick="anim6b3374ec202548c0a6831df177d88854.previous_frame()">
                <i class="fa fa-step-backward"></i></button>
-           <button title="Play backwards" aria-label="Play backwards" onclick="anim51823a827a864d88b64434fc2e5d5376.reverse_animation()">
+           <button title="Play backwards" aria-label="Play backwards" onclick="anim6b3374ec202548c0a6831df177d88854.reverse_animation()">
                <i class="fa fa-play fa-flip-horizontal"></i></button>
-           <button title="Pause" aria-label="Pause" onclick="anim51823a827a864d88b64434fc2e5d5376.pause_animation()">
+           <button title="Pause" aria-label="Pause" onclick="anim6b3374ec202548c0a6831df177d88854.pause_animation()">
                <i class="fa fa-pause"></i></button>
-           <button title="Play" aria-label="Play" onclick="anim51823a827a864d88b64434fc2e5d5376.play_animation()">
+           <button title="Play" aria-label="Play" onclick="anim6b3374ec202548c0a6831df177d88854.play_animation()">
                <i class="fa fa-play"></i></button>
-           <button title="Next frame" aria-label="Next frame" onclick="anim51823a827a864d88b64434fc2e5d5376.next_frame()">
+           <button title="Next frame" aria-label="Next frame" onclick="anim6b3374ec202548c0a6831df177d88854.next_frame()">
                <i class="fa fa-step-forward"></i></button>
-           <button title="Last frame" aria-label="Last frame" onclick="anim51823a827a864d88b64434fc2e5d5376.last_frame()">
+           <button title="Last frame" aria-label="Last frame" onclick="anim6b3374ec202548c0a6831df177d88854.last_frame()">
                <i class="fa fa-fast-forward"></i></button>
-           <button title="Increase speed" aria-label="Increase speed" onclick="anim51823a827a864d88b64434fc2e5d5376.faster()">
+           <button title="Increase speed" aria-label="Increase speed" onclick="anim6b3374ec202548c0a6831df177d88854.faster()">
                <i class="fa fa-plus"></i></button>
          </div>
-         <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select51823a827a864d88b64434fc2e5d5376"
+         <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select6b3374ec202548c0a6831df177d88854"
                class="anim-state">
-           <input type="radio" name="state" value="once" id="_anim_radio1_51823a827a864d88b64434fc2e5d5376"
+           <input type="radio" name="state" value="once" id="_anim_radio1_6b3374ec202548c0a6831df177d88854"
                   >
-           <label for="_anim_radio1_51823a827a864d88b64434fc2e5d5376">Once</label>
-           <input type="radio" name="state" value="loop" id="_anim_radio2_51823a827a864d88b64434fc2e5d5376"
+           <label for="_anim_radio1_6b3374ec202548c0a6831df177d88854">Once</label>
+           <input type="radio" name="state" value="loop" id="_anim_radio2_6b3374ec202548c0a6831df177d88854"
                   checked>
-           <label for="_anim_radio2_51823a827a864d88b64434fc2e5d5376">Loop</label>
-           <input type="radio" name="state" value="reflect" id="_anim_radio3_51823a827a864d88b64434fc2e5d5376"
+           <label for="_anim_radio2_6b3374ec202548c0a6831df177d88854">Loop</label>
+           <input type="radio" name="state" value="reflect" id="_anim_radio3_6b3374ec202548c0a6831df177d88854"
                   >
-           <label for="_anim_radio3_51823a827a864d88b64434fc2e5d5376">Reflect</label>
+           <label for="_anim_radio3_6b3374ec202548c0a6831df177d88854">Reflect</label>
          </form>
        </div>
      </div>
@@ -518,9 +512,9 @@ Given the logic above, the animation code can look like so:
        /* Instantiate the Animation class. */
        /* The IDs given should match those used in the template above. */
        (function() {
-         var img_id = "_anim_img51823a827a864d88b64434fc2e5d5376";
-         var slider_id = "_anim_slider51823a827a864d88b64434fc2e5d5376";
-         var loop_select_id = "_anim_loop_select51823a827a864d88b64434fc2e5d5376";
+         var img_id = "_anim_img6b3374ec202548c0a6831df177d88854";
+         var slider_id = "_anim_slider6b3374ec202548c0a6831df177d88854";
+         var loop_select_id = "_anim_loop_select6b3374ec202548c0a6831df177d88854";
          var frames = new Array(6);
     
        frames[0] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
@@ -849,7 +843,7 @@ Given the logic above, the animation code can look like so:
          /* set a timeout to make sure all the above elements are created before
             the object is initialized. */
          setTimeout(function() {
-             anim51823a827a864d88b64434fc2e5d5376 = new Animation(frames, img_id, slider_id, 299.0,
+             anim6b3374ec202548c0a6831df177d88854 = new Animation(frames, img_id, slider_id, 299.0,
                                       loop_select_id);
          }, 0);
        })()
@@ -863,7 +857,7 @@ Given the logic above, the animation code can look like so:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.831 seconds)
+   **Total running time of the script:** (0 minutes 0.423 seconds)
 
 
 .. _sphx_glr_download_example_gallery_patterns_game_of_life.py:

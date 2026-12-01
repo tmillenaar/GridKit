@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:04.775** total execution time for 6 files **from example_gallery/raster_operations**:
+**00:02.605** total execution time for 6 files **from example_gallery/raster_operations**:
 
 .. container::
 
@@ -33,20 +33,20 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_example_gallery_raster_operations_elevation_distribution_per_land_cover.py` (``elevation_distribution_per_land_cover.py``)
-     - 00:01.640
-     - 0.0
-   * - :ref:`sphx_glr_example_gallery_raster_operations_resampling.py` (``resampling.py``)
-     - 00:01.163
+     - 00:00.910
      - 0.0
    * - :ref:`sphx_glr_example_gallery_raster_operations_ndvi.py` (``ndvi.py``)
-     - 00:00.860
+     - 00:00.552
+     - 0.0
+   * - :ref:`sphx_glr_example_gallery_raster_operations_resampling.py` (``resampling.py``)
+     - 00:00.549
      - 0.0
    * - :ref:`sphx_glr_example_gallery_raster_operations_partial_overlap.py` (``partial_overlap.py``)
-     - 00:00.601
+     - 00:00.325
      - 0.0
    * - :ref:`sphx_glr_example_gallery_raster_operations_coordinate_transformations.py` (``coordinate_transformations.py``)
-     - 00:00.382
+     - 00:00.205
      - 0.0
    * - :ref:`sphx_glr_example_gallery_raster_operations_sample_data_tiles.py` (``sample_data_tiles.py``)
-     - 00:00.129
+     - 00:00.064
      - 0.0

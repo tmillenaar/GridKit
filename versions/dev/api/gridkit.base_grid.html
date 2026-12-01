@@ -25,7 +25,7 @@
     <script src="../_static/js/theme.js"></script>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="bounded_grid" href="gridkit.bounded_grid.html" />
+    <link rel="next" title="doc_utils" href="gridkit.doc_utils.html" />
     <link rel="prev" title="_statistical_functions" href="gridkit._statistical_functions.html" /> 
 </head>
 
@@ -60,8 +60,6 @@
 <li class="toctree-l4"><a class="reference internal" href="#gridkit.base_grid.BaseGrid"><code class="docutils literal notranslate"><span class="pre">BaseGrid</span></code></a></li>
 </ul>
 </li>
-<li class="toctree-l3"><a class="reference internal" href="gridkit.bounded_grid.html">bounded_grid</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gridkit.deprecation.html">deprecation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.doc_utils.html">doc_utils</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.errors.html">errors</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.hex_grid.html">hex_grid</a></li>
@@ -279,33 +277,6 @@ For a RectGrid there are 4 nearby points.</p>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="gridkit.base_grid.BaseGrid.to_bounded">
-<em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">to_bounded</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bounds</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fill_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">nan</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gridkit/base_grid.html#BaseGrid.to_bounded"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gridkit.base_grid.BaseGrid.to_bounded" title="Link to this definition"></a></dt>
-<dd><p>Create a bounded version of this grid where the data in the bounds is filled with the supplied <cite>fill_value</cite></p>
-<dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>bounds</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>) – The bounds of the area of interest in (minx, miny, maxx, maxy).
-The bounds need to be aligned to the grid.
-See <a class="reference internal" href="#gridkit.base_grid.BaseGrid.align_bounds" title="gridkit.base_grid.BaseGrid.align_bounds"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.align_bounds()</span></code></a></p></li>
-<li><p><strong>fill_value</strong> (<cite>numpy.dtype</cite> (optional)) – The value to assign to the newly created array that fills the supplied bounds.
-Default: numpy.nan</p></li>
-</ul>
-</dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A bounded version of the current grid where the data is filled with <cite>fill_value</cite>.</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid" title="gridkit.hex_grid.BoundedHexGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoundedHexGrid</span></code></a> or <a class="reference internal" href="gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid" title="gridkit.rect_grid.BoundedRectGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoundedRectGrid</span></code></a></p>
-</dd>
-</dl>
-<div class="admonition seealso">
-<p class="admonition-title">See also</p>
-<p><a class="reference internal" href="#gridkit.base_grid.BaseGrid.to_bounded" title="gridkit.base_grid.BaseGrid.to_bounded"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.to_bounded()</span></code></a>, <a class="reference internal" href="gridkit.rect_grid.html#gridkit.rect_grid.RectGrid.to_bounded" title="gridkit.rect_grid.RectGrid.to_bounded"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RectGrid.to_bounded()</span></code></a>, <a class="reference internal" href="gridkit.hex_grid.html#gridkit.hex_grid.HexGrid.to_bounded" title="gridkit.hex_grid.HexGrid.to_bounded"><code class="xref py py-meth docutils literal notranslate"><span class="pre">HexGrid.to_bounded()</span></code></a></p>
-</div>
-</dd></dl>
-
-<dl class="py method">
 <dt class="sig sig-object py" id="gridkit.base_grid.BaseGrid.relative_neighbours">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">relative_neighbours</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depth</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">connect_corners</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">include_selected</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gridkit/base_grid.html#BaseGrid.relative_neighbours"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gridkit.base_grid.BaseGrid.relative_neighbours" title="Link to this definition"></a></dt>
 <dd></dd></dl>
@@ -432,8 +403,8 @@ such as an epsg integer (eg 4326), an authority string (eg “EPSG:4326”) or a
 <p>Methods:</p>
 <p><a class="reference internal" href="gridkit.rect_grid.html#gridkit.rect_grid.RectGrid.to_crs" title="gridkit.rect_grid.RectGrid.to_crs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RectGrid.to_crs()</span></code></a>
 <a class="reference internal" href="gridkit.hex_grid.html#gridkit.hex_grid.HexGrid.to_crs" title="gridkit.hex_grid.HexGrid.to_crs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">HexGrid.to_crs()</span></code></a>
-<a class="reference internal" href="gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid.to_crs" title="gridkit.rect_grid.BoundedRectGrid.to_crs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoundedRectGrid.to_crs()</span></code></a>
-<a class="reference internal" href="gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.to_crs" title="gridkit.hex_grid.BoundedHexGrid.to_crs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoundedHexGrid.to_crs()</span></code></a></p>
+<code class="docutils literal notranslate"><span class="pre">BoundedRectGrid.to_crs</span></code>
+<code class="docutils literal notranslate"><span class="pre">BoundedHexGrid.to_crs</span></code></p>
 </div>
 </dd></dl>
 
@@ -477,7 +448,9 @@ Nevertheless, creating one new object is often better than creating two new obje
 </dl>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="gridkit.tri_grid.html#gridkit.tri_grid.BoundedTriGrid.anchor" title="gridkit.tri_grid.BoundedTriGrid.anchor"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoundedTriGrid.anchor()</span></code></a>, <a class="reference internal" href="gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid.anchor" title="gridkit.rect_grid.BoundedRectGrid.anchor"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoundedRectGrid.anchor()</span></code></a>, <a class="reference internal" href="gridkit.hex_grid.html#gridkit.hex_grid.BoundedHexGrid.anchor" title="gridkit.hex_grid.BoundedHexGrid.anchor"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoundedHexGrid.anchor()</span></code></a></p>
+<p><code class="docutils literal notranslate"><span class="pre">BoundedTriGrid.anchor</span></code>
+<code class="docutils literal notranslate"><span class="pre">BoundedRectGrid.anchor</span></code>
+<code class="docutils literal notranslate"><span class="pre">BoundedHexGrid.anchor</span></code></p>
 </div>
 </dd></dl>
 
@@ -547,33 +520,33 @@ If <cite>index</cite> contains multiple cells, a MultoPolygon is returned.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="gridkit.base_grid.BaseGrid.interp_from_points">
 <span class="sig-name descname"><span class="pre">interp_from_points</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">points</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">values</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'linear'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodata_value</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">nan</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gridkit/base_grid.html#BaseGrid.interp_from_points"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gridkit.base_grid.BaseGrid.interp_from_points" title="Link to this definition"></a></dt>
-<dd><p>Interpolate the cells containing nodata, if they are inside the convex hull of cells that do contain data.</p>
-<p>This function turns any set of points at arbitrary location into a regularly spaced <a class="reference internal" href="gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid" title="gridkit.bounded_grid.BoundedGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoundedGrid</span></code></a>
-that has the properties of the current <a class="reference internal" href="#gridkit.base_grid.BaseGrid" title="gridkit.base_grid.BaseGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">BaseGrid</span></code></a> (<code class="docutils literal notranslate"><span class="pre">self</span></code>).
-<a class="reference internal" href="gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.interpolate" title="gridkit.bounded_grid.BoundedGrid.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoundedGrid.interpolate()</span></code></a> works in the other direction, where a values on a <a class="reference internal" href="gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid" title="gridkit.bounded_grid.BoundedGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoundedGrid</span></code></a>
-are sampled in order to obtain values at arbitrary location.</p>
+<dd><p>Create a <a class="reference internal" href="gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> by interpolating the supplied points onto this grid.</p>
+<p>This is a convenience alias for <a class="reference internal" href="gridkit.tile.html#gridkit.tile.DataTile.from_interpolated_points" title="gridkit.tile.DataTile.from_interpolated_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.from_interpolated_points()</span></code></a>.
+The tile covers the cells containing the supplied points and
+assigns values to them by interpolating the supplied <code class="docutils literal notranslate"><span class="pre">values</span></code>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>This function is significantly slower than <a class="reference internal" href="gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.interpolate" title="gridkit.bounded_grid.BoundedGrid.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoundedGrid.interpolate()</span></code></a></p>
+<p>This function is significantly slower than <a class="reference internal" href="gridkit.tile.html#gridkit.tile.DataTile.interpolate" title="gridkit.tile.DataTile.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.interpolate()</span></code></a></p>
 </div>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>point</strong> (<cite>numpy.ndarray</cite>) – A 2d numpy array containing the points in the form [[x1,y1], [x2,y2]]</p></li>
+<li><p><strong>points</strong> (<cite>numpy.ndarray</cite>) – A 2d numpy array containing the points in the form [[x1,y1], [x2,y2]]</p></li>
 <li><p><strong>values</strong> (<cite>numpy.ndarray</cite>) – The values corresponding to the supplied <cite>points</cite>, used as input for interpolation</p></li>
 <li><p><strong>method</strong> (<code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code>) – The interpolation method to be used. Options are (“nearest”, “linear”, “cubic”). Default: “linear”.</p></li>
+<li><p><strong>nodata_value</strong> (<cite>float</cite>, <cite>numpy.nan</cite>) – Cells that cannot be interpolated are assigned this value.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A Bounded version of the supplied grid where the data is interpolated between the supplied points.</p>
+<dd class="field-even"><p>The interpolated data on this grid.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid" title="gridkit.bounded_grid.BoundedGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoundedGrid</span></code></a></p>
+<dd class="field-odd"><p><a class="reference internal" href="gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a></p>
 </dd>
 </dl>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.resample" title="gridkit.bounded_grid.BoundedGrid.resample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoundedGrid.resample()</span></code></a>, <a class="reference internal" href="gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.interpolate" title="gridkit.bounded_grid.BoundedGrid.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoundedGrid.interpolate()</span></code></a>, <a class="reference internal" href="gridkit.tile.html#gridkit.tile.DataTile.from_interpolated_points" title="gridkit.tile.DataTile.from_interpolated_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.from_interpolated_points()</span></code></a></p>
+<p><a class="reference internal" href="gridkit.tile.html#gridkit.tile.DataTile.from_interpolated_points" title="gridkit.tile.DataTile.from_interpolated_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.from_interpolated_points()</span></code></a>, <a class="reference internal" href="gridkit.tile.html#gridkit.tile.DataTile.interpolate" title="gridkit.tile.DataTile.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.interpolate()</span></code></a></p>
 </div>
 </dd></dl>
 
@@ -592,7 +565,7 @@ are sampled in order to obtain values at arbitrary location.</p>
           </div>
           <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
         <a href="gridkit._statistical_functions.html" class="btn btn-neutral float-left" title="_statistical_functions" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
-        <a href="gridkit.bounded_grid.html" class="btn btn-neutral float-right" title="bounded_grid" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+        <a href="gridkit.doc_utils.html" class="btn btn-neutral float-right" title="doc_utils" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
     </div>
 
   <hr/>

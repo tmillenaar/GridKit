@@ -55,15 +55,7 @@
 <li class="toctree-l1"><a class="reference internal" href="example_gallery/index.html">Example Gallery</a></li>
 <li class="toctree-l1"><a class="reference internal" href="api_reference.html">API reference</a></li>
 <li class="toctree-l1 current"><a class="current reference internal" href="#">Roadmap</a><ul>
-<li class="toctree-l2"><a class="reference internal" href="#on-the-roadmap">On the roadmap</a><ul>
-<li class="toctree-l3"><a class="reference internal" href="#hexagonal-and-triangular-cells">Hexagonal and triangular cells</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#sparse-data-grids">Sparse data grids</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#aggregation">Aggregation</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#fft-and-convolutions">FFT and convolutions</a></li>
-<li class="toctree-l3"><a class="reference internal" href="#pathfinding">Pathfinding</a></li>
-</ul>
-</li>
-<li class="toctree-l2"><a class="reference internal" href="#not-on-the-roadmap">Not on the Roadmap</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#not-on-the-roadmap-original-section">Not on the Roadmap (original section)</a><ul>
 <li class="toctree-l3"><a class="reference internal" href="#storing-data-on-edges-and-vertices">Storing data on edges and vertices</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#irregualr-grids">Irregualr grids</a></li>
 </ul>
@@ -114,79 +106,26 @@
              
   <section id="roadmap">
 <h1>Roadmap<a class="headerlink" href="#roadmap" title="Link to this heading"></a></h1>
-<p>This page provides an overview of the major themes in GridKit’s development.
-Each of these topics fits in the vision of what the package is meant to become.
-These items are estimated to requires a significant amount of effort to implement.</p>
-<p>This page is meant to give a rough overview.
-For these items, there is no time estimation and there are no guarantees a topic on this page will make it in the package.
-Unexpected issues may prevent the adoption of this feature.</p>
-<p>A topic not being on this page, naturally, does not exclude it from possible adoption.
-Smaller topics are not on this page and recommendations for new features can be made in the <a class="reference external" href="https://github.com/tmillenaar/GridKit/issues">issue tracker</a>.</p>
-<section id="on-the-roadmap">
-<h2>On the roadmap<a class="headerlink" href="#on-the-roadmap" title="Link to this heading"></a></h2>
-<section id="hexagonal-and-triangular-cells">
-<h3>Hexagonal and triangular cells<a class="headerlink" href="#hexagonal-and-triangular-cells" title="Link to this heading"></a></h3>
-<p>Rectangular grids are far from the only types of grids that can tile the plane.
-However, there are only three types of primitive shapes that can tile the plane without the need of a second shape to make it fit.
-These shapes are triangles, rectangles and hexagons.
-In GridKit, these three shapes should be supported.
-Combinations of shapes that tile the plane come in an infinite veriety.
-While these can yield interesting patterns, for practical purposes GridKit will only support single shapes that tile the plane.</p>
-</section>
-<section id="sparse-data-grids">
-<h3>Sparse data grids<a class="headerlink" href="#sparse-data-grids" title="Link to this heading"></a></h3>
-<p>The most common way to store rasters is as a 2D-array.
-This is also the way the data of the grid is stored in GridKit, through the <a class="reference internal" href="api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid" title="gridkit.bounded_grid.BoundedGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoundedGrid</span></code></a> mixin.
-This approach makes sense for continuous datasets, possibly with a nodata value here and there.
-However, this approach does not lend itself well for sparse data sets.
-To store sparse data, it is a lot more memory efficient to store a list of cell IDs along with a list of values.
-Any cell not in this list will be considered to contain no data.
-A new <cite>SparseGrid</cite> can be created alongside the <a class="reference internal" href="api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid" title="gridkit.bounded_grid.BoundedGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoundedGrid</span></code></a> to store sparse data.
-Some operations will only work on bounded data, like convolutions for example.
-Other operations are more suitable for sparse data, like aggregation and possibly A* pathfinding.
-Some operations (such as aggregation) might get the keyword argument ‘<cite>sparse</cite>’, specifying whether a sparse or bounded grid is to be returned.</p>
-</section>
-<section id="aggregation">
-<h3>Aggregation<a class="headerlink" href="#aggregation" title="Link to this heading"></a></h3>
-<p>There are several ways of converting a dataset of points to a grid.
-Currently, only interpolation is supported.
-Another method is aggregation, where all points contained within the same cell are <cite>aggregated</cite>, or combined.
-There are of course multiple ways by which these points can be combined.
-The value of the operation is then stored on that grid cell.</p>
-<p>Common operations when aggregating are:</p>
-<blockquote>
-<div><ul class="simple">
-<li><p>count (number of points in cell)</p></li>
-<li><p>mean</p></li>
-<li><p>standard deviation</p></li>
-<li><p><cite>n</cite> th percentile</p></li>
-</ul>
-</div></blockquote>
-</section>
-<section id="fft-and-convolutions">
-<h3>FFT and convolutions<a class="headerlink" href="#fft-and-convolutions" title="Link to this heading"></a></h3>
-<p>The most common image processing operations use Fast Fourier Transforms (FFT) and/or convolutions.
-In fact, a convolution <a class="reference external" href="https://en.wikipedia.org/wiki/Convolution_theorem">can be done through the use of an FFT</a>.
-While GridKit is not trying to be an image processing library, these operations can be very powerful.
-For rectangular grids, <a class="reference external" href="https://numpy.org/doc/stable/reference/generated/numpy.fft.fft2.html">numpy.fft.fft2</a> and
-<a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.fft.fft2.html">scipy.fft.fft2</a> can be used to determine the FFT.
-Hence there is no real need to implement this directly into gridkit.
-However, when hexagonal grids are implemented, these approaches cannot be used.
-Algorithms for the <a class="reference external" href="https://en.wikipedia.org/wiki/Hexagonal_fast_Fourier_transform">Hexagonal Fast Fourier Transform (HFFT)</a> have been devised.
-This can be implemented in gridkit to allow for basic image processing on hexagonal grids.
-Because of the hexagonal grids better represend curves, and each neighbour is equidistant, image processing on hexagonal data can be beneficial.</p>
-</section>
-<section id="pathfinding">
-<h3>Pathfinding<a class="headerlink" href="#pathfinding" title="Link to this heading"></a></h3>
-<p>Pathfinding is a common usecase for grids and is not currently part of GridKit.
-Adding a weighted A* pathfinding algorithm only makes sense.
-Other pathfinding algorithm could be added too, but A* would be a good start.
-It is a general algorithm that could be performed on grids of different shapes.
-The obstacles could be defined either as bounded or sparse data, see the section on Sparse Data Grids.</p>
-</section>
-</section>
-<section id="not-on-the-roadmap">
-<h2>Not on the Roadmap<a class="headerlink" href="#not-on-the-roadmap" title="Link to this heading"></a></h2>
+<p>As of release 2.0.0, there are no major features that require a roadmap.
+I set out to create an API that would simplify working with triangular, rectangular and hexagonal cell shapes.
+Tiles can be used to refer to chunks on these grids and DataTiles can be used to associate raster data with these areas.
+The API is centered around queries for many cells at once, and is made performant with a rust backend that can
+divide the work over multiple CPU cores. All of these milestones are now largely implemented.</p>
+<p>To this end, the primary goals of this project have ben achieved. That is not to say it is done, but only that there
+are no major milestones left at the moment.</p>
+<p>Currently the API is being kept rather general, and domain specific features can be implemented
+while using GridKit, but they will not be made part of the package. Previousely, the roadmap mentioned pathfinding,
+as well as FFT and convolutions. These have been scrapped because they are too domain specific. Aggregations
+were also on the roadmap, but can be achieved by making use of other packages, like Polars, Pandas or Dask (see
+examples <a class="reference internal" href="example_gallery/vector_synergy/aggregate_dask.html#example-aggregate-dask"><span class="std std-ref">aggregate_dask.py</span></a> and <a class="reference internal" href="example_gallery/vector_synergy/aggregate.html#example-aggregate"><span class="std std-ref">aggregate.py</span></a>).
+I therefore do not feel the pressing need to implement my own aggregation flavour at this moment.</p>
+<p>Sparse data grids were also mentioned on the roadmap, which to me still seems to have the strongest case to
+be implemented someday. For now though, the <a class="reference internal" href="api/gridkit.index.html#gridkit.index.GridIndex" title="gridkit.index.GridIndex"><code class="xref py py-class docutils literal notranslate"><span class="pre">GridIndex</span></code></a> class gets us rather far. By storing grid indices
+and arrays, maybe even in a table format like Pandas, would cover a lot of cases that would benefit from sparse grids.
+However, if you have a good elevator-pitch for why we would in fact want native support for sparse grids, please
+start a GitHub issue.</p>
+<section id="not-on-the-roadmap-original-section">
+<h2>Not on the Roadmap (original section)<a class="headerlink" href="#not-on-the-roadmap-original-section" title="Link to this heading"></a></h2>
 <p>Some operations make sense for grids, but are not on the roadmap for GridKit.
 Sometimes this is simply because it has not been considered yet,
 but sometimes this is because it does not fit with the project’s vision, dispite it being a common operation to perform on grids.
@@ -199,6 +138,9 @@ Some solutions utilize some or all of these in combination.
 An example would be storing temperature values in a cell and flux at the edges.</p>
 <p>While there is clear value in this feature, it is a large effort to develop this and, more importantly, a lot harder to maintain.
 Every new feature would have to work on cells, edges and vertices, or specifically exclude a data type and yield the appropriate error.</p>
+<p>Instead, it is suggested to create a second grid, offset by half a cellsize, where the centroids of the second grid alight
+exactly with the vertices of the original grid. A similar approach can be used to make another grid align with the cell corners.
+To make this easy, take a look at the <a class="reference internal" href="api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.anchor" title="gridkit.base_grid.BaseGrid.anchor"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.anchor()</span></code></a> method.</p>
 </section>
 <section id="irregualr-grids">
 <h3>Irregualr grids<a class="headerlink" href="#irregualr-grids" title="Link to this heading"></a></h3>
@@ -206,7 +148,8 @@ Every new feature would have to work on cells, edges and vertices, or specifical
 This approach, does not match with the architecture of GridKit’s implementation.
 Implementations involving irregualr grids need to store the information of each cell, such as the location of the vertices.
 In GridKit, the location of a cell is inferred, not stored.
-This is possible because the cell distribution of a regular grid is predicatable.</p>
+This is possible because the cell distribution of a regular grid is predicatable. Irregualr grids would break this
+fundamental assumption and therefore are not a good fit for this package.</p>
 </section>
 </section>
 </section>

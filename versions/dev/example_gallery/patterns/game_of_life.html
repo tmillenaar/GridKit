@@ -147,8 +147,7 @@ a looping animation.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w">
 </span><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid" title="gridkit.BoundedRectGrid"><span class="n">BoundedRectGrid</span></a><span class="w">
-</span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="nn">.</span><span class="nn">doc_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">plot_polygons</span><span class="w">
+</span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.RectGrid" title="gridkit.RectGrid"><span class="n">RectGrid</span></a><span class="p">,</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.Tile"><span class="n">Tile</span></a><span class="w">
 </span><span class="w">
 </span><span class="c1"># Initialize</span><span class="w">
 </span><span class="n">shape</span> <span class="o">=</span> <span class="p">(</span><span class="mi">17</span><span class="p">,</span> <span class="mi">17</span><span class="p">)</span><span class="w">
@@ -170,22 +169,20 @@ a looping animation.</p>
 </span><span class="n">data</span><span class="p">[</span><span class="mi">4</span><span class="p">:</span><span class="mi">7</span><span class="p">,</span> <span class="mi">14</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
 </span><span class="n">data</span><span class="p">[</span><span class="mi">10</span><span class="p">:</span><span class="mi">13</span><span class="p">,</span> <span class="mi">14</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="w">
 </span><span class="w">
-</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid" title="gridkit.BoundedRectGrid"><span class="n">grid</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid" title="gridkit.BoundedRectGrid"><span class="n">BoundedRectGrid</span></a><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.RectGrid" title="gridkit.RectGrid"><span class="n">grid</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.RectGrid" title="gridkit.RectGrid"><span class="n">RectGrid</span></a><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.Tile"><span class="n">tile</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.Tile"><span class="n">Tile</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.RectGrid" title="gridkit.RectGrid"><span class="n">grid</span></a><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="p">,</span> <span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span><span class="p">,</span> <span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="p">)</span>  <span class="c1"># Note that numpy shapes are in order y,x</span><span class="w">
+</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.DataTile"><span class="n">data_tile</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.to_data_tile" title="gridkit.Tile.to_data_tile"><span class="n">tile</span><span class="o">.</span><span class="n">to_data_tile</span></a><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><span class="n">neighbours</span> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.neighbours" title="gridkit.BaseGrid.neighbours"><span class="n">grid</span><span class="o">.</span><span class="n">neighbours</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.indices" title="gridkit.bounded_grid.BoundedGrid.indices"><span class="n">grid</span><span class="o">.</span><span class="n">indices</span></a><span class="p">,</span> <span class="n">connect_corners</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
+</span><span class="n">neighbours</span> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.neighbours" title="gridkit.BaseGrid.neighbours"><span class="n">grid</span><span class="o">.</span><span class="n">neighbours</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.indices" title="gridkit.Tile.indices"><span class="n">data_tile</span><span class="o">.</span><span class="n">indices</span></a><span class="p">,</span> <span class="n">connect_corners</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="w">
 </span><span class="n">neighbours</span> <span class="o">=</span> <span class="n">neighbours</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">stack</span><span class="p">(</span><span class="w">
-</span>    <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid.grid_id_to_numpy_id" title="gridkit.BoundedRectGrid.grid_id_to_numpy_id"><span class="n">grid</span><span class="o">.</span><span class="n">grid_id_to_numpy_id</span></a><span class="p">(</span><span class="n">neighbours</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span>    <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.grid_id_to_tile_id" title="gridkit.Tile.grid_id_to_tile_id"><span class="n">data_tile</span><span class="o">.</span><span class="n">grid_id_to_tile_id</span></a><span class="p">(</span><span class="n">neighbours</span><span class="o">.</span><span class="n">ravel</span><span class="p">(</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span><span class="p">)</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="p">(</span><span class="o">*</span><span class="n">shape</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid" title="gridkit.BoundedRectGrid"><span class="n">grid</span></a><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.mpl_extent" title="gridkit.bounded_grid.BoundedGrid.mpl_extent"><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.DataTile"><span class="n">data_tile</span></a><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.mpl_extent" title="gridkit.Tile.mpl_extent"><span class="n">data_tile</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Starting configuration</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<img src="../../_images/sphx_glr_game_of_life_001.png" srcset="../../_images/sphx_glr_game_of_life_001.png" alt="Starting configuration" class = "sphx-glr-single-img"/><div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/tmp/gridkit_docs/dev/gridkit-py/examples/patterns/game_of_life.py:60: DeprecationWarning: BoundedRectGrid is deprecated and will be removed in GridKit v2.0.0. Use DataTile instead; see the v2.0 migration guide for how to replace bounded grids. To silence GridKit deprecation warnings, call gridkit.set_deprecation_warnings(False) or set the environment variable GRIDKIT_DEPRECATION_WARNINGS=0.
-  grid = BoundedRectGrid(data=data)
-</pre></div>
-</div>
-</section>
+<img src="../../_images/sphx_glr_game_of_life_001.png" srcset="../../_images/sphx_glr_game_of_life_001.png" alt="Starting configuration" class = "sphx-glr-single-img"/></section>
 <section id="the-naive-method">
 <h2>The naive method<a class="headerlink" href="#the-naive-method" title="Link to this heading"></a></h2>
 <p>We can convert the rules into code. The naive but intuitive way would look something like:</p>
@@ -205,7 +202,7 @@ a looping animation.</p>
 </span>            <span class="k">else</span><span class="p">:</span><span class="w">
 </span>                <span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">=</span> <span class="mi">0</span><span class="w">
 </span><span class="w">
-</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data_second_gen</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.mpl_extent" title="gridkit.bounded_grid.BoundedGrid.mpl_extent"><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data_second_gen</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.mpl_extent" title="gridkit.Tile.mpl_extent"><span class="n">data_tile</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Second generation</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
@@ -226,7 +223,7 @@ This can looks something like:</p>
 </span>            <span class="o">+</span> <span class="p">(</span><span class="n">data_second_gen</span><span class="p">[</span><span class="n">i</span><span class="p">,</span> <span class="n">j</span><span class="p">]</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span><span class="w">
 </span>        <span class="p">)</span><span class="w">
 </span><span class="w">
-</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data_third_gen</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.mpl_extent" title="gridkit.bounded_grid.BoundedGrid.mpl_extent"><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data_third_gen</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.mpl_extent" title="gridkit.Tile.mpl_extent"><span class="n">data_tile</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Third generation</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
@@ -241,7 +238,7 @@ This can looks something like:</p>
 </span>    <span class="mi">0</span> <span class="o">+</span> <span class="n">is_live</span> <span class="o">*</span> <span class="p">(</span><span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">2</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span><span class="p">)</span> <span class="o">+</span> <span class="o">~</span><span class="n">is_live</span> <span class="o">*</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span><span class="w">
 </span><span class="p">)</span><span class="w">
 </span><span class="w">
-</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data_fourth_gen</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.mpl_extent" title="gridkit.bounded_grid.BoundedGrid.mpl_extent"><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">plt</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data_fourth_gen</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.mpl_extent" title="gridkit.Tile.mpl_extent"><span class="n">data_tile</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">Fourth generation</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
@@ -267,7 +264,7 @@ Given the logic above, the animation code can look like so:</p>
 </span>        <span class="o">+</span> <span class="o">~</span><span class="n">is_live</span> <span class="o">*</span> <span class="p">(</span><span class="n">nr_nb_live</span> <span class="o">==</span> <span class="mi">3</span><span class="p">)</span><span class="w">
 </span>    <span class="p">)</span><span class="w">
 </span>    <span class="n">ax</span><span class="o">.</span><span class="n">clear</span><span class="p">(</span><span class="p">)</span><span class="w">
-</span>    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.mpl_extent" title="gridkit.bounded_grid.BoundedGrid.mpl_extent"><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span>    <span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.mpl_extent" title="gridkit.Tile.mpl_extent"><span class="n">data_tile</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_title</span><span class="p">(</span><span class="n">frame</span><span class="p">)</span><span class="w">
 </span>    <span class="n">ax</span><span class="o">.</span><span class="n">set_axis_off</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span><span class="w">
@@ -277,7 +274,7 @@ Given the logic above, the animation code can look like so:</p>
 </span><span class="w">
 </span><span class="n">fig</span><span class="p">,</span> <span class="n">ax</span> <span class="o">=</span> <span class="n">plt</span><span class="o">.</span><span class="n">subplots</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span><span class="n">ax</span><span class="o">.</span><span class="n">set_aspect</span><span class="p">(</span><span class="s2">&quot;</span><span class="s2">equal</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
-</span><span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit-bounded_grid sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.mpl_extent" title="gridkit.bounded_grid.BoundedGrid.mpl_extent"><span class="n">grid</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><span class="n">ax</span><span class="o">.</span><span class="n">imshow</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">extent</span><span class="o">=</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-property reference internal" href="../../api/gridkit.tile.html#gridkit.tile.Tile.mpl_extent" title="gridkit.Tile.mpl_extent"><span class="n">data_tile</span><span class="o">.</span><span class="n">mpl_extent</span></a><span class="p">,</span> <span class="n">cmap</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">gray_r</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="n">anim</span> <span class="o">=</span> <span class="n">FuncAnimation</span><span class="p">(</span><span class="n">fig</span><span class="p">,</span> <span class="n">update_frame</span><span class="p">,</span> <span class="n">frames</span><span class="o">=</span><span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span><span class="p">,</span> <span class="n">repeat</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">interval</span><span class="o">=</span><span class="mi">300</span><span class="p">)</span><span class="w">
 </span><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">(</span><span class="p">)</span><span class="w">
 </span></pre></div></div>
@@ -466,42 +463,42 @@ input[type=range].anim-slider {
 </style>
 
 <div class="animation">
-  <img id="_anim_img51823a827a864d88b64434fc2e5d5376">
+  <img id="_anim_img6b3374ec202548c0a6831df177d88854">
   <div class="anim-controls">
-    <input id="_anim_slider51823a827a864d88b64434fc2e5d5376" type="range" class="anim-slider"
+    <input id="_anim_slider6b3374ec202548c0a6831df177d88854" type="range" class="anim-slider"
            name="points" min="0" max="1" step="1" value="0"
-           oninput="anim51823a827a864d88b64434fc2e5d5376.set_frame(parseInt(this.value));">
+           oninput="anim6b3374ec202548c0a6831df177d88854.set_frame(parseInt(this.value));">
     <div class="anim-buttons">
-      <button title="Decrease speed" aria-label="Decrease speed" onclick="anim51823a827a864d88b64434fc2e5d5376.slower()">
+      <button title="Decrease speed" aria-label="Decrease speed" onclick="anim6b3374ec202548c0a6831df177d88854.slower()">
           <i class="fa fa-minus"></i></button>
-      <button title="First frame" aria-label="First frame" onclick="anim51823a827a864d88b64434fc2e5d5376.first_frame()">
+      <button title="First frame" aria-label="First frame" onclick="anim6b3374ec202548c0a6831df177d88854.first_frame()">
         <i class="fa fa-fast-backward"></i></button>
-      <button title="Previous frame" aria-label="Previous frame" onclick="anim51823a827a864d88b64434fc2e5d5376.previous_frame()">
+      <button title="Previous frame" aria-label="Previous frame" onclick="anim6b3374ec202548c0a6831df177d88854.previous_frame()">
           <i class="fa fa-step-backward"></i></button>
-      <button title="Play backwards" aria-label="Play backwards" onclick="anim51823a827a864d88b64434fc2e5d5376.reverse_animation()">
+      <button title="Play backwards" aria-label="Play backwards" onclick="anim6b3374ec202548c0a6831df177d88854.reverse_animation()">
           <i class="fa fa-play fa-flip-horizontal"></i></button>
-      <button title="Pause" aria-label="Pause" onclick="anim51823a827a864d88b64434fc2e5d5376.pause_animation()">
+      <button title="Pause" aria-label="Pause" onclick="anim6b3374ec202548c0a6831df177d88854.pause_animation()">
           <i class="fa fa-pause"></i></button>
-      <button title="Play" aria-label="Play" onclick="anim51823a827a864d88b64434fc2e5d5376.play_animation()">
+      <button title="Play" aria-label="Play" onclick="anim6b3374ec202548c0a6831df177d88854.play_animation()">
           <i class="fa fa-play"></i></button>
-      <button title="Next frame" aria-label="Next frame" onclick="anim51823a827a864d88b64434fc2e5d5376.next_frame()">
+      <button title="Next frame" aria-label="Next frame" onclick="anim6b3374ec202548c0a6831df177d88854.next_frame()">
           <i class="fa fa-step-forward"></i></button>
-      <button title="Last frame" aria-label="Last frame" onclick="anim51823a827a864d88b64434fc2e5d5376.last_frame()">
+      <button title="Last frame" aria-label="Last frame" onclick="anim6b3374ec202548c0a6831df177d88854.last_frame()">
           <i class="fa fa-fast-forward"></i></button>
-      <button title="Increase speed" aria-label="Increase speed" onclick="anim51823a827a864d88b64434fc2e5d5376.faster()">
+      <button title="Increase speed" aria-label="Increase speed" onclick="anim6b3374ec202548c0a6831df177d88854.faster()">
           <i class="fa fa-plus"></i></button>
     </div>
-    <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select51823a827a864d88b64434fc2e5d5376"
+    <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select6b3374ec202548c0a6831df177d88854"
           class="anim-state">
-      <input type="radio" name="state" value="once" id="_anim_radio1_51823a827a864d88b64434fc2e5d5376"
+      <input type="radio" name="state" value="once" id="_anim_radio1_6b3374ec202548c0a6831df177d88854"
              >
-      <label for="_anim_radio1_51823a827a864d88b64434fc2e5d5376">Once</label>
-      <input type="radio" name="state" value="loop" id="_anim_radio2_51823a827a864d88b64434fc2e5d5376"
+      <label for="_anim_radio1_6b3374ec202548c0a6831df177d88854">Once</label>
+      <input type="radio" name="state" value="loop" id="_anim_radio2_6b3374ec202548c0a6831df177d88854"
              checked>
-      <label for="_anim_radio2_51823a827a864d88b64434fc2e5d5376">Loop</label>
-      <input type="radio" name="state" value="reflect" id="_anim_radio3_51823a827a864d88b64434fc2e5d5376"
+      <label for="_anim_radio2_6b3374ec202548c0a6831df177d88854">Loop</label>
+      <input type="radio" name="state" value="reflect" id="_anim_radio3_6b3374ec202548c0a6831df177d88854"
              >
-      <label for="_anim_radio3_51823a827a864d88b64434fc2e5d5376">Reflect</label>
+      <label for="_anim_radio3_6b3374ec202548c0a6831df177d88854">Reflect</label>
     </form>
   </div>
 </div>
@@ -511,9 +508,9 @@ input[type=range].anim-slider {
   /* Instantiate the Animation class. */
   /* The IDs given should match those used in the template above. */
   (function() {
-    var img_id = "_anim_img51823a827a864d88b64434fc2e5d5376";
-    var slider_id = "_anim_slider51823a827a864d88b64434fc2e5d5376";
-    var loop_select_id = "_anim_loop_select51823a827a864d88b64434fc2e5d5376";
+    var img_id = "_anim_img6b3374ec202548c0a6831df177d88854";
+    var slider_id = "_anim_slider6b3374ec202548c0a6831df177d88854";
+    var loop_select_id = "_anim_loop_select6b3374ec202548c0a6831df177d88854";
     var frames = new Array(6);
 
   frames[0] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
@@ -842,12 +839,12 @@ bfUXAAAAAElFTkSuQmCC\
     /* set a timeout to make sure all the above elements are created before
        the object is initialized. */
     setTimeout(function() {
-        anim51823a827a864d88b64434fc2e5d5376 = new Animation(frames, img_id, slider_id, 299.0,
+        anim6b3374ec202548c0a6831df177d88854 = new Animation(frames, img_id, slider_id, 299.0,
                                  loop_select_id);
     }, 0);
   })()
 </script></div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.831 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.423 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-example-gallery-patterns-game-of-life-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/db59fcf48fc31c66c74814d2cc0f0459/game_of_life.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">game_of_life.ipynb</span></code></a></p>

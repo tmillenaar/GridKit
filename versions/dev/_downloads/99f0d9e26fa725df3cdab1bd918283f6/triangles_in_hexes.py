@@ -60,8 +60,8 @@ hex_tile = Tile(hex_grid, (-5, -4), 9, 7)
 # does not unexpectedly change when the original grid object changes.
 # In this example we do actually want to change the grid that is related to the tile
 # so let's redefine the grids to point to the copies that are related to the respective tiles.
-tri_grid = tri_tile.grid
-hex_grid = hex_tile.grid
+tri_grid = tri_tile.get_grid()
+hex_grid = hex_tile.get_grid()
 
 ax = plt.subplot()
 tri_geoms = tri_tile.to_shapely()

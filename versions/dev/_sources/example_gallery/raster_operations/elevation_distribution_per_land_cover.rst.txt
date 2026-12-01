@@ -86,9 +86,9 @@ We can make use of this to read out a crop of the same area form different files
 
  .. code-block:: none
 
-    /tmp/gridkit_docs/dev/gridkit-py/gridkit/io.py:313: UserWarning: The data type '0.0' cannot be safely converted into 'int16' for file ../../tests/data/alps_dem.tiff. Falling back to unsafe cast. Consider fixing the nodata value in the metadata of the file.
+    /tmp/gridkit_docs/dev/gridkit-py/gridkit/io.py:123: UserWarning: The data type '0.0' cannot be safely converted into 'int16' for file ../../tests/data/alps_dem.tiff. Falling back to unsafe cast. Consider fixing the nodata value in the metadata of the file.
       warnings.warn(
-    /tmp/gridkit_docs/dev/gridkit-py/gridkit/io.py:313: UserWarning: The data type '0.0' cannot be safely converted into 'int8' for file ../../tests/data/alps_landuse.tiff. Falling back to unsafe cast. Consider fixing the nodata value in the metadata of the file.
+    /tmp/gridkit_docs/dev/gridkit-py/gridkit/io.py:123: UserWarning: The data type '0.0' cannot be safely converted into 'int8' for file ../../tests/data/alps_landuse.tiff. Falling back to unsafe cast. Consider fixing the nodata value in the metadata of the file.
       warnings.warn(
 
 
@@ -250,7 +250,7 @@ Plotting the histogram distribution of the various land covers gives the followi
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 1.640 seconds)
+   **Total running time of the script:** (0 minutes 0.910 seconds)
 
 
 .. _sphx_glr_download_example_gallery_raster_operations_elevation_distribution_per_land_cover.py:

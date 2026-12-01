@@ -103,218 +103,15 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">rasterio</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">CRS</span><span class="p">,</span> <span class="n">Transformer</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.rect_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoundedRectGrid</span><span class="p">,</span> <span class="n">RectGrid</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.rect_grid</span><span class="w"> </span><span class="kn">import</span> <span class="n">RectGrid</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.tile</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataTile</span><span class="p">,</span> <span class="n">Tile</span>
 
 
 <div class="viewcode-block" id="read_raster">
 <a class="viewcode-back" href="../../api/gridkit.io.html#gridkit.io.read_raster">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">read_raster</span><span class="p">(</span>
-    <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-    <span class="n">bounds</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">bounds_crs</span><span class="p">:</span> <span class="n">CRS</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-    <span class="n">border_buffer</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
-<span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Read data from a GeoTIFF</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    path: `str`</span>
-<span class="sd">        The path to the file. This needs to be a file that is supported by rasterio.</span>
-<span class="sd">    bounds: `Tuple(float, float, float, float)`, None</span>
-<span class="sd">        The bounds of the are of interest. Only the data within the supplied bounds is read from the input file.</span>
-<span class="sd">    bounds_crs: `pyproj.CRS`, None</span>
-<span class="sd">        The Coordinte Reference System (CRS) of the supploed bounds.</span>
-<span class="sd">        If the CRS of the bounds does not match that of the input files,</span>
-<span class="sd">        the bounds are converted to that of the input file before reading.</span>
-<span class="sd">    border_buffer: `int`, 0</span>
-<span class="sd">        A buffer to apply to the supplied `bounds` to read in a larger slice of the area.</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    :class:`.BoundedRectGrid`</span>
-<span class="sd">        The contents of the GeoTIFF in the form of a BoundedRectGrid</span>
-
-<span class="sd">    See also</span>
-<span class="sd">    --------</span>
-<span class="sd">    :func:`.write_raster`</span>
-<span class="sd">    """</span>
-    <span class="n">warn_deprecated</span><span class="p">(</span>
-        <span class="s2">"`read_raster` currently returns a BoundedRectGrid for backwards compatibility. "</span>
-        <span class="s2">"Returning a bounded grid is deprecated and will be removed in GridKit v2.0.0, "</span>
-        <span class="s2">"when this function will return a DataTile. Use 'raster_to_data_tile()' to obtain "</span>
-        <span class="s2">"a DataTile now."</span><span class="p">,</span>
-        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-    <span class="p">)</span>
-
-    <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">raster_file</span><span class="p">:</span>
-        <span class="n">crs</span> <span class="o">=</span> <span class="n">raster_file</span><span class="o">.</span><span class="n">crs</span>
-        <span class="k">if</span> <span class="n">crs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">crs</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">crs</span><span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">bounds</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">bounds_crs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">crs</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">bounds_crs</span> <span class="o">=</span> <span class="n">CRS</span><span class="o">.</span><span class="n">from_user_input</span><span class="p">(</span><span class="n">bounds_crs</span><span class="p">)</span>
-                <span class="n">transformer</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="n">bounds_crs</span><span class="p">,</span> <span class="n">crs</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-                <span class="n">bounds</span> <span class="o">=</span> <span class="n">transformer</span><span class="o">.</span><span class="n">transform_bounds</span><span class="p">(</span><span class="o">*</span><span class="n">bounds</span><span class="p">)</span>
-            <span class="n">top</span><span class="p">,</span> <span class="n">left</span> <span class="o">=</span> <span class="n">raster_file</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">3</span><span class="p">])</span>
-            <span class="n">bottom</span><span class="p">,</span> <span class="n">right</span> <span class="o">=</span> <span class="n">raster_file</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="n">bounds</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
-
-            <span class="k">if</span> <span class="n">border_buffer</span><span class="p">:</span>  <span class="c1"># note rasterio slices from top to bottom</span>
-                <span class="n">left</span> <span class="o">-=</span> <span class="n">border_buffer</span>
-                <span class="n">right</span> <span class="o">+=</span> <span class="n">border_buffer</span>
-                <span class="n">top</span> <span class="o">-=</span> <span class="n">border_buffer</span>
-                <span class="n">bottom</span> <span class="o">+=</span> <span class="n">border_buffer</span>
-
-            <span class="c1"># Create a window from the indices</span>
-            <span class="n">window</span> <span class="o">=</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">windows</span><span class="o">.</span><span class="n">Window</span><span class="o">.</span><span class="n">from_slices</span><span class="p">((</span><span class="n">top</span><span class="p">,</span> <span class="n">bottom</span><span class="p">),</span> <span class="p">(</span><span class="n">left</span><span class="p">,</span> <span class="n">right</span><span class="p">))</span>
-            <span class="n">bounds</span> <span class="o">=</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">windows</span><span class="o">.</span><span class="n">bounds</span><span class="p">(</span>
-                <span class="n">window</span><span class="p">,</span> <span class="n">raster_file</span><span class="o">.</span><span class="n">transform</span>
-            <span class="p">)</span>  <span class="c1"># update the bounds to those of the window</span>
-        <span class="k">else</span><span class="p">:</span>
-            <span class="n">window</span> <span class="o">=</span> <span class="kc">None</span>
-            <span class="n">b</span> <span class="o">=</span> <span class="n">raster_file</span><span class="o">.</span><span class="n">bounds</span> <span class="k">if</span> <span class="n">bounds</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">bounds</span>
-            <span class="n">bounds</span> <span class="o">=</span> <span class="p">(</span><span class="n">b</span><span class="o">.</span><span class="n">left</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">bottom</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">right</span><span class="p">,</span> <span class="n">b</span><span class="o">.</span><span class="n">top</span><span class="p">)</span>
-
-        <span class="n">data</span> <span class="o">=</span> <span class="n">raster_file</span><span class="o">.</span><span class="n">read</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="n">window</span><span class="o">=</span><span class="n">window</span><span class="p">)</span>
-        <span class="n">nodata</span> <span class="o">=</span> <span class="n">raster_file</span><span class="o">.</span><span class="n">nodata</span>
-
-    <span class="n">grid</span> <span class="o">=</span> <span class="n">BoundedRectGrid</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=</span><span class="n">nodata</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">grid</span></div>
-
-
-
-<div class="viewcode-block" id="read_geotiff">
-<a class="viewcode-back" href="../../api/gridkit.io.html#gridkit.io.read_geotiff">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">read_geotiff</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="n">bands</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Deprecated, please refer to :func:`raster_to_data_tile`"""</span>
-    <span class="n">warn_deprecated</span><span class="p">(</span>
-        <span class="s2">"gridkit's 'read_geotiff' has been replaced with 'raster_to_data_tile' "</span>
-        <span class="s2">"(or 'read_raster') and will be removed in GridKit v2.0.0."</span><span class="p">,</span>
-        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="k">return</span> <span class="n">read_raster</span><span class="p">(</span><span class="o">*</span><span class="n">args</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
-
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_write_data_tile_to_raster</span><span class="p">(</span><span class="n">data_tile</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Intended to be called only through :func:`.write_raster`"""</span>
-    <span class="k">if</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">get_grid</span><span class="p">()</span><span class="o">.</span><span class="n">rotation</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="s2">"Cannot write a data tile as raster if the grid has a rotaion."</span>
-        <span class="p">)</span>
-    <span class="n">corners</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">corners</span><span class="p">()</span>
-    <span class="n">bounds</span> <span class="o">=</span> <span class="p">(</span>
-        <span class="n">corners</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span>
-        <span class="n">corners</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span>
-        <span class="n">corners</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span>
-        <span class="n">corners</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span>
-    <span class="p">)</span>
-    <span class="n">transform</span> <span class="o">=</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">from_bounds</span><span class="p">(</span><span class="o">*</span><span class="n">bounds</span><span class="p">,</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">ny</span><span class="p">)</span>
-
-    <span class="k">if</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="s2">"float64"</span><span class="p">:</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="s2">"GDAL does not support rasters with a dtype of float64, downcasting to float32."</span>
-        <span class="p">)</span>
-        <span class="n">data_tile</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="s2">"int64"</span><span class="p">:</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="s2">"GDAL does not support rasters with a dtype of int64, downcasting to int32."</span>
-        <span class="p">)</span>
-        <span class="n">data_tile</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
-
-    <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span>
-        <span class="n">path</span><span class="p">,</span>
-        <span class="s2">"w"</span><span class="p">,</span>
-        <span class="n">driver</span><span class="o">=</span><span class="s2">"GTiff"</span><span class="p">,</span>
-        <span class="n">height</span><span class="o">=</span><span class="n">data_tile</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span>
-        <span class="n">width</span><span class="o">=</span><span class="n">data_tile</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span>
-        <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>  <span class="c1"># nr bands</span>
-        <span class="n">dtype</span><span class="o">=</span><span class="n">data_tile</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span>
-        <span class="n">crs</span><span class="o">=</span><span class="n">data_tile</span><span class="o">.</span><span class="n">get_grid</span><span class="p">()</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span>
-        <span class="n">nodata</span><span class="o">=</span><span class="n">data_tile</span><span class="o">.</span><span class="n">nodata_value</span><span class="p">,</span>
-        <span class="n">transform</span><span class="o">=</span><span class="n">transform</span><span class="p">,</span>
-    <span class="p">)</span> <span class="k">as</span> <span class="n">dst</span><span class="p">:</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">data_tile</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="mi">0</span><span class="p">)</span>
-        <span class="n">dst</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">path</span>
-
-
-<span class="k">def</span><span class="w"> </span><span class="nf">_write_bounded_grid_to_raster</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Intended to be called only through :func:`.write_raster`"""</span>
-    <span class="n">transform</span> <span class="o">=</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">from_bounds</span><span class="p">(</span><span class="o">*</span><span class="n">grid</span><span class="o">.</span><span class="n">bounds</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">width</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">height</span><span class="p">)</span>
-
-    <span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">grid</span><span class="o">.</span><span class="n">_data</span><span class="o">.</span><span class="n">copy</span><span class="p">(),</span> <span class="mi">0</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">dtypes</span><span class="o">.</span><span class="n">Float64DType</span><span class="p">):</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="s2">"GDAL does not support rasters with a dtype of float64, downcasting to float32."</span>
-        <span class="p">)</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span> <span class="n">numpy</span><span class="o">.</span><span class="n">dtypes</span><span class="o">.</span><span class="n">Int64DType</span><span class="p">):</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="s2">"GDAL does not support rasters with a dtype of int64, downcasting to int32."</span>
-        <span class="p">)</span>
-        <span class="n">data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
-
-    <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span>
-        <span class="n">path</span><span class="p">,</span>
-        <span class="s2">"w"</span><span class="p">,</span>
-        <span class="n">driver</span><span class="o">=</span><span class="s2">"GTiff"</span><span class="p">,</span>
-        <span class="n">height</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">height</span><span class="p">,</span>
-        <span class="n">width</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">width</span><span class="p">,</span>
-        <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>  <span class="c1"># nr bands</span>
-        <span class="n">dtype</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span>
-        <span class="n">crs</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span>
-        <span class="n">nodata</span><span class="o">=</span><span class="n">grid</span><span class="o">.</span><span class="n">nodata_value</span><span class="p">,</span>
-        <span class="n">transform</span><span class="o">=</span><span class="n">transform</span><span class="p">,</span>
-    <span class="p">)</span> <span class="k">as</span> <span class="n">dst</span><span class="p">:</span>
-        <span class="n">dst</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">path</span>
-
-
-<div class="viewcode-block" id="write_raster">
-<a class="viewcode-back" href="../../api/gridkit.io.html#gridkit.io.write_raster">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">write_raster</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Write a BoundedRectGrid to a raster file (eg .tiff).</span>
-
-<span class="sd">    Parameters</span>
-<span class="sd">    ----------</span>
-<span class="sd">    grid: :class:`.DataTile` | :class:`.BoundedRectGrid`</span>
-<span class="sd">        The data to write to a raster file.</span>
-<span class="sd">        This can either be a BoundedRectGrid or a DataTile on a rectangular grid.</span>
-<span class="sd">    path: `str`</span>
-<span class="sd">        The locatin of the file to write to (eg ./my_raster.tiff).</span>
-
-<span class="sd">    Returns</span>
-<span class="sd">    -------</span>
-<span class="sd">    `str`</span>
-<span class="sd">        The path pointing to the written file</span>
-
-<span class="sd">    See also</span>
-<span class="sd">    --------</span>
-<span class="sd">    :func:`read_raster`</span>
-<span class="sd">    """</span>
-
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">DataTile</span><span class="p">):</span>
-        <span class="k">return</span> <span class="n">_write_data_tile_to_raster</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">BoundedRectGrid</span><span class="p">):</span>
-        <span class="n">warn_deprecated</span><span class="p">(</span>
-            <span class="s2">"Writing a BoundedRectGrid with write_raster() is deprecated and will be "</span>
-            <span class="s2">"removed in GridKit v2.0.0. Convert the grid to a DataTile, for example with "</span>
-            <span class="s2">"DataTile.from_bounds_as_rect(), and write that instead."</span><span class="p">,</span>
-            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="k">return</span> <span class="n">_write_bounded_grid_to_raster</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
-    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected a DataTile or BoundedRectGrid, got: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">grid</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
-
-
-
-<div class="viewcode-block" id="raster_to_data_tile">
-<a class="viewcode-back" href="../../api/gridkit.io.html#gridkit.io.raster_to_data_tile">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">raster_to_data_tile</span><span class="p">(</span>
     <span class="n">path</span><span class="p">,</span>
-    <span class="n">bounds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">bounds</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">,</span> <span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">bounds_crs</span><span class="p">:</span> <span class="n">CRS</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
     <span class="n">border_buffer</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
     <span class="n">band</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
@@ -347,7 +144,7 @@
 <span class="sd">        A negative border_radius can be supplied to decrease the bounds.</span>
 <span class="sd">        The unit of the border_radius is that of bounds_crs, or that of the</span>
 <span class="sd">        dataset CRS if bounds_crs is not supplied.</span>
-<span class="sd">    band: `int`, 0</span>
+<span class="sd">    band: `int`, 1</span>
 <span class="sd">        The index of the band to read. Default: 1.</span>
 <span class="sd">        Note that raster bands start at 1, so if you</span>
 <span class="sd">        want to read the first band, supply band=1, not band=0.</span>
@@ -356,6 +153,10 @@
 <span class="sd">    -------</span>
 <span class="sd">    class:`.DataTile`</span>
 <span class="sd">        A data tile with spatial properties based on the input raster</span>
+
+<span class="sd">    See also</span>
+<span class="sd">    --------</span>
+<span class="sd">    :func:`.write_raster`</span>
 <span class="sd">    """</span>
     <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">path</span><span class="p">)</span> <span class="k">as</span> <span class="n">raster_file</span><span class="p">:</span>
         <span class="n">crs</span> <span class="o">=</span> <span class="n">raster_file</span><span class="o">.</span><span class="n">crs</span>
@@ -425,6 +226,101 @@
         <span class="n">nodata</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">nodata</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
         <span class="n">data_tile</span> <span class="o">=</span> <span class="n">DataTile</span><span class="p">(</span><span class="n">tile</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=</span><span class="n">nodata</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">data_tile</span></div>
+
+
+
+<div class="viewcode-block" id="raster_to_data_tile">
+<a class="viewcode-back" href="../../api/gridkit.io.html#gridkit.io.raster_to_data_tile">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">raster_to_data_tile</span><span class="p">(</span>
+    <span class="n">path</span><span class="p">,</span>
+    <span class="n">bounds</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+    <span class="n">bounds_crs</span><span class="p">:</span> <span class="n">CRS</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">border_buffer</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">band</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Read a raster as a DataTile.</span>
+
+<span class="sd">    This is an alias for :func:`.read_raster`.</span>
+<span class="sd">    """</span>
+    <span class="k">return</span> <span class="n">read_raster</span><span class="p">(</span>
+        <span class="n">path</span><span class="p">,</span>
+        <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
+        <span class="n">bounds_crs</span><span class="o">=</span><span class="n">bounds_crs</span><span class="p">,</span>
+        <span class="n">border_buffer</span><span class="o">=</span><span class="n">border_buffer</span><span class="p">,</span>
+        <span class="n">band</span><span class="o">=</span><span class="n">band</span><span class="p">,</span>
+    <span class="p">)</span></div>
+
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_write_data_tile_to_raster</span><span class="p">(</span><span class="n">data_tile</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Intended to be called only through :func:`.write_raster`"""</span>
+    <span class="k">if</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">get_grid</span><span class="p">()</span><span class="o">.</span><span class="n">rotation</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="s2">"Cannot write a data tile as raster if the grid has a rotaion."</span>
+        <span class="p">)</span>
+    <span class="n">corners</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">corners</span><span class="p">()</span>
+    <span class="n">bounds</span> <span class="o">=</span> <span class="p">(</span>
+        <span class="n">corners</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span>
+        <span class="n">corners</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span>
+        <span class="n">corners</span><span class="p">[</span><span class="mi">2</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span>
+        <span class="n">corners</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">],</span>
+    <span class="p">)</span>
+    <span class="n">transform</span> <span class="o">=</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">transform</span><span class="o">.</span><span class="n">from_bounds</span><span class="p">(</span><span class="o">*</span><span class="n">bounds</span><span class="p">,</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">ny</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="s2">"float64"</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="s2">"GDAL does not support rasters with a dtype of float64, downcasting to float32."</span>
+        <span class="p">)</span>
+        <span class="n">data_tile</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">float32</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">dtype</span> <span class="o">==</span> <span class="s2">"int64"</span><span class="p">:</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="s2">"GDAL does not support rasters with a dtype of int64, downcasting to int32."</span>
+        <span class="p">)</span>
+        <span class="n">data_tile</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="n">numpy</span><span class="o">.</span><span class="n">int32</span><span class="p">)</span>
+
+    <span class="k">with</span> <span class="n">rasterio</span><span class="o">.</span><span class="n">open</span><span class="p">(</span>
+        <span class="n">path</span><span class="p">,</span>
+        <span class="s2">"w"</span><span class="p">,</span>
+        <span class="n">driver</span><span class="o">=</span><span class="s2">"GTiff"</span><span class="p">,</span>
+        <span class="n">height</span><span class="o">=</span><span class="n">data_tile</span><span class="o">.</span><span class="n">ny</span><span class="p">,</span>
+        <span class="n">width</span><span class="o">=</span><span class="n">data_tile</span><span class="o">.</span><span class="n">nx</span><span class="p">,</span>
+        <span class="n">count</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>  <span class="c1"># nr bands</span>
+        <span class="n">dtype</span><span class="o">=</span><span class="n">data_tile</span><span class="o">.</span><span class="n">dtype</span><span class="p">,</span>
+        <span class="n">crs</span><span class="o">=</span><span class="n">data_tile</span><span class="o">.</span><span class="n">get_grid</span><span class="p">()</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span>
+        <span class="n">nodata</span><span class="o">=</span><span class="n">data_tile</span><span class="o">.</span><span class="n">nodata_value</span><span class="p">,</span>
+        <span class="n">transform</span><span class="o">=</span><span class="n">transform</span><span class="p">,</span>
+    <span class="p">)</span> <span class="k">as</span> <span class="n">dst</span><span class="p">:</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">expand_dims</span><span class="p">(</span><span class="n">data_tile</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">dst</span><span class="o">.</span><span class="n">write</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">path</span>
+
+
+<div class="viewcode-block" id="write_raster">
+<a class="viewcode-back" href="../../api/gridkit.io.html#gridkit.io.write_raster">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">write_raster</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">path</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Write a DataTile to a raster file (eg .tiff).</span>
+
+<span class="sd">    Parameters</span>
+<span class="sd">    ----------</span>
+<span class="sd">    data: :class:`.DataTile`</span>
+<span class="sd">        The data to write to a raster file.</span>
+<span class="sd">        The tile needs to be on a rectangular grid.</span>
+<span class="sd">    path: `str`</span>
+<span class="sd">        The locatin of the file to write to (eg ./my_raster.tiff).</span>
+
+<span class="sd">    Returns</span>
+<span class="sd">    -------</span>
+<span class="sd">    `str`</span>
+<span class="sd">        The path pointing to the written file</span>
+
+<span class="sd">    See also</span>
+<span class="sd">    --------</span>
+<span class="sd">    :func:`read_raster`</span>
+<span class="sd">    """</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">DataTile</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">_write_data_tile_to_raster</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">path</span><span class="p">)</span>
+    <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Expected a DataTile, got: </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span></div>
 
 </pre></div>
 
