@@ -232,42 +232,42 @@ two degrees more than the previous frame.
      </style>
 
      <div class="animation">
-       <img id="_anim_imga0f82697df6b43e18fe5997fcf9799da">
+       <img id="_anim_img462263c4228e4adebd9391f2ff6c721a">
        <div class="anim-controls">
-         <input id="_anim_slidera0f82697df6b43e18fe5997fcf9799da" type="range" class="anim-slider"
+         <input id="_anim_slider462263c4228e4adebd9391f2ff6c721a" type="range" class="anim-slider"
                 name="points" min="0" max="1" step="1" value="0"
-                oninput="anima0f82697df6b43e18fe5997fcf9799da.set_frame(parseInt(this.value));">
+                oninput="anim462263c4228e4adebd9391f2ff6c721a.set_frame(parseInt(this.value));">
          <div class="anim-buttons">
-           <button title="Decrease speed" aria-label="Decrease speed" onclick="anima0f82697df6b43e18fe5997fcf9799da.slower()">
+           <button title="Decrease speed" aria-label="Decrease speed" onclick="anim462263c4228e4adebd9391f2ff6c721a.slower()">
                <i class="fa fa-minus"></i></button>
-           <button title="First frame" aria-label="First frame" onclick="anima0f82697df6b43e18fe5997fcf9799da.first_frame()">
+           <button title="First frame" aria-label="First frame" onclick="anim462263c4228e4adebd9391f2ff6c721a.first_frame()">
              <i class="fa fa-fast-backward"></i></button>
-           <button title="Previous frame" aria-label="Previous frame" onclick="anima0f82697df6b43e18fe5997fcf9799da.previous_frame()">
+           <button title="Previous frame" aria-label="Previous frame" onclick="anim462263c4228e4adebd9391f2ff6c721a.previous_frame()">
                <i class="fa fa-step-backward"></i></button>
-           <button title="Play backwards" aria-label="Play backwards" onclick="anima0f82697df6b43e18fe5997fcf9799da.reverse_animation()">
+           <button title="Play backwards" aria-label="Play backwards" onclick="anim462263c4228e4adebd9391f2ff6c721a.reverse_animation()">
                <i class="fa fa-play fa-flip-horizontal"></i></button>
-           <button title="Pause" aria-label="Pause" onclick="anima0f82697df6b43e18fe5997fcf9799da.pause_animation()">
+           <button title="Pause" aria-label="Pause" onclick="anim462263c4228e4adebd9391f2ff6c721a.pause_animation()">
                <i class="fa fa-pause"></i></button>
-           <button title="Play" aria-label="Play" onclick="anima0f82697df6b43e18fe5997fcf9799da.play_animation()">
+           <button title="Play" aria-label="Play" onclick="anim462263c4228e4adebd9391f2ff6c721a.play_animation()">
                <i class="fa fa-play"></i></button>
-           <button title="Next frame" aria-label="Next frame" onclick="anima0f82697df6b43e18fe5997fcf9799da.next_frame()">
+           <button title="Next frame" aria-label="Next frame" onclick="anim462263c4228e4adebd9391f2ff6c721a.next_frame()">
                <i class="fa fa-step-forward"></i></button>
-           <button title="Last frame" aria-label="Last frame" onclick="anima0f82697df6b43e18fe5997fcf9799da.last_frame()">
+           <button title="Last frame" aria-label="Last frame" onclick="anim462263c4228e4adebd9391f2ff6c721a.last_frame()">
                <i class="fa fa-fast-forward"></i></button>
-           <button title="Increase speed" aria-label="Increase speed" onclick="anima0f82697df6b43e18fe5997fcf9799da.faster()">
+           <button title="Increase speed" aria-label="Increase speed" onclick="anim462263c4228e4adebd9391f2ff6c721a.faster()">
                <i class="fa fa-plus"></i></button>
          </div>
-         <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_selecta0f82697df6b43e18fe5997fcf9799da"
+         <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select462263c4228e4adebd9391f2ff6c721a"
                class="anim-state">
-           <input type="radio" name="state" value="once" id="_anim_radio1_a0f82697df6b43e18fe5997fcf9799da"
+           <input type="radio" name="state" value="once" id="_anim_radio1_462263c4228e4adebd9391f2ff6c721a"
                   >
-           <label for="_anim_radio1_a0f82697df6b43e18fe5997fcf9799da">Once</label>
-           <input type="radio" name="state" value="loop" id="_anim_radio2_a0f82697df6b43e18fe5997fcf9799da"
+           <label for="_anim_radio1_462263c4228e4adebd9391f2ff6c721a">Once</label>
+           <input type="radio" name="state" value="loop" id="_anim_radio2_462263c4228e4adebd9391f2ff6c721a"
                   checked>
-           <label for="_anim_radio2_a0f82697df6b43e18fe5997fcf9799da">Loop</label>
-           <input type="radio" name="state" value="reflect" id="_anim_radio3_a0f82697df6b43e18fe5997fcf9799da"
+           <label for="_anim_radio2_462263c4228e4adebd9391f2ff6c721a">Loop</label>
+           <input type="radio" name="state" value="reflect" id="_anim_radio3_462263c4228e4adebd9391f2ff6c721a"
                   >
-           <label for="_anim_radio3_a0f82697df6b43e18fe5997fcf9799da">Reflect</label>
+           <label for="_anim_radio3_462263c4228e4adebd9391f2ff6c721a">Reflect</label>
          </form>
        </div>
      </div>
@@ -277,9 +277,9 @@ two degrees more than the previous frame.
        /* Instantiate the Animation class. */
        /* The IDs given should match those used in the template above. */
        (function() {
-         var img_id = "_anim_imga0f82697df6b43e18fe5997fcf9799da";
-         var slider_id = "_anim_slidera0f82697df6b43e18fe5997fcf9799da";
-         var loop_select_id = "_anim_loop_selecta0f82697df6b43e18fe5997fcf9799da";
+         var img_id = "_anim_img462263c4228e4adebd9391f2ff6c721a";
+         var slider_id = "_anim_slider462263c4228e4adebd9391f2ff6c721a";
+         var loop_select_id = "_anim_loop_select462263c4228e4adebd9391f2ff6c721a";
          var frames = new Array(30);
     
        frames[0] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
@@ -19123,7 +19123,7 @@ two degrees more than the previous frame.
          /* set a timeout to make sure all the above elements are created before
             the object is initialized. */
          setTimeout(function() {
-             anima0f82697df6b43e18fe5997fcf9799da = new Animation(frames, img_id, slider_id, 50.0,
+             anim462263c4228e4adebd9391f2ff6c721a = new Animation(frames, img_id, slider_id, 50.0,
                                       loop_select_id);
          }, 0);
        })()
@@ -19175,7 +19175,7 @@ two degrees more than the previous frame.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 2.459 seconds)
+   **Total running time of the script:** (0 minutes 1.767 seconds)
 
 
 .. _sphx_glr_download_example_gallery_grid_definitions_rotation_animation.py:

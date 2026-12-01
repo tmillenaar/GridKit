@@ -8,6 +8,7 @@ Source: https://github.com/tmillenaar/GridKit
    :caption: Contents:
 
    introduction
+   migration_guide
    example_gallery/index.rst
    api_reference
    roadmap

@@ -1,0 +1,806 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="./">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Migrating from bounded grids to DataTiles &mdash; GridKit v1.1.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery.css?v=c83e6b79" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery-binder.css?v=f4aeca0c" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery-dataframe.css?v=2082cf3c" />
+      <link rel="stylesheet" type="text/css" href="_static/sg_gallery-rendered-html.css?v=1277b6f3" />
+
+  
+    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/migration_guide.html" />
+      <script src="_static/jquery.js?v=5d32c60e"></script>
+      <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="_static/documentation_options.js?v=0737924e"></script>
+      <script src="_static/doctools.js?v=9bcbadda"></script>
+      <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="_static/sg-tags.js?v=d80f6fa4"></script>
+    <script src="_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Example Gallery" href="example_gallery/index.html" />
+    <link rel="prev" title="Introduction" href="introduction.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="index.html" class="icon icon-home">
+            GridKit
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="introduction.html">Introduction</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">Migrating from bounded grids to DataTiles</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#initializing-datatiles-from-data">Initializing DataTiles from data</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#rectangular-grids">Rectangular grids</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#hexagonal-grids">Hexagonal grids</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#triangular-grids">Triangular grids</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#initializing-from-an-existing-grid">Initializing from an existing grid</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#reading-and-writing-rasters">Reading and writing rasters</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#data-and-metadata">Data and metadata</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#grid-operations">Grid operations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#indices-and-values">Indices and values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#cropping">Cropping</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#assigning-values">Assigning values</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#resampling-interpolation-and-crs">Resampling, interpolation and CRS</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#nodata">Nodata</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#arithmetic-and-statistics">Arithmetic and statistics</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#still-without-a-direct-equivalent">Still without a direct equivalent</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="example_gallery/index.html">Example Gallery</a></li>
+<li class="toctree-l1"><a class="reference internal" href="api_reference.html">API reference</a></li>
+<li class="toctree-l1"><a class="reference internal" href="roadmap.html">Roadmap</a></li>
+<li class="toctree-l1"><a class="reference internal" href="contributing.html">Contributing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="release_notes.html">Release notes</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">GridKit</a>
+      </nav>
+
+      <div class="wy-nav-content">
+  
+  
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Migrating from bounded grids to DataTiles</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="_sources/migration_guide.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="migrating-from-bounded-grids-to-datatiles">
+<span id="migration-guide"></span><h1>Migrating from bounded grids to DataTiles<a class="headerlink" href="#migrating-from-bounded-grids-to-datatiles" title="Link to this heading"></a></h1>
+<p>GridKit 2.0 removes the bounded grid classes <code class="docutils literal notranslate"><span class="pre">BoundedGrid</span></code>,
+<code class="docutils literal notranslate"><span class="pre">BoundedRectGrid</span></code>, <code class="docutils literal notranslate"><span class="pre">BoundedHexGrid</span></code> and <code class="docutils literal notranslate"><span class="pre">BoundedTriGrid</span></code>.
+They are replaced by <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a>.</p>
+<p>The most important difference is that a <code class="docutils literal notranslate"><span class="pre">BoundedGrid</span></code> was defined by the bounding box in
+(minx, miny, maxx, maxy) whereas <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> and <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.tile.Tile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tile</span></code></a> are defined
+by their width and height in number of grid cells, and the grid-id of the bottom left cell
+in the tile. This latter approach works in many scenario’s whereas the bounds approach
+becomes very awkward when grids are rotated.</p>
+<p>Concpetually, a <code class="docutils literal notranslate"><span class="pre">Tile</span></code> lives on a grid. You could have a Tile with the same start-id,
+width and height, but if the cell size is different, the same start-id will refer to a different
+location in space. Therefore the Tile is tightly associated with the grid it lives on. The
+grid is attached to the tile by composition. A reference to the grid can be obtained
+through <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.get_grid" title="gridkit.tile.Tile.get_grid"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.get_grid()</span></code></a>. You cannot modify the grid directly. If you want to define
+a tile that lives on a different grid, you will have to create a new Tile, which is made
+easier with the <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.update" title="gridkit.tile.Tile.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.update()</span></code></a> method. While you could hypothetically create a new
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> with the same Tile data on a different grid by constructing a new <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a>
+object, often this is not the correct way to work with spatial data. You will likely want to
+resample the data (<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.resample" title="gridkit.tile.DataTile.resample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.resample()</span></code></a>). Take a look at the <a class="reference internal" href="example_gallery/raster_operations/resampling.html#example-resampling"><span class="std std-ref">resampling example</span></a>
+or the <a class="reference internal" href="example_gallery/raster_operations/coordinate_transformations.html#example-coordinate-transformations"><span class="std std-ref">coordinate transformation example</span></a>.</p>
+<section id="initializing-datatiles-from-data">
+<h2>Initializing DataTiles from data<a class="headerlink" href="#initializing-datatiles-from-data" title="Link to this heading"></a></h2>
+<p>The <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> is meant to be a grid-agnostic implementation in the sense that it operates
+the same regardless of the grid type it is associated with.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Bounded grid</p></th>
+<th class="head"><p>Replacement</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BoundedRectGrid</span></code></p></td>
+<td><p><a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> on a <a class="reference internal" href="api/gridkit.rect_grid.html#gridkit.rect_grid.RectGrid" title="gridkit.rect_grid.RectGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">RectGrid</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BoundedHexGrid</span></code></p></td>
+<td><p><a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> on a <a class="reference internal" href="api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.hex_grid.HexGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">HexGrid</span></code></a></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BoundedTriGrid</span></code></p></td>
+<td><p><a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> on a <a class="reference internal" href="api/gridkit.tri_grid.html#gridkit.tri_grid.TriGrid" title="gridkit.tri_grid.TriGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">TriGrid</span></code></a></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BoundedGrid</span></code></p></td>
+<td><p><a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a></p></td>
+</tr>
+</tbody>
+</table>
+<section id="rectangular-grids">
+<h3>Rectangular grids<a class="headerlink" href="#rectangular-grids" title="Link to this heading"></a></h3>
+<p>The old bounded rectangular grid was initialized from an array and bounds:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoundedRectGrid</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">bounds</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="n">grid</span> <span class="o">=</span> <span class="n">BoundedRectGrid</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The native way to do this with a DataTile is:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">Grid</span><span class="p">,</span> <span class="n">Tile</span><span class="p">,</span> <span class="n">DataTile</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">grid</span> <span class="o">=</span> <span class="n">RectGrid</span><span class="p">(</span><span class="n">dx</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">4</span><span class="p">,</span> <span class="n">dy</span><span class="o">=</span><span class="mi">1</span><span class="o">/</span><span class="mi">3</span><span class="p">)</span>
+<span class="n">tile</span> <span class="o">=</span> <span class="n">Tile</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">),</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+<span class="n">data_tile</span> <span class="o">=</span> <span class="n">DataTile</span><span class="p">(</span><span class="n">tile</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>This is more verbose, so for non-rotated rectangular grids we made a shortcut with the
+method <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.from_bounds_as_rect" title="gridkit.tile.DataTile.from_bounds_as_rect"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.from_bounds_as_rect()</span></code></a>, which uses the bounds in a similar way as the
+BoundedRectGrid but returns a DataTile instead. This is not implemented for the other grid types.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataTile</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">arange</span><span class="p">(</span><span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">)</span>
+<span class="n">bounds</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+
+<span class="n">data_tile</span> <span class="o">=</span> <span class="n">DataTile</span><span class="o">.</span><span class="n">from_bounds_as_rect</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span>
+    <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
+    <span class="n">nodata_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>The bounds describe the outer edges of the tile in <code class="docutils literal notranslate"><span class="pre">(min_x,</span> <span class="pre">min_y,</span> <span class="pre">max_x,</span> <span class="pre">max_y)</span></code> order.
+Note that a numpy array is indexed in <code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">x)</span></code> order, but the bounds require <code class="docutils literal notranslate"><span class="pre">(x,y)</span></code> order.
+The cell size is inferred from the data shape and the bounds.</p>
+<p>The old constructor also accepted <code class="docutils literal notranslate"><span class="pre">bounds=None</span></code>. In that case it used
+<code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0,</span> <span class="pre">data.shape[1],</span> <span class="pre">data.shape[0])</span></code>, which gives square cells of size one.
+To make that explicit with a DataTile, pass the bounds yourself:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data_tile</span> <span class="o">=</span> <span class="n">DataTile</span><span class="o">.</span><span class="n">from_bounds_as_rect</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span>
+    <span class="n">bounds</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>If you already have a grid and want to place the data on a specific tile, you can use
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.to_data_tile" title="gridkit.tile.Tile.to_data_tile"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.to_data_tile()</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">RectGrid</span><span class="p">,</span> <span class="n">Tile</span>
+
+<span class="n">grid</span> <span class="o">=</span> <span class="n">RectGrid</span><span class="p">(</span><span class="n">dx</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">dy</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<span class="n">tile</span> <span class="o">=</span> <span class="n">Tile</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">start_id</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">nx</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">ny</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">data_tile</span> <span class="o">=</span> <span class="n">tile</span><span class="o">.</span><span class="n">to_data_tile</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>To create a tile filled with a single value, use
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.to_data_tile_with_value" title="gridkit.tile.Tile.to_data_tile_with_value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.to_data_tile_with_value()</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data_tile</span> <span class="o">=</span> <span class="n">tile</span><span class="o">.</span><span class="n">to_data_tile_with_value</span><span class="p">(</span><span class="mi">123</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="hexagonal-grids">
+<h3>Hexagonal grids<a class="headerlink" href="#hexagonal-grids" title="Link to this heading"></a></h3>
+<p>The old hexagonal bounded grid inferred the grid from the data shape and the
+bounds:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoundedHexGrid</span>
+
+<span class="n">grid</span> <span class="o">=</span> <span class="n">BoundedHexGrid</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span>
+    <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
+    <span class="n">orientation</span><span class="o">=</span><span class="s2">"pointy"</span><span class="p">,</span>
+    <span class="n">crs</span><span class="o">=</span><span class="mi">4326</span><span class="p">,</span>
+    <span class="n">nodata_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>There is no <code class="docutils literal notranslate"><span class="pre">DataTile.from_bounds_as_hex</span></code> counterpart. The equivalent is to
+define the <a class="reference internal" href="api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.hex_grid.HexGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">HexGrid</span></code></a> explicitly, create a <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.tile.Tile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tile</span></code></a> with the
+required number of cells, and attach the data.</p>
+<p>For the data array from the previous section, the default pointy bounded
+hexagonal grid is equivalent to the following. The cell size is the spacing
+between cell centroids in the horizontal direction and the tile dimensions are
+the same as the numpy data shape:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">HexGrid</span><span class="p">,</span> <span class="n">Tile</span>
+
+<span class="n">grid</span> <span class="o">=</span> <span class="n">HexGrid</span><span class="p">(</span>
+    <span class="n">size</span><span class="o">=</span><span class="mi">2</span> <span class="o">/</span> <span class="mi">3</span><span class="o">**</span><span class="mf">0.5</span><span class="p">,</span>
+    <span class="n">orientation</span><span class="o">=</span><span class="s2">"pointy"</span><span class="p">,</span>
+    <span class="n">crs</span><span class="o">=</span><span class="mi">4326</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">tile</span> <span class="o">=</span> <span class="n">Tile</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">start_id</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">nx</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">ny</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">data_tile</span> <span class="o">=</span> <span class="n">tile</span><span class="o">.</span><span class="n">to_data_tile</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>For the default flat hexagonal grid, the roles of the axes are swapped in the
+old bounded grid implementation. Pass the transposed data to the DataTile:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span> <span class="o">=</span> <span class="n">HexGrid</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="s2">"flat"</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="mi">4326</span><span class="p">)</span>
+<span class="n">tile</span> <span class="o">=</span> <span class="n">Tile</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">start_id</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">nx</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">ny</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
+<span class="n">data_tile</span> <span class="o">=</span> <span class="n">tile</span><span class="o">.</span><span class="n">to_data_tile</span><span class="p">(</span><span class="n">data</span><span class="o">.</span><span class="n">T</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The data of a flat hexagonal bounded grid was laid out with swapped axes
+compared to a DataTile on a flat <a class="reference internal" href="api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.hex_grid.HexGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">HexGrid</span></code></a>. That is why <code class="docutils literal notranslate"><span class="pre">data.T</span></code>
+is used above. The DataTile’s <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.to_numpy" title="gridkit.tile.DataTile.to_numpy"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.to_numpy()</span></code></a> will consequently
+return the transposed array relative to what the old bounded grid stored.</p>
+</div>
+<p>To initialize from both data and arbitrary bounds, the following helpers
+reproduce the old <code class="docutils literal notranslate"><span class="pre">BoundedHexGrid</span></code> behavior, including the cell size and
+offset inference:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">HexGrid</span><span class="p">,</span> <span class="n">Tile</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_offset_from_bounds</span><span class="p">(</span><span class="n">bounds</span><span class="p">,</span> <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span><span class="p">):</span>
+    <span class="n">offset_x</span> <span class="o">=</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">%</span> <span class="n">dx</span>
+    <span class="n">offset_y</span> <span class="o">=</span> <span class="n">bounds</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">%</span> <span class="n">dy</span>
+    <span class="n">offset_x</span> <span class="o">=</span> <span class="n">dx</span> <span class="o">-</span> <span class="n">offset_x</span> <span class="k">if</span> <span class="n">offset_x</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">offset_x</span>
+    <span class="n">offset_y</span> <span class="o">=</span> <span class="n">dy</span> <span class="o">-</span> <span class="n">offset_y</span> <span class="k">if</span> <span class="n">offset_y</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="k">else</span> <span class="n">offset_y</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="mi">0</span> <span class="k">if</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">offset_x</span><span class="p">,</span> <span class="n">dx</span><span class="p">)</span> <span class="k">else</span> <span class="n">offset_x</span><span class="p">,</span>
+        <span class="mi">0</span> <span class="k">if</span> <span class="n">numpy</span><span class="o">.</span><span class="n">isclose</span><span class="p">(</span><span class="n">offset_y</span><span class="p">,</span> <span class="n">dy</span><span class="p">)</span> <span class="k">else</span> <span class="n">offset_y</span><span class="p">,</span>
+    <span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">hex_data_tile_from_bounds</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="s2">"pointy"</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=</span><span class="kc">None</span>
+<span class="p">):</span>
+    <span class="n">min_x</span><span class="p">,</span> <span class="n">min_y</span><span class="p">,</span> <span class="n">max_x</span><span class="p">,</span> <span class="n">max_y</span> <span class="o">=</span> <span class="n">bounds</span>
+
+    <span class="k">if</span> <span class="n">orientation</span> <span class="o">==</span> <span class="s2">"pointy"</span><span class="p">:</span>
+        <span class="n">dx</span> <span class="o">=</span> <span class="p">(</span><span class="n">max_x</span> <span class="o">-</span> <span class="n">min_x</span><span class="p">)</span> <span class="o">/</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">dy</span> <span class="o">=</span> <span class="p">(</span><span class="n">max_y</span> <span class="o">-</span> <span class="n">min_y</span><span class="p">)</span> <span class="o">/</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">size</span> <span class="o">=</span> <span class="n">dx</span>
+        <span class="n">nx</span><span class="p">,</span> <span class="n">ny</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">tile_data</span> <span class="o">=</span> <span class="n">data</span>
+    <span class="k">elif</span> <span class="n">orientation</span> <span class="o">==</span> <span class="s2">"flat"</span><span class="p">:</span>
+        <span class="n">dx</span> <span class="o">=</span> <span class="p">(</span><span class="n">max_x</span> <span class="o">-</span> <span class="n">min_x</span><span class="p">)</span> <span class="o">/</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+        <span class="n">dy</span> <span class="o">=</span> <span class="p">(</span><span class="n">max_y</span> <span class="o">-</span> <span class="n">min_y</span><span class="p">)</span> <span class="o">/</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">size</span> <span class="o">=</span> <span class="n">dy</span>
+        <span class="n">nx</span><span class="p">,</span> <span class="n">ny</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+        <span class="n">tile_data</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">T</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unsupported orientation: </span><span class="si">{</span><span class="n">orientation</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="n">grid</span> <span class="o">=</span> <span class="n">HexGrid</span><span class="p">(</span>
+        <span class="n">size</span><span class="o">=</span><span class="n">size</span><span class="p">,</span>
+        <span class="n">orientation</span><span class="o">=</span><span class="n">orientation</span><span class="p">,</span>
+        <span class="n">offset</span><span class="o">=</span><span class="n">_offset_from_bounds</span><span class="p">(</span><span class="n">bounds</span><span class="p">,</span> <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span><span class="p">),</span>
+        <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">grid</span><span class="o">.</span><span class="n">are_bounds_aligned</span><span class="p">(</span><span class="n">bounds</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"The bounds </span><span class="si">{</span><span class="n">bounds</span><span class="si">}</span><span class="s2"> do not align with a </span><span class="si">{</span><span class="n">orientation</span><span class="si">}</span><span class="s2"> HexGrid"</span>
+        <span class="p">)</span>
+
+    <span class="n">start_id</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">cell_at_point</span><span class="p">((</span><span class="n">min_x</span> <span class="o">+</span> <span class="n">dx</span> <span class="o">/</span> <span class="mi">2</span><span class="p">,</span> <span class="n">min_y</span> <span class="o">+</span> <span class="n">dy</span> <span class="o">/</span> <span class="mi">2</span><span class="p">))</span>
+    <span class="n">tile</span> <span class="o">=</span> <span class="n">Tile</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">start_id</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="n">nx</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="n">ny</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">tile</span><span class="o">.</span><span class="n">to_data_tile</span><span class="p">(</span><span class="n">tile_data</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=</span><span class="n">nodata_value</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>This allows the old initialization to be written as:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data_tile</span> <span class="o">=</span> <span class="n">hex_data_tile_from_bounds</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span>
+    <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
+    <span class="n">orientation</span><span class="o">=</span><span class="s2">"pointy"</span><span class="p">,</span>
+    <span class="n">crs</span><span class="o">=</span><span class="mi">4326</span><span class="p">,</span>
+    <span class="n">nodata_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="triangular-grids">
+<h3>Triangular grids<a class="headerlink" href="#triangular-grids" title="Link to this heading"></a></h3>
+<p>The old triangular bounded grid was initialized with:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">BoundedTriGrid</span>
+
+<span class="n">grid</span> <span class="o">=</span> <span class="n">BoundedTriGrid</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span>
+    <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
+    <span class="n">orientation</span><span class="o">=</span><span class="s2">"flat"</span><span class="p">,</span>
+    <span class="n">crs</span><span class="o">=</span><span class="mi">4326</span><span class="p">,</span>
+    <span class="n">nodata_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>For the default flat <a class="reference internal" href="api/gridkit.tri_grid.html#gridkit.tri_grid.TriGrid" title="gridkit.tri_grid.TriGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">TriGrid</span></code></a>, the equivalent is:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tile</span><span class="p">,</span> <span class="n">TriGrid</span>
+
+<span class="n">grid</span> <span class="o">=</span> <span class="n">TriGrid</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="s2">"flat"</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="mi">4326</span><span class="p">)</span>
+<span class="n">tile</span> <span class="o">=</span> <span class="n">Tile</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">start_id</span><span class="o">=</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="n">nx</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">ny</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+<span class="n">data_tile</span> <span class="o">=</span> <span class="n">tile</span><span class="o">.</span><span class="n">to_data_tile</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The following helper reproduces the old <code class="docutils literal notranslate"><span class="pre">BoundedTriGrid</span></code> initialization from
+data and arbitrary bounds, using the <code class="docutils literal notranslate"><span class="pre">_offset_from_bounds</span></code> helper defined in
+the hexagonal section above:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tile</span><span class="p">,</span> <span class="n">TriGrid</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">tri_data_tile_from_bounds</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="s2">"flat"</span><span class="p">,</span> <span class="n">crs</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=</span><span class="kc">None</span>
+<span class="p">):</span>
+    <span class="n">min_x</span><span class="p">,</span> <span class="n">min_y</span><span class="p">,</span> <span class="n">max_x</span><span class="p">,</span> <span class="n">max_y</span> <span class="o">=</span> <span class="n">bounds</span>
+    <span class="n">dx</span> <span class="o">=</span> <span class="p">(</span><span class="n">max_x</span> <span class="o">-</span> <span class="n">min_x</span><span class="p">)</span> <span class="o">/</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
+    <span class="n">dy</span> <span class="o">=</span> <span class="p">(</span><span class="n">max_y</span> <span class="o">-</span> <span class="n">min_y</span><span class="p">)</span> <span class="o">/</span> <span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">dx</span> <span class="k">if</span> <span class="n">orientation</span> <span class="o">==</span> <span class="s2">"flat"</span> <span class="k">else</span> <span class="mi">2</span> <span class="o">*</span> <span class="n">dy</span>
+
+    <span class="n">grid</span> <span class="o">=</span> <span class="n">TriGrid</span><span class="p">(</span>
+        <span class="n">size</span><span class="o">=</span><span class="n">size</span><span class="p">,</span>
+        <span class="n">orientation</span><span class="o">=</span><span class="n">orientation</span><span class="p">,</span>
+        <span class="n">offset</span><span class="o">=</span><span class="n">_offset_from_bounds</span><span class="p">(</span><span class="n">bounds</span><span class="p">,</span> <span class="n">dx</span><span class="p">,</span> <span class="n">dy</span><span class="p">),</span>
+        <span class="n">crs</span><span class="o">=</span><span class="n">crs</span><span class="p">,</span>
+    <span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">grid</span><span class="o">.</span><span class="n">are_bounds_aligned</span><span class="p">(</span><span class="n">bounds</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"The bounds </span><span class="si">{</span><span class="n">bounds</span><span class="si">}</span><span class="s2"> do not align with a </span><span class="si">{</span><span class="n">orientation</span><span class="si">}</span><span class="s2"> TriGrid"</span>
+        <span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">orientation</span> <span class="o">==</span> <span class="s2">"flat"</span><span class="p">:</span>
+        <span class="n">start_loc</span> <span class="o">=</span> <span class="p">(</span><span class="n">min_x</span> <span class="o">+</span> <span class="n">grid</span><span class="o">.</span><span class="n">dx</span><span class="p">,</span> <span class="n">min_y</span> <span class="o">+</span> <span class="n">grid</span><span class="o">.</span><span class="n">dy</span> <span class="o">/</span> <span class="mi">3</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">start_loc</span> <span class="o">=</span> <span class="p">(</span><span class="n">min_x</span> <span class="o">+</span> <span class="n">grid</span><span class="o">.</span><span class="n">dx</span> <span class="o">/</span> <span class="mi">3</span><span class="p">,</span> <span class="n">min_y</span> <span class="o">+</span> <span class="n">grid</span><span class="o">.</span><span class="n">dy</span><span class="p">)</span>
+
+    <span class="n">start_id</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">cell_at_point</span><span class="p">(</span><span class="n">start_loc</span><span class="p">)</span>
+    <span class="n">tile</span> <span class="o">=</span> <span class="n">Tile</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">start_id</span><span class="p">,</span> <span class="n">nx</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">ny</span><span class="o">=</span><span class="n">data</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+    <span class="k">return</span> <span class="n">tile</span><span class="o">.</span><span class="n">to_data_tile</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=</span><span class="n">nodata_value</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The old initialization can then be replaced with:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data_tile</span> <span class="o">=</span> <span class="n">tri_data_tile_from_bounds</span><span class="p">(</span>
+    <span class="n">data</span><span class="p">,</span>
+    <span class="n">bounds</span><span class="o">=</span><span class="n">bounds</span><span class="p">,</span>
+    <span class="n">orientation</span><span class="o">=</span><span class="s2">"flat"</span><span class="p">,</span>
+    <span class="n">crs</span><span class="o">=</span><span class="mi">4326</span><span class="p">,</span>
+    <span class="n">nodata_value</span><span class="o">=-</span><span class="mi">1</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="initializing-from-an-existing-grid">
+<h3>Initializing from an existing grid<a class="headerlink" href="#initializing-from-an-existing-grid" title="Link to this heading"></a></h3>
+<p><code class="docutils literal notranslate"><span class="pre">Grid.to_bounded</span></code> has been removed. It is suggested to use one of the methods described above,
+where it is common to pass the grid as one of the initialization arguments for the Tile.</p>
+</section>
+</section>
+<section id="reading-and-writing-rasters">
+<h2>Reading and writing rasters<a class="headerlink" href="#reading-and-writing-rasters" title="Link to this heading"></a></h2>
+<p>Reading a raster now returns a <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> directly:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">raster_to_data_tile</span><span class="p">,</span> <span class="n">read_raster</span><span class="p">,</span> <span class="n">write_raster</span>
+
+<span class="n">data_tile</span> <span class="o">=</span> <span class="n">read_raster</span><span class="p">(</span><span class="s2">"input.tiff"</span><span class="p">)</span>
+<span class="n">data_tile</span> <span class="o">=</span> <span class="n">raster_to_data_tile</span><span class="p">(</span><span class="s2">"input.tiff"</span><span class="p">)</span>  <span class="c1"># alias of read_raster</span>
+<span class="n">write_raster</span><span class="p">(</span><span class="n">data_tile</span><span class="p">,</span> <span class="s2">"output.tiff"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">read_geotiff</span></code> has been removed; use <a class="reference internal" href="api/gridkit.io.html#gridkit.io.read_raster" title="gridkit.io.read_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">read_raster()</span></code></a>.
+<a class="reference internal" href="api/gridkit.io.html#gridkit.io.write_raster" title="gridkit.io.write_raster"><code class="xref py py-func docutils literal notranslate"><span class="pre">write_raster()</span></code></a> only accepts <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a>, not a bounded grid.
+The tile must be on an unrotated <a class="reference internal" href="api/gridkit.rect_grid.html#gridkit.rect_grid.RectGrid" title="gridkit.rect_grid.RectGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">RectGrid</span></code></a>.</p>
+</section>
+<section id="data-and-metadata">
+<h2>Data and metadata<a class="headerlink" href="#data-and-metadata" title="Link to this heading"></a></h2>
+<p>Common bounded-grid attributes and their DataTile equivalents:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Bounded grid</p></th>
+<th class="head"><p>DataTile</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grid.data</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data_tile.to_numpy()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">grid.data[...]</span> <span class="pre">=</span> <span class="pre">value</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data_tile[...]</span> <span class="pre">=</span> <span class="pre">value</span></code> or <code class="docutils literal notranslate"><span class="pre">data_tile.update(data=...)</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grid.bounds</span></code></p></td>
+<td><p>derive from <code class="docutils literal notranslate"><span class="pre">data_tile.corners()</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">grid.corners</span></code> (property)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data_tile.corners()</span></code> (method)</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grid.width</span></code> / <code class="docutils literal notranslate"><span class="pre">grid.height</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data_tile.nx</span></code> / <code class="docutils literal notranslate"><span class="pre">data_tile.ny</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">grid.nr_cells</span></code> (rectangle)</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data_tile.nx</span> <span class="pre">*</span> <span class="pre">data_tile.ny</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grid.cellsize</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">(data_tile.get_grid().dx,</span> <span class="pre">data_tile.get_grid().dy)</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">grid.dtype</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data_tile.dtype</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">grid.mpl_extent</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data_tile.mpl_extent</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">grid.indices</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">data_tile.indices</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p><a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.to_numpy" title="gridkit.tile.DataTile.to_numpy"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.to_numpy()</span></code></a> returns a copy. Modifying the returned array
+does not modify the DataTile. Use <code class="docutils literal notranslate"><span class="pre">data_tile[...]</span> <span class="pre">=</span> <span class="pre">value</span></code> or
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.update" title="gridkit.tile.DataTile.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.update()</span></code></a> instead.</p>
+</div>
+<p>There is no <code class="docutils literal notranslate"><span class="pre">bounds</span></code> property on a Tile or DataTile. To obtain the same tuple
+as the old <code class="docutils literal notranslate"><span class="pre">.bounds</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">tile_bounds</span><span class="p">(</span><span class="n">tile</span><span class="p">):</span>
+    <span class="n">corners</span> <span class="o">=</span> <span class="n">tile</span><span class="o">.</span><span class="n">corners</span><span class="p">()</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">corners</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
+        <span class="n">corners</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
+        <span class="n">corners</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+        <span class="n">corners</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="grid-operations">
+<h2>Grid operations<a class="headerlink" href="#grid-operations" title="Link to this heading"></a></h2>
+<p>A DataTile is not a grid. Methods that describe the infinite grid are available
+on the grid returned by <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.get_grid" title="gridkit.tile.Tile.get_grid"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.get_grid()</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">get_grid</span><span class="p">()</span>
+
+<span class="n">cell_id</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">cell_at_point</span><span class="p">((</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">))</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">cells_in_bounds</span><span class="p">(</span><span class="n">bounds</span><span class="p">)</span>
+<span class="n">neighbours</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span><span class="n">data_tile</span><span class="o">.</span><span class="n">indices</span><span class="p">)</span>
+<span class="n">cell_geometries</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">intersect_geometries</span><span class="p">(</span><span class="n">geometries</span><span class="p">)</span>
+<span class="n">aligned_bounds</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">align_bounds</span><span class="p">(</span><span class="n">bounds</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Data-related operations remain available on the DataTile itself:
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.value" title="gridkit.tile.DataTile.value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.value()</span></code></a>, <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.centroid" title="gridkit.tile.Tile.centroid"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.centroid()</span></code></a>,
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.to_shapely" title="gridkit.tile.Tile.to_shapely"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.to_shapely()</span></code></a>, <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.crop" title="gridkit.tile.DataTile.crop"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.crop()</span></code></a>,
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.interpolate" title="gridkit.tile.DataTile.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.interpolate()</span></code></a>, <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.resample" title="gridkit.tile.DataTile.resample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.resample()</span></code></a>,
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.to_crs" title="gridkit.tile.DataTile.to_crs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.to_crs()</span></code></a> and <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.intersects" title="gridkit.tile.DataTile.intersects"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.intersects()</span></code></a>.</p>
+</section>
+<section id="indices-and-values">
+<h2>Indices and values<a class="headerlink" href="#indices-and-values" title="Link to this heading"></a></h2>
+<p>The old numpy-id conversion methods are replaced by tile-id conversion methods.
+Note that tile ids follow the numpy <code class="docutils literal notranslate"><span class="pre">(y,</span> <span class="pre">x)</span></code> convention and start at the
+top-left of the tile, while grid ids are <code class="docutils literal notranslate"><span class="pre">(x,</span> <span class="pre">y)</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridIndex</span>
+
+<span class="n">grid_id</span> <span class="o">=</span> <span class="n">GridIndex</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">]])</span>
+
+<span class="c1"># Old: convert to numpy indices to index the data array</span>
+<span class="c1"># numpy_id = grid.grid_id_to_numpy_id(grid_id)</span>
+
+<span class="c1"># New: convert to tile ids and index the DataTile</span>
+<span class="n">tile_id</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">grid_id_to_tile_id</span><span class="p">(</span><span class="n">grid_id</span><span class="p">)</span>
+<span class="n">value</span> <span class="o">=</span> <span class="n">data_tile</span><span class="p">[</span><span class="n">tile_id</span><span class="p">]</span>
+
+<span class="c1"># The inverse conversion</span>
+<span class="n">grid_id</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">tile_id_to_grid_id</span><span class="p">(</span><span class="n">tile_id</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>To read values at grid ids without converting them first, use
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.value" title="gridkit.tile.DataTile.value"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.value()</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">value</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">value</span><span class="p">(</span><span class="n">grid_id</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="cropping">
+<h2>Cropping<a class="headerlink" href="#cropping" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.crop" title="gridkit.tile.DataTile.crop"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.crop()</span></code></a> takes a <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.tile.Tile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tile</span></code></a>, not bounds. For a rectangular
+grid, a tile can be constructed from the cells inside the bounds:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">get_grid</span><span class="p">()</span>
+<span class="n">bounds</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">align_bounds</span><span class="p">((</span><span class="n">min_x</span><span class="p">,</span> <span class="n">min_y</span><span class="p">,</span> <span class="n">max_x</span><span class="p">,</span> <span class="n">max_y</span><span class="p">),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"contract"</span><span class="p">)</span>
+<span class="n">ids</span><span class="p">,</span> <span class="p">(</span><span class="n">ny</span><span class="p">,</span> <span class="n">nx</span><span class="p">)</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">cells_in_bounds</span><span class="p">(</span><span class="n">bounds</span><span class="p">,</span> <span class="n">return_cell_count</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+
+<span class="n">crop_tile</span> <span class="o">=</span> <span class="n">Tile</span><span class="p">(</span><span class="n">grid</span><span class="p">,</span> <span class="n">start_id</span><span class="o">=</span><span class="n">ids</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">],</span> <span class="n">nx</span><span class="o">=</span><span class="n">nx</span><span class="p">,</span> <span class="n">ny</span><span class="o">=</span><span class="n">ny</span><span class="p">)</span>
+<span class="n">cropped</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">crop</span><span class="p">(</span><span class="n">crop_tile</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The old <code class="docutils literal notranslate"><span class="pre">bounds_crs</span></code> argument had no direct replacement. Transform the bounds
+to the CRS of the grid before constructing the tile:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">CRS</span><span class="p">,</span> <span class="n">Transformer</span>
+
+<span class="n">transformer</span> <span class="o">=</span> <span class="n">Transformer</span><span class="o">.</span><span class="n">from_crs</span><span class="p">(</span><span class="n">bounds_crs</span><span class="p">,</span> <span class="n">grid</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span> <span class="n">always_xy</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<span class="n">bounds</span> <span class="o">=</span> <span class="n">transformer</span><span class="o">.</span><span class="n">transform_bounds</span><span class="p">(</span><span class="o">*</span><span class="n">bounds</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The old <code class="docutils literal notranslate"><span class="pre">buffer_cells</span></code> argument also has no direct replacement. Extend the
+bounds by the required number of cell sizes before constructing the crop tile.</p>
+</section>
+<section id="assigning-values">
+<h2>Assigning values<a class="headerlink" href="#assigning-values" title="Link to this heading"></a></h2>
+<p>The old <code class="docutils literal notranslate"><span class="pre">assign</span></code> method has no direct replacement. Select the target cells and
+use DataTile item assignment instead:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">grid</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">get_grid</span><span class="p">()</span>
+<span class="n">bounds</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">align_bounds</span><span class="p">((</span><span class="n">min_x</span><span class="p">,</span> <span class="n">min_y</span><span class="p">,</span> <span class="n">max_x</span><span class="p">,</span> <span class="n">max_y</span><span class="p">),</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"contract"</span><span class="p">)</span>
+<span class="n">ids</span> <span class="o">=</span> <span class="n">grid</span><span class="o">.</span><span class="n">cells_in_bounds</span><span class="p">(</span><span class="n">bounds</span><span class="p">)</span>
+
+<span class="n">data_tile</span><span class="p">[</span><span class="n">ids</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
+
+<span class="c1"># For an array of values, flatten both the ids and the values</span>
+<span class="n">data_tile</span><span class="p">[</span><span class="n">ids</span><span class="o">.</span><span class="n">ravel</span><span class="p">()]</span> <span class="o">=</span> <span class="n">values</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+</pre></div>
+</div>
+</section>
+<section id="resampling-interpolation-and-crs">
+<h2>Resampling, interpolation and CRS<a class="headerlink" href="#resampling-interpolation-and-crs" title="Link to this heading"></a></h2>
+<p>These operations keep their familiar names on <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">sampled</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">interpolate</span><span class="p">(</span><span class="n">points</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"bilinear"</span><span class="p">)</span>
+<span class="n">resampled</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">new_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>
+<span class="n">transformed</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">to_crs</span><span class="p">(</span><span class="mi">4326</span><span class="p">,</span> <span class="n">resample_method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.resample" title="gridkit.tile.DataTile.resample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.resample()</span></code></a> can also take a <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.tile.Tile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tile</span></code></a> as the alignment
+target, in which case the result is sampled exactly on that tile:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">target_tile</span> <span class="o">=</span> <span class="n">Tile</span><span class="p">(</span><span class="n">HexGrid</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">),</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">15</span><span class="p">)</span>
+<span class="n">resampled</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">target_tile</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>The old bounded-grid <code class="docutils literal notranslate"><span class="pre">anchor</span></code> method is replaced by anchoring the grid and
+resampling the data onto the new grid:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">new_grid</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">get_grid</span><span class="p">()</span><span class="o">.</span><span class="n">anchor</span><span class="p">(</span><span class="n">target_loc</span><span class="p">,</span> <span class="n">cell_element</span><span class="o">=</span><span class="s2">"centroid"</span><span class="p">)</span>
+<span class="n">data_tile</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">resample</span><span class="p">(</span><span class="n">new_grid</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"nearest"</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="nodata">
+<h2>Nodata<a class="headerlink" href="#nodata" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">grid.nodata()</span></code> is replaced by the <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.nodata_cells" title="gridkit.tile.DataTile.nodata_cells"><code class="xref py py-attr docutils literal notranslate"><span class="pre">DataTile.nodata_cells</span></code></a> property, or
+by <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.is_nodata" title="gridkit.tile.DataTile.is_nodata"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.is_nodata()</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">nodata_ids</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">nodata_cells</span>
+<span class="n">is_nodata</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">is_nodata</span><span class="p">(</span><span class="n">data_tile</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">())</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">interp_nodata</span></code> has no direct DataTile replacement. It can be reproduced by
+interpolating over the nodata cells and writing the result back with
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.update" title="gridkit.tile.DataTile.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.update()</span></code></a>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">scipy.interpolate</span><span class="w"> </span><span class="kn">import</span> <span class="n">griddata</span>
+
+<span class="n">data</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span>
+<span class="n">nodata_mask</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">is_nodata</span><span class="p">(</span><span class="n">data</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span>
+<span class="n">centroids</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">centroid</span><span class="p">()</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+<span class="n">filled</span> <span class="o">=</span> <span class="n">griddata</span><span class="p">(</span>
+    <span class="n">centroids</span><span class="p">[</span><span class="o">~</span><span class="n">nodata_mask</span><span class="p">],</span>
+    <span class="n">data</span><span class="o">.</span><span class="n">ravel</span><span class="p">()[</span><span class="o">~</span><span class="n">nodata_mask</span><span class="p">],</span>
+    <span class="n">centroids</span><span class="p">[</span><span class="n">nodata_mask</span><span class="p">],</span>
+    <span class="n">method</span><span class="o">=</span><span class="s2">"linear"</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">data</span><span class="o">.</span><span class="n">ravel</span><span class="p">()[</span><span class="n">nodata_mask</span><span class="p">]</span> <span class="o">=</span> <span class="n">filled</span>
+<span class="n">data_tile</span> <span class="o">=</span> <span class="n">data_tile</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="arithmetic-and-statistics">
+<h2>Arithmetic and statistics<a class="headerlink" href="#arithmetic-and-statistics" title="Link to this heading"></a></h2>
+<p>Arithmetic with scalars and supported DataTile operations works as before:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">result</span> <span class="o">=</span> <span class="n">data_tile</span> <span class="o">+</span> <span class="mi">1</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">data_tile</span> <span class="o">*</span> <span class="mi">2</span>
+<span class="n">result</span> <span class="o">=</span> <span class="n">data_tile</span> <span class="o">/</span> <span class="mi">2</span>
+</pre></div>
+</div>
+<p>The reductions <code class="docutils literal notranslate"><span class="pre">min()</span></code>, <code class="docutils literal notranslate"><span class="pre">max()</span></code>, <code class="docutils literal notranslate"><span class="pre">mean()</span></code>, <code class="docutils literal notranslate"><span class="pre">sum()</span></code>, <code class="docutils literal notranslate"><span class="pre">median()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">std()</span></code> and <code class="docutils literal notranslate"><span class="pre">percentile()</span></code> are available on <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a>.</p>
+<p>The following bounded-grid operations do not have a direct DataTile equivalent:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">argmin</span></code> and <code class="docutils literal notranslate"><span class="pre">argmax</span></code>. Use <code class="docutils literal notranslate"><span class="pre">numpy.argmin</span></code>/<code class="docutils literal notranslate"><span class="pre">numpy.argmax</span></code> on
+<code class="docutils literal notranslate"><span class="pre">data_tile.to_numpy()</span></code> and convert the numpy index with
+<a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile.tile_id_to_grid_id" title="gridkit.tile.Tile.tile_id_to_grid_id"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.tile_id_to_grid_id()</span></code></a>.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">%</span></code> and <code class="docutils literal notranslate"><span class="pre">//</span></code> operators. Apply these to <code class="docutils literal notranslate"><span class="pre">data_tile.to_numpy()</span></code> and
+create a new DataTile with <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile.update" title="gridkit.tile.DataTile.update"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.update()</span></code></a>.</p></li>
+<li><p>Comparisons between two DataTiles. Compare their numpy arrays instead.
+Comparisons with a scalar return a <a class="reference internal" href="api/gridkit.index.html#gridkit.index.GridIndex" title="gridkit.index.GridIndex"><code class="xref py py-class docutils literal notranslate"><span class="pre">GridIndex</span></code></a> mask.</p></li>
+</ul>
+<p>The aggregation functions now accept <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.Tile" title="gridkit.tile.Tile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tile</span></code></a> and <a class="reference internal" href="api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a>
+objects:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">gridkit</span>
+
+<span class="n">combined_count</span> <span class="o">=</span> <span class="n">gridkit</span><span class="o">.</span><span class="n">count</span><span class="p">([</span><span class="n">tile1</span><span class="p">,</span> <span class="n">tile2</span><span class="p">])</span>
+<span class="n">combined_sum</span> <span class="o">=</span> <span class="n">gridkit</span><span class="o">.</span><span class="n">sum</span><span class="p">([</span><span class="n">tile1</span><span class="p">,</span> <span class="n">tile2</span><span class="p">])</span>
+<span class="n">combined_mean</span> <span class="o">=</span> <span class="n">gridkit</span><span class="o">.</span><span class="n">mean</span><span class="p">([</span><span class="n">tile1</span><span class="p">,</span> <span class="n">tile2</span><span class="p">])</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">total_bounds</span></code> function has been removed. Compute it from the tile
+corners instead:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">total_bounds</span><span class="p">(</span><span class="n">tiles</span><span class="p">):</span>
+    <span class="n">corners</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">concatenate</span><span class="p">([</span><span class="n">tile</span><span class="o">.</span><span class="n">corners</span><span class="p">()</span> <span class="k">for</span> <span class="n">tile</span> <span class="ow">in</span> <span class="n">tiles</span><span class="p">])</span>
+    <span class="k">return</span> <span class="p">(</span>
+        <span class="n">corners</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
+        <span class="n">corners</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">(),</span>
+        <span class="n">corners</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+        <span class="n">corners</span><span class="p">[:,</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">(),</span>
+    <span class="p">)</span>
+</pre></div>
+</div>
+</section>
+<section id="still-without-a-direct-equivalent">
+<h2>Still without a direct equivalent<a class="headerlink" href="#still-without-a-direct-equivalent" title="Link to this heading"></a></h2>
+<p>The following bounded-grid functionality has no dedicated DataTile method yet:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">assign</span></code> for assigning to a bounds region.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">interp_nodata</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">anchor</span></code> on the data object itself; anchor the grid and resample instead.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">argmin</span></code> and <code class="docutils literal notranslate"><span class="pre">argmax</span></code>.</p></li>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">%</span></code> and <code class="docutils literal notranslate"><span class="pre">//</span></code> operators.</p></li>
+<li><p>Element-wise comparisons between two DataTiles.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">lon</span></code> and <code class="docutils literal notranslate"><span class="pre">lat</span></code> attributes.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">bounds</span></code>, <code class="docutils literal notranslate"><span class="pre">nr_cells</span></code> and <code class="docutils literal notranslate"><span class="pre">cellsize</span></code> properties.</p></li>
+<li><p>Cropping directly by bounds, with <code class="docutils literal notranslate"><span class="pre">bounds_crs</span></code> or <code class="docutils literal notranslate"><span class="pre">buffer_cells</span></code>.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="introduction.html" class="btn btn-neutral float-left" title="Introduction" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="example_gallery/index.html" class="btn btn-neutral float-right" title="Example Gallery" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2023, Timo Millenaar.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+
+      </div>
+    </section>
+  </div>
+  <div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+  <style>
+    .rst-other-versions li.current a {
+      font-weight: bold;
+      color: #007bff;
+    }
+  </style>
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    Version: v1.1.0
+    <span class="fa fa-caret-down"></span>
+  </span>
+  <div class="rst-other-versions">
+    
+    <dl>
+      <dt>Versions</dt>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/dev/index.html">dev</a> 
+        </li>
+      
+        <li class="current">
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.0.1/index.html">v1.0.1</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.0.0/index.html">v1.0.0</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.14.1/index.html">v0.14.1</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.14.0/index.html">v0.14.0</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.13.0/index.html">v0.13.0</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.12.1/index.html">v0.12.1</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.12.0/index.html">v0.12.0</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.11.1/index.html">v0.11.1</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.11.0/index.html">v0.11.0</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.10.0/index.html">v0.10.0</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.9.2/index.html">v0.9.2</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.9.1/index.html">v0.9.1</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.9.0/index.html">v0.9.0</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.8.0/index.html">v0.8.0</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.7.3/index.html">v0.7.3</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.7.2/index.html">v0.7.2</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.7.1/index.html">v0.7.1</a> 
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v0.7.0/index.html">v0.7.0</a> 
+        </li>
+      
+    </dl>
+    
+    <br>
+    </dl>
+  </div>
+</div><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -48,6 +48,7 @@
               <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="../../introduction.html">Introduction</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../migration_guide.html">Migrating from bounded grids to DataTiles</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../example_gallery/index.html">Example Gallery</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../api_reference.html">API reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../roadmap.html">Roadmap</a></li>
@@ -366,12 +367,12 @@
 
 <span class="sd">            &gt;&gt;&gt; from gridkit.rect_grid import RectGrid</span>
 <span class="sd">            &gt;&gt;&gt; grid = RectGrid(dx=2, dy=3)</span>
-<span class="sd">            &gt;&gt;&gt; grid.relative_neighbours([0,0]).index</span>
+<span class="sd">            &gt;&gt;&gt; grid.relative_neighbours(index=[0,0]).index</span>
 <span class="sd">            array([[ 0,  1],</span>
 <span class="sd">                   [-1,  0],</span>
 <span class="sd">                   [ 1,  0],</span>
 <span class="sd">                   [ 0, -1]])</span>
-<span class="sd">            &gt;&gt;&gt; grid.relative_neighbours([0,0], connect_corners=True).index</span>
+<span class="sd">            &gt;&gt;&gt; grid.relative_neighbours(index=[0,0], connect_corners=True).index</span>
 <span class="sd">            array([[-1,  1],</span>
 <span class="sd">                   [ 0,  1],</span>
 <span class="sd">                   [ 1,  1],</span>
@@ -390,9 +391,9 @@
 
 <span class="sd">        .. code-block:: python</span>
 
-<span class="sd">            &gt;&gt;&gt; [len(grid.relative_neighbours([0,0], depth=depth)) for depth in range(1,5)]</span>
+<span class="sd">            &gt;&gt;&gt; [len(grid.relative_neighbours(index=[0,0], depth=depth)) for depth in range(1,5)]</span>
 <span class="sd">            [4, 12, 24, 36]</span>
-<span class="sd">            &gt;&gt;&gt; [len(grid.relative_neighbours([0,0], depth=depth, connect_corners=True)) for depth in range(1,5)]</span>
+<span class="sd">            &gt;&gt;&gt; [len(grid.relative_neighbours(index=[0,0], depth=depth, connect_corners=True)) for depth in range(1,5)]</span>
 <span class="sd">            [8, 24, 48, 80]</span>
 
 <span class="sd">        ..</span>
@@ -401,7 +402,7 @@
 
 <span class="sd">        .. code-block:: python</span>
 
-<span class="sd">            &gt;&gt;&gt; grid.relative_neighbours([0,0], include_selected=True).index</span>
+<span class="sd">            &gt;&gt;&gt; grid.relative_neighbours(index=[0,0], include_selected=True).index</span>
 <span class="sd">            array([[ 0,  1],</span>
 <span class="sd">                   [-1,  0],</span>
 <span class="sd">                   [ 0,  0],</span>
