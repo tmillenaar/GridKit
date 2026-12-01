@@ -262,12 +262,12 @@ class RectGrid(BaseGrid):
 
             >>> from gridkit.rect_grid import RectGrid
             >>> grid = RectGrid(dx=2, dy=3)
-            >>> grid.relative_neighbours([0,0]).index
+            >>> grid.relative_neighbours(index=[0,0]).index
             array([[ 0,  1],
                    [-1,  0],
                    [ 1,  0],
                    [ 0, -1]])
-            >>> grid.relative_neighbours([0,0], connect_corners=True).index
+            >>> grid.relative_neighbours(index=[0,0], connect_corners=True).index
             array([[-1,  1],
                    [ 0,  1],
                    [ 1,  1],
@@ -286,9 +286,9 @@ class RectGrid(BaseGrid):
 
         .. code-block:: python
 
-            >>> [len(grid.relative_neighbours([0,0], depth=depth)) for depth in range(1,5)]
+            >>> [len(grid.relative_neighbours(index=[0,0], depth=depth)) for depth in range(1,5)]
             [4, 12, 24, 36]
-            >>> [len(grid.relative_neighbours([0,0], depth=depth, connect_corners=True)) for depth in range(1,5)]
+            >>> [len(grid.relative_neighbours(index=[0,0], depth=depth, connect_corners=True)) for depth in range(1,5)]
             [8, 24, 48, 80]
 
         ..
@@ -297,7 +297,7 @@ class RectGrid(BaseGrid):
 
         .. code-block:: python
 
-            >>> grid.relative_neighbours([0,0], include_selected=True).index
+            >>> grid.relative_neighbours(index=[0,0], include_selected=True).index
             array([[ 0,  1],
                    [-1,  0],
                    [ 0,  0],
