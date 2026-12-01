@@ -6,7 +6,7 @@
 
 Computation times
 =================
-**00:03.192** total execution time for 3 files **from example_gallery/patterns**:
+**00:06.492** total execution time for 3 files **from example_gallery/patterns**:
 
 .. container::
 
@@ -33,11 +33,11 @@ Computation times
      - Time
      - Mem (MB)
    * - :ref:`sphx_glr_example_gallery_patterns_hexagonal_automata.py` (``hexagonal_automata.py``)
-     - 00:02.581
+     - 00:05.315
      - 0.0
    * - :ref:`sphx_glr_example_gallery_patterns_game_of_life.py` (``game_of_life.py``)
-     - 00:00.434
+     - 00:00.828
      - 0.0
    * - :ref:`sphx_glr_example_gallery_patterns_flower_of_life.py` (``flower_of_life.py``)
-     - 00:00.178
+     - 00:00.349
      - 0.0
