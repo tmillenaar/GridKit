@@ -6,40 +6,6 @@ import gridkit.tile
 from gridkit import DataTile, HexGrid, RectGrid, Tile, TriGrid
 
 
-@pytest.mark.parametrize("shape", ["flat", "pointy", "rect"])
-def test_sum_bounded_grid(
-    basic_bounded_pointy_grid, basic_bounded_flat_grid, basic_bounded_rect_grid, shape
-):
-    if shape == "pointy":
-        grid = basic_bounded_pointy_grid
-    elif shape == "flat":
-        grid = basic_bounded_flat_grid
-    elif shape == "rect":
-        grid = basic_bounded_rect_grid
-    else:
-        raise ValueError(f"Unrecognized shape {shape}")
-
-    result = gridkit.sum([grid, grid])
-    numpy.testing.assert_allclose(2 * grid, result)
-
-
-@pytest.mark.parametrize("shape", ["flat", "pointy", "rect"])
-def test_mean(
-    basic_bounded_pointy_grid, basic_bounded_flat_grid, basic_bounded_rect_grid, shape
-):
-    if shape == "pointy":
-        grid = basic_bounded_pointy_grid
-    elif shape == "flat":
-        grid = basic_bounded_flat_grid
-    elif shape == "rect":
-        grid = basic_bounded_rect_grid
-    else:
-        raise ValueError(f"Unrecognized shape {shape}")
-
-    result = gridkit.mean([grid, grid])
-    numpy.testing.assert_allclose(grid, result)
-
-
 # nocheckin, move all these to test_tile or something similar
 @pytest.mark.parametrize(
     "grid",
@@ -85,8 +51,10 @@ def test_count_data_tile(grid, rotation):
 
     count = gridkit.tile.count_tiles([tile1, tile2, tile3])
 
-    assert len(count == count.nodata_value) == 14
-    assert len(count.nodata_cells) == 14
+    assert len(count == 0) == 14
+    assert (
+        len(count.nodata_cells) == 0
+    )  # a count of 0 is also data, so the count tile should not have nodata values
     assert len(count == 1) == 50
     assert len(count == 2) == 28
     assert len(count == 3) == 8

@@ -1,3 +1,5 @@
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
 use std::ops::Add;
 // use num_traits::{Bounded, FromPrimitive, Num, ToPrimitive};
 
@@ -977,46 +979,86 @@ impl PyO3Tile {
         tile_to_sample: PyO3DataTile,
     ) -> PyResult<PyObject> {
         let result = match tile_to_sample {
-            PyO3DataTile::F64(source) => Py::new(py, PyO3DataTileF64 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::F32(source) => Py::new(py, PyO3DataTileF32 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::I64(source) => Py::new(py, PyO3DataTileI64 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::I32(source) => Py::new(py, PyO3DataTileI32 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::I16(source) => Py::new(py, PyO3DataTileI16 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::I8(source) => Py::new(py, PyO3DataTileI8 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::U64(source) => Py::new(py, PyO3DataTileU64 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::U32(source) => Py::new(py, PyO3DataTileU32 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::U16(source) => Py::new(py, PyO3DataTileU16 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
-            PyO3DataTile::U8(source) => Py::new(py, PyO3DataTileU8 {
-                _data_tile: self._tile.sample_nearest_from(&source._data_tile),
-                _tile: self.clone(),
-            })?.into_py(py),
+            PyO3DataTile::F64(source) => Py::new(
+                py,
+                PyO3DataTileF64 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::F32(source) => Py::new(
+                py,
+                PyO3DataTileF32 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::I64(source) => Py::new(
+                py,
+                PyO3DataTileI64 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::I32(source) => Py::new(
+                py,
+                PyO3DataTileI32 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::I16(source) => Py::new(
+                py,
+                PyO3DataTileI16 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::I8(source) => Py::new(
+                py,
+                PyO3DataTileI8 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::U64(source) => Py::new(
+                py,
+                PyO3DataTileU64 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::U32(source) => Py::new(
+                py,
+                PyO3DataTileU32 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::U16(source) => Py::new(
+                py,
+                PyO3DataTileU16 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
+            PyO3DataTile::U8(source) => Py::new(
+                py,
+                PyO3DataTileU8 {
+                    _data_tile: self._tile.sample_nearest_from(&source._data_tile),
+                    _tile: self.clone(),
+                },
+            )?
+            .into_py(py),
         };
         Ok(result)
     }
@@ -1089,6 +1131,12 @@ impl PyO3Tile {
 
     fn __ne__<'py>(&self, py: Python<'py>, other: PyO3Tile) -> bool {
         self._tile != other._tile
+    }
+
+    fn __hash__(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        self._tile.hash(&mut hasher);
+        hasher.finish()
     }
 }
 
@@ -1229,11 +1277,11 @@ impl PyO3TriGrid {
     fn relative_neighbours<'py>(
         &self,
         py: Python<'py>,
-        index: PyReadonlyArray2<'py, i64>,
+        index: PyReadonlyArrayDyn<'py, i64>,
         depth: u64,
         connect_corners: bool,
         include_selected: bool,
-    ) -> &'py PyArray3<i64> {
+    ) -> &'py PyArrayDyn<i64> {
         let index = index.as_array();
         if connect_corners {
             self._grid
@@ -1249,11 +1297,11 @@ impl PyO3TriGrid {
     fn neighbours<'py>(
         &self,
         py: Python<'py>,
-        index: PyReadonlyArray2<'py, i64>,
+        index: PyReadonlyArrayDyn<'py, i64>,
         depth: u64,
         connect_corners: bool,
         include_selected: bool,
-    ) -> &'py PyArray3<i64> {
+    ) -> &'py PyArrayDyn<i64> {
         let index = index.as_array();
         if connect_corners {
             self._grid
@@ -1304,6 +1352,12 @@ impl PyO3TriGrid {
 
     fn equals<'py>(&self, py: Python<'py>, other: PyO3TriGrid) -> bool {
         self._grid == other._grid
+    }
+
+    fn __hash__(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        self._grid.hash(&mut hasher);
+        hasher.finish()
     }
 }
 
@@ -1410,11 +1464,11 @@ impl PyO3RectGrid {
     fn relative_neighbours<'py>(
         &self,
         py: Python<'py>,
-        index: PyReadonlyArray2<'py, i64>,
+        index: PyReadonlyArrayDyn<'py, i64>,
         depth: u64,
         connect_corners: bool,
         include_selected: bool,
-    ) -> &'py PyArray3<i64> {
+    ) -> &'py PyArrayDyn<i64> {
         let index = index.as_array();
         if connect_corners {
             self._grid
@@ -1430,11 +1484,11 @@ impl PyO3RectGrid {
     fn neighbours<'py>(
         &self,
         py: Python<'py>,
-        index: PyReadonlyArray2<'py, i64>,
+        index: PyReadonlyArrayDyn<'py, i64>,
         depth: u64,
         connect_corners: bool,
         include_selected: bool,
-    ) -> &'py PyArray3<i64> {
+    ) -> &'py PyArrayDyn<i64> {
         let index = index.as_array();
         if connect_corners {
             self._grid
@@ -1468,6 +1522,12 @@ impl PyO3RectGrid {
 
     fn equals<'py>(&self, py: Python<'py>, other: PyO3RectGrid) -> bool {
         self._grid == other._grid
+    }
+
+    fn __hash__(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        self._grid.hash(&mut hasher);
+        hasher.finish()
     }
 }
 
@@ -1603,11 +1663,11 @@ impl PyO3HexGrid {
     fn relative_neighbours<'py>(
         &self,
         py: Python<'py>,
-        index: PyReadonlyArray2<'py, i64>,
+        index: PyReadonlyArrayDyn<'py, i64>,
         depth: u64,
         connect_corners: bool,
         include_selected: bool,
-    ) -> &'py PyArray3<i64> {
+    ) -> &'py PyArrayDyn<i64> {
         let index = index.as_array();
         if connect_corners {
             self._grid
@@ -1623,11 +1683,11 @@ impl PyO3HexGrid {
     fn neighbours<'py>(
         &self,
         py: Python<'py>,
-        index: PyReadonlyArray2<'py, i64>,
+        index: PyReadonlyArrayDyn<'py, i64>,
         depth: u64,
         connect_corners: bool,
         include_selected: bool,
-    ) -> &'py PyArray3<i64> {
+    ) -> &'py PyArrayDyn<i64> {
         let index = index.as_array();
         if connect_corners {
             self._grid
@@ -1661,6 +1721,12 @@ impl PyO3HexGrid {
 
     fn equals<'py>(&self, py: Python<'py>, other: PyO3HexGrid) -> bool {
         self._grid == other._grid
+    }
+
+    fn __hash__(&self) -> u64 {
+        let mut hasher = DefaultHasher::new();
+        self._grid.hash(&mut hasher);
+        hasher.finish()
     }
 }
 
@@ -1767,7 +1833,15 @@ fn count_data_tiles<'py>(py: Python<'py>, data_tiles: &PyList) -> PyResult<PyO3D
         PyO3DataTile::U8(pyo3_tile) => pyo3_tile._tile._grid.to_owned(),
     };
 
-    let combined_tile = tile::sum_data_tiles(&tiles_as_coverage);
+    // tiles_as_coverage already is either 0 or 1, respecting nodata values. Sum these instead of calling count
+    let mut combined_tile = tile::sum_data_tiles(&tiles_as_coverage);
+    // Where no input tile intersects the combined_tile, often in corners, there are nodata_values.
+    // Replace these with 0 as no coverage in this context is represented by a 0
+    for val in combined_tile.data.iter_mut() {
+        if data_tile::is_nodata_value(*val, combined_tile.nodata_value) {
+            *val = 0;
+        }
+    }
 
     let _tile = PyO3Tile {
         _grid: pyo3_grid.clone(),

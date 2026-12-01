@@ -5,195 +5,13 @@ import numpy
 import rasterio
 from pyproj import CRS, Transformer
 
-from gridkit.rect_grid import BoundedRectGrid, RectGrid
+from gridkit.rect_grid import RectGrid
 from gridkit.tile import DataTile, Tile
 
 
 def read_raster(
-    path: str,
-    bounds: Tuple[float, float, float, float] = None,
-    bounds_crs: CRS = None,
-    border_buffer: float = 0,
-):
-    """Read data from a GeoTIFF
-
-    Parameters
-    ----------
-    path: `str`
-        The path to the file. This needs to be a file that is supported by rasterio.
-    bounds: `Tuple(float, float, float, float)`, None
-        The bounds of the are of interest. Only the data within the supplied bounds is read from the input file.
-    bounds_crs: `pyproj.CRS`, None
-        The Coordinte Reference System (CRS) of the supploed bounds.
-        If the CRS of the bounds does not match that of the input files,
-        the bounds are converted to that of the input file before reading.
-    border_buffer: `int`, 0
-        A buffer to apply to the supplied `bounds` to read in a larger slice of the area.
-
-    Returns
-    -------
-    :class:`.BoundedRectGrid`
-        The contents of the GeoTIFF in the form of a BoundedRectGrid
-
-    See also
-    --------
-    :func:`.write_raster`
-    """
-    warnings.warn(
-        "`read_raster` returns a BoudedRectGrid. This is now legacy but kept for backwards compatibility. In the future it will return a DataTile. For now it is recommended to use 'raster_to_data_tile()'.",
-        DeprecationWarning,
-    )
-
-    with rasterio.open(path) as raster_file:
-        crs = raster_file.crs
-        if crs is not None:
-            crs = str(crs)
-
-        if bounds is not None:
-            if bounds_crs is not None and crs is not None:
-                bounds_crs = CRS.from_user_input(bounds_crs)
-                transformer = Transformer.from_crs(bounds_crs, crs, always_xy=True)
-                bounds = transformer.transform_bounds(*bounds)
-            top, left = raster_file.index(bounds[0], bounds[3])
-            bottom, right = raster_file.index(bounds[2], bounds[1])
-
-            if border_buffer:  # note rasterio slices from top to bottom
-                left -= border_buffer
-                right += border_buffer
-                top -= border_buffer
-                bottom += border_buffer
-
-            # Create a window from the indices
-            window = rasterio.windows.Window.from_slices((top, bottom), (left, right))
-            bounds = rasterio.windows.bounds(
-                window, raster_file.transform
-            )  # update the bounds to those of the window
-        else:
-            window = None
-            b = raster_file.bounds if bounds is None else bounds
-            bounds = (b.left, b.bottom, b.right, b.top)
-
-        data = raster_file.read(1, window=window)
-        nodata = raster_file.nodata
-
-    grid = BoundedRectGrid(data, bounds=bounds, crs=crs, nodata_value=nodata)
-    return grid
-
-
-def read_geotiff(*args, bands=1, **kwargs):
-    """Deprecated, please refer to :func:`read_raster`"""
-    warnings.warn(
-        "gridkit's 'read_geotiff' has been replaced with 'read_raster' and will be removed in a future update."
-    )
-    return read_raster(*args, **kwargs)
-
-
-def _write_data_tile_to_raster(data_tile, path):
-    """Intended to be called only through :func:`.write_raster`"""
-    if data_tile.get_grid().rotation:
-        raise ValueError(
-            "Cannot write a data tile as raster if the grid has a rotaion."
-        )
-    corners = data_tile.corners()
-    bounds = (
-        corners[0][0],
-        corners[2][1],
-        corners[2][0],
-        corners[0][1],
-    )
-    transform = rasterio.transform.from_bounds(*bounds, data_tile.nx, data_tile.ny)
-
-    if data_tile.dtype == "float64":
-        warnings.warn(
-            "GDAL does not support rasters with a dtype of float64, downcasting to float32."
-        )
-        data_tile = data_tile.astype(numpy.float32)
-    elif data_tile.dtype == "int64":
-        warnings.warn(
-            "GDAL does not support rasters with a dtype of int64, downcasting to int32."
-        )
-        data_tile = data_tile.astype(numpy.int32)
-
-    with rasterio.open(
-        path,
-        "w",
-        driver="GTiff",
-        height=data_tile.ny,
-        width=data_tile.nx,
-        count=1,  # nr bands
-        dtype=data_tile.dtype,
-        crs=data_tile.get_grid().crs,
-        nodata=data_tile.nodata_value,
-        transform=transform,
-    ) as dst:
-        data = numpy.expand_dims(data_tile.to_numpy(), 0)
-        dst.write(data)
-    return path
-
-
-def _write_bounded_grid_to_raster(grid, path):
-    """Intended to be called only through :func:`.write_raster`"""
-    transform = rasterio.transform.from_bounds(*grid.bounds, grid.width, grid.height)
-
-    data = numpy.expand_dims(grid._data.copy(), 0)
-    if isinstance(data.dtype, numpy.dtypes.Float64DType):
-        warnings.warn(
-            "GDAL does not support rasters with a dtype of float64, downcasting to float32."
-        )
-        data = data.astype(numpy.float32)
-    elif isinstance(data.dtype, numpy.dtypes.Int64DType):
-        warnings.warn(
-            "GDAL does not support rasters with a dtype of int64, downcasting to int32."
-        )
-        data = data.astype(numpy.int32)
-
-    with rasterio.open(
-        path,
-        "w",
-        driver="GTiff",
-        height=grid.height,
-        width=grid.width,
-        count=1,  # nr bands
-        dtype=data.dtype,
-        crs=grid.crs,
-        nodata=grid.nodata_value,
-        transform=transform,
-    ) as dst:
-        dst.write(data)
-    return path
-
-
-def write_raster(data, path):
-    """Write a BoundedRectGrid to a raster file (eg .tiff).
-
-    Parameters
-    ----------
-    grid: :class:`.DataTile` | :class:`.BoundedRectGrid`
-        The data to write to a raster file.
-        This can either be a BoundedRectGrid or a DataTile on a rectangular grid.
-    path: `str`
-        The locatin of the file to write to (eg ./my_raster.tiff).
-
-    Returns
-    -------
-    `str`
-        The path pointing to the written file
-
-    See also
-    --------
-    :func:`read_raster`
-    """
-
-    if isinstance(data, DataTile):
-        return _write_data_tile_to_raster(data, path)
-    elif isinstance(data, BoundedRectGrid):
-        return _write_bounded_grid_to_raster(data, path)
-    raise TypeError(f"Expected a DataTile or BoundedRectGrid, got: {type(grid)}")
-
-
-def raster_to_data_tile(
     path,
-    bounds=None,
+    bounds: Tuple[float, float, float, float] = None,
     bounds_crs: CRS = None,
     border_buffer: float = 0,
     band=1,
@@ -226,7 +44,7 @@ def raster_to_data_tile(
         A negative border_radius can be supplied to decrease the bounds.
         The unit of the border_radius is that of bounds_crs, or that of the
         dataset CRS if bounds_crs is not supplied.
-    band: `int`, 0
+    band: `int`, 1
         The index of the band to read. Default: 1.
         Note that raster bands start at 1, so if you
         want to read the first band, supply band=1, not band=0.
@@ -235,6 +53,10 @@ def raster_to_data_tile(
     -------
     class:`.DataTile`
         A data tile with spatial properties based on the input raster
+
+    See also
+    --------
+    :func:`.write_raster`
     """
     with rasterio.open(path) as raster_file:
         crs = raster_file.crs
@@ -304,3 +126,92 @@ def raster_to_data_tile(
         nodata = numpy.array(nodata, dtype=data.dtype)
         data_tile = DataTile(tile, data, nodata_value=nodata)
     return data_tile
+
+
+def raster_to_data_tile(
+    path,
+    bounds=None,
+    bounds_crs: CRS = None,
+    border_buffer: float = 0,
+    band=1,
+):
+    """Read a raster as a DataTile.
+
+    This is an alias for :func:`.read_raster`.
+    """
+    return read_raster(
+        path,
+        bounds=bounds,
+        bounds_crs=bounds_crs,
+        border_buffer=border_buffer,
+        band=band,
+    )
+
+
+def _write_data_tile_to_raster(data_tile, path):
+    """Intended to be called only through :func:`.write_raster`"""
+    if data_tile.get_grid().rotation:
+        raise ValueError(
+            "Cannot write a data tile as raster if the grid has a rotaion."
+        )
+    corners = data_tile.corners()
+    bounds = (
+        corners[0][0],
+        corners[2][1],
+        corners[2][0],
+        corners[0][1],
+    )
+    transform = rasterio.transform.from_bounds(*bounds, data_tile.nx, data_tile.ny)
+
+    if data_tile.dtype == "float64":
+        warnings.warn(
+            "GDAL does not support rasters with a dtype of float64, downcasting to float32."
+        )
+        data_tile = data_tile.astype(numpy.float32)
+    elif data_tile.dtype == "int64":
+        warnings.warn(
+            "GDAL does not support rasters with a dtype of int64, downcasting to int32."
+        )
+        data_tile = data_tile.astype(numpy.int32)
+
+    with rasterio.open(
+        path,
+        "w",
+        driver="GTiff",
+        height=data_tile.ny,
+        width=data_tile.nx,
+        count=1,  # nr bands
+        dtype=data_tile.dtype,
+        crs=data_tile.get_grid().crs,
+        nodata=data_tile.nodata_value,
+        transform=transform,
+    ) as dst:
+        data = numpy.expand_dims(data_tile.to_numpy(), 0)
+        dst.write(data)
+    return path
+
+
+def write_raster(data, path):
+    """Write a DataTile to a raster file (eg .tiff).
+
+    Parameters
+    ----------
+    data: :class:`.DataTile`
+        The data to write to a raster file.
+        The tile needs to be on a rectangular grid.
+    path: `str`
+        The locatin of the file to write to (eg ./my_raster.tiff).
+
+    Returns
+    -------
+    `str`
+        The path pointing to the written file
+
+    See also
+    --------
+    :func:`read_raster`
+    """
+
+    if isinstance(data, DataTile):
+        return _write_data_tile_to_raster(data, path)
+    raise TypeError(f"Expected a DataTile, got: {type(data)}")

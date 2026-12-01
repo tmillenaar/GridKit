@@ -865,11 +865,11 @@ pub fn count_data_tiles<
 >(
     tiles: &Vec<DataTile<T>>,
 ) -> DataTile<u64> {
-    let mut combined_tile = combine_tiles(tiles).to_data_tile_with_value(0, 0);
+    let mut combined_tile = combine_tiles(tiles).to_data_tile_with_value(0, u64::MAX);
     for tile in tiles {
         let mut data_slice = combined_tile._slice_tile_mut(&tile.get_tile());
         for (count_val, tile_val) in data_slice.iter_mut().zip(tile.data.iter()) {
-            if *tile_val != tile.nodata_value {
+            if !tile.is_nodata(tile_val) {
                 *count_val += 1;
             }
         }

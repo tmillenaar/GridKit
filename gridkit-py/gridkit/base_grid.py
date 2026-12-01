@@ -1,11 +1,9 @@
 import abc
-import functools
 import warnings
 from collections.abc import Iterable
 from typing import Literal, Tuple
 
 import numpy
-import scipy
 import shapely
 from pyproj import CRS, Transformer
 
@@ -200,33 +198,6 @@ class BaseGrid(metaclass=abc.ABCMeta):
         pass
 
     @abc.abstractmethod
-    def to_bounded(self, bounds, fill_value=numpy.nan):
-        """Create a bounded version of this grid where the data in the bounds is filled with the supplied `fill_value`
-
-        Parameters
-        ----------
-        bounds: :class:`tuple`
-            The bounds of the area of interest in (minx, miny, maxx, maxy).
-            The bounds need to be aligned to the grid.
-            See :meth:`.BaseGrid.align_bounds`
-        fill_value: `numpy.dtype` (optional)
-            The value to assign to the newly created array that fills the supplied bounds.
-            Default: numpy.nan
-
-        Returns
-        -------
-        :class:`.BoundedHexGrid` or :class:`.BoundedRectGrid`
-            A bounded version of the current grid where the data is filled with `fill_value`.
-
-        See also
-        --------
-        :meth:`.BaseGrid.to_bounded`
-        :meth:`.RectGrid.to_bounded`
-        :meth:`.HexGrid.to_bounded`
-        """
-        pass
-
-    @abc.abstractmethod
     def relative_neighbours(
         self, index, depth=1, connect_corners=False, include_selected=False
     ):
@@ -280,11 +251,10 @@ class BaseGrid(metaclass=abc.ABCMeta):
         :py:meth:`.HexGrid.relative_neighbours`
         :py:meth:`.TriGrid.relative_neighbours`
         """
-        index = (
-            index.ravel().index[None] if index.index.ndim == 1 else index.ravel().index
-        )
+        if depth < 1:
+            raise ValueError("'depth' cannot be lower than 1")
         result = self._grid.neighbours(
-            index,
+            index.index,
             depth=int(depth),
             connect_corners=connect_corners,
             include_selected=include_selected,
@@ -419,8 +389,8 @@ class BaseGrid(metaclass=abc.ABCMeta):
 
         :meth:`.RectGrid.to_crs`
         :meth:`.HexGrid.to_crs`
-        :meth:`.BoundedRectGrid.to_crs`
-        :meth:`.BoundedHexGrid.to_crs`
+        ``BoundedRectGrid.to_crs``
+        ``BoundedHexGrid.to_crs``
         """
         pass
 
@@ -466,9 +436,9 @@ class BaseGrid(metaclass=abc.ABCMeta):
 
         See also
         --------
-        :meth:`.BoundedTriGrid.anchor`
-        :meth:`.BoundedRectGrid.anchor`
-        :meth:`.BoundedHexGrid.anchor`
+        ``BoundedTriGrid.anchor``
+        ``BoundedRectGrid.anchor``
+        ``BoundedHexGrid.anchor``
 
         """
         target_loc = tuple(target_loc)
@@ -643,86 +613,41 @@ class BaseGrid(metaclass=abc.ABCMeta):
     def interp_from_points(
         self, points, values, method="linear", nodata_value=numpy.nan
     ):
-        """Interpolate the cells containing nodata, if they are inside the convex hull of cells that do contain data.
+        """Create a :class:`.DataTile` by interpolating the supplied points onto this grid.
 
-        This function turns any set of points at arbitrary location into a regularly spaced :class:`.BoundedGrid`
-        that has the properties of the current :class:`.BaseGrid` (``self``).
-        :meth:`.BoundedGrid.interpolate` works in the other direction, where a values on a :class:`.BoundedGrid`
-        are sampled in order to obtain values at arbitrary location.
+        This is a convenience alias for :meth:`.DataTile.from_interpolated_points`.
+        The tile covers the cells containing the supplied points and
+        assigns values to them by interpolating the supplied ``values``.
 
         .. Note ::
-            This function is significantly slower than :meth:`.BoundedGrid.interpolate`
+            This function is significantly slower than :meth:`.DataTile.interpolate`
 
         Parameters
         ----------
-        point: `numpy.ndarray`
+        points: `numpy.ndarray`
             A 2d numpy array containing the points in the form [[x1,y1], [x2,y2]]
         values: `numpy.ndarray`
             The values corresponding to the supplied `points`, used as input for interpolation
         method: :class:`str`
             The interpolation method to be used. Options are ("nearest", "linear", "cubic"). Default: "linear".
+        nodata_value: `float`, `numpy.nan`
+            Cells that cannot be interpolated are assigned this value.
 
         Returns
         -------
-        :class:`.BoundedGrid`
-            A Bounded version of the supplied grid where the data is interpolated between the supplied points.
+        :class:`.DataTile`
+            The interpolated data on this grid.
 
         See also
         --------
-        :py:meth:`.BoundedGrid.resample`
-        :py:meth:`.BoundedGrid.interpolate`
-        :py:meth:`.DataTile.from_interpolated_points`
+        :meth:`.DataTile.from_interpolated_points`
+        :meth:`.DataTile.interpolate`
         """
-        points = numpy.array(points)
-        values = numpy.array(values)
+        from gridkit.tile import DataTile
 
-        method_lut = dict(
-            nearest=scipy.interpolate.NearestNDInterpolator,
-            linear=functools.partial(
-                scipy.interpolate.LinearNDInterpolator, fill_value=nodata_value
-            ),
-            cubic=functools.partial(
-                scipy.interpolate.CloughTocher2DInterpolator, fill_value=nodata_value
-            ),
+        return DataTile.from_interpolated_points(
+            self, points, values, method=method, nodata_value=nodata_value
         )
-
-        if method not in method_lut:
-            raise ValueError(
-                f"Method '{method}' is not supported. Supported methods: {method_lut.keys()}"
-            )
-
-        coords = points.T
-        bounds = (
-            min(coords[0]),
-            min(coords[1]),
-            max(coords[0]),
-            max(coords[1]),
-        )
-        aligned_bounds = self.align_bounds(bounds, mode="expand")
-        ids, shape = self.cells_in_bounds(aligned_bounds, return_cell_count=True)
-        interp_values = numpy.full(
-            shape=shape, fill_value=nodata_value, dtype=values.dtype
-        )
-
-        interp_func = method_lut[method]
-        nodata_mask = values == nodata_value
-
-        interpolator = interp_func(
-            points[~nodata_mask],
-            values[~nodata_mask],
-        )
-        centroids = self.centroid(ids.ravel())
-
-        interp_values.ravel()[:] = interpolator(centroids)
-        grid_kwargs = dict(
-            data=interp_values,
-            bounds=aligned_bounds,
-            crs=self.crs,
-            nodata_value=nodata_value,
-        )
-        if hasattr(self, "_orientation"):
-            grid_kwargs["orientation"] = self._orientation
-        return self.bounded_cls(**grid_kwargs)
 
     @abc.abstractmethod
     def _update_inner_grid(self, size=None, offset=None, rotation=None):
@@ -748,3 +673,6 @@ class BaseGrid(metaclass=abc.ABCMeta):
 
     def __ne__(self, other):
         return not self == other
+
+    def __hash__(self):
+        return hash(self._grid)

@@ -1,7 +1,8 @@
 import numpy
 import pytest
+import shapely
 
-from gridkit import BoundedTriGrid, RectGrid, TriGrid
+from gridkit import RectGrid, Tile, TriGrid
 from gridkit.index import GridIndex
 
 
@@ -32,11 +33,11 @@ def test_init_area(area):
 @pytest.mark.parametrize(
     "indices, expected_centroids",
     [
-        [(-1, -1), [-2.25, -3.46410162]],
-        [(-1, 1), [-2.25, 1.73205081]],
+        [(-1, -1), [0, -0.8660254]],
+        [(-1, 1), [0, 1.73205081]],
         [
             [(0, 0), (1, -1), (1, 1)],
-            [[-0.75, -0.8660254], [0.75, -3.46410162], [0.75, 1.73205081]],
+            [[0.75, 0.4330127], [1.5, -0.8660254], [1.5, 1.73205081]],
         ],
     ],
 )
@@ -44,9 +45,17 @@ def test_init_area(area):
 def test_centroid(indices, offset, expected_centroids):
     # TODO: test for different shapes when implemented
     grid = TriGrid(size=1.5, offset=offset)
+
     centroids = grid.centroid(indices)
-    centroids -= offset
-    numpy.testing.assert_allclose(centroids, expected_centroids)
+    shapely_geoms = grid.to_shapely(indices)
+
+    if numpy.array(indices).ndim == 1:
+        shapely_centroids = numpy.array(shapely_geoms.centroid.xy).T.squeeze()
+    else:
+        shapely_centroids = numpy.array(
+            [numpy.array(geom.centroid.xy).squeeze() for geom in shapely_geoms.geoms]
+        )
+    numpy.testing.assert_allclose(centroids, shapely_centroids)
 
 
 @pytest.mark.parametrize(
@@ -273,6 +282,25 @@ def test_neighbours(index, depth, include_selected, connect_corners):
                 GridIndex(cell_neigbours),
                 GridIndex(cell_relative_neigbours),
             )
+
+
+@pytest.mark.parametrize("depth", [0, -1])
+def test_neighbours_rejects_depth_below_one(depth):
+    grid = TriGrid(size=1)
+
+    with pytest.raises(ValueError):
+        grid.neighbours([0, 0], depth=depth)
+    with pytest.raises(ValueError):
+        grid.relative_neighbours([0, 0], depth=depth)
+
+
+def test_neighbours_preserves_leading_index_dimensions():
+    grid = TriGrid(size=1)
+    index = numpy.array([[[0, 0], [1, 0]], [[0, 1], [1, 1]]])
+
+    result = grid.neighbours(index)
+
+    assert result.index.shape == (2, 2, 3, 2)
 
 
 @pytest.mark.parametrize("adjust_rotation", [False, True])
@@ -515,147 +543,6 @@ def test_cells_near_point(grid, points, expected_nearby_ids, expand_axes):
         ) == len(expected_nearby_ids)
 
 
-@pytest.mark.parametrize("crs", [None, 4326, 3857])
-def test_bounded_crop(basic_bounded_tri_grid, crs):
-    grid = basic_bounded_tri_grid
-    grid.crs = 4326
-    if crs == 3857:
-        bounds = (0.0, -111325.1428663851, 222638.98158654713, 222684.20850554405)
-    else:
-        bounds = (0, -1, 2, 2)
-    result = grid.crop(bounds, bounds_crs=crs)
-    expected_result = numpy.array([[4, 5], [7, 8], [10, 11]])
-    numpy.testing.assert_allclose(result, expected_result)
-
-    # test with buffer_cells
-    dy = grid.to_crs(crs).dy if crs else grid.dy
-    bounds = (bounds[0], bounds[1] + 2 * dy, bounds[2], bounds[3])
-    result = grid.crop(bounds, bounds_crs=crs, buffer_cells=2)
-    expected_result = numpy.array([[0, 1, 2], [3, 4, 5], [6, 7, 8], [9, 10, 11]])
-    numpy.testing.assert_allclose(result, expected_result)
-
-
-def test_bounded_cell_corners(basic_bounded_tri_grid):
-    grid = basic_bounded_tri_grid
-    numpy.testing.assert_allclose(
-        grid.cell_corners(), grid.cell_corners(grid.cells_in_bounds(grid.bounds))
-    )
-
-
-def test_bounded_to_shapely(basic_bounded_tri_grid):
-    grid = basic_bounded_tri_grid
-    geoms1 = grid.to_shapely()
-    geoms2 = grid.to_shapely(grid.cells_in_bounds(grid.bounds))
-
-    for geom1, geom2 in zip(geoms1.geoms, geoms2.geoms):
-        assert geom1.wkb == geom2.wkb
-
-
-def test_to_bounded(basic_bounded_tri_grid):
-    grid = TriGrid(size=1)
-    bounds = basic_bounded_tri_grid.bounds
-    bounded_grid = grid.to_bounded(bounds)
-    numpy.testing.assert_allclose(bounded_grid.indices, basic_bounded_tri_grid.indices)
-
-
-def test_numpy_and_grid_ids(basic_bounded_tri_grid):
-    grid = basic_bounded_tri_grid
-
-    xx, yy = numpy.meshgrid(
-        numpy.arange(grid.height), numpy.arange(grid.width), indexing="ij"
-    )
-    expected_np_ids = numpy.stack([xx.ravel(), yy.ravel()])
-
-    np_ids = grid.grid_id_to_numpy_id(grid.indices.ravel())
-    numpy.testing.assert_allclose(np_ids, expected_np_ids)
-
-    grid_ids = grid.numpy_id_to_grid_id(np_ids)
-    numpy.testing.assert_allclose(grid_ids, grid.indices.ravel())
-
-
-def test_to_crs_bounded(basic_bounded_tri_grid):
-    grid = basic_bounded_tri_grid
-    grid.crs = 4326
-    grid_3857 = grid.to_crs(3857)
-
-    assert grid_3857.crs.to_epsg() == 3857
-    numpy.testing.assert_allclose(
-        grid_3857.bounds,
-        (
-            -55659.745397,
-            -192811.013927,
-            111319.490793,
-            289216.52089,
-        ),
-    )
-
-    # make sure the original grid is not modified
-    assert grid.crs.to_epsg() == 4326
-    numpy.testing.assert_allclose(
-        grid.bounds, (-0.5, -1.7320508075688772, 1.0, 2.598076211353316)
-    )
-
-    numpy.testing.assert_allclose(grid.data, grid_3857.data)
-
-
-def test_centroid(basic_bounded_tri_grid):
-    grid = basic_bounded_tri_grid
-    centroids1 = grid.centroid()
-    centroids2 = grid.centroid(grid.cells_in_bounds(grid.bounds))
-    numpy.testing.assert_allclose(centroids1, centroids2)
-
-
-@pytest.mark.parametrize(
-    "method, expected_result",
-    (
-        (
-            "nearest",
-            [
-                [0, 1, 2],
-                [3, 4, 5],
-                [6, 7, 8],
-                [9, 10, 11],
-                [12, 13, 14],
-            ],
-        ),
-        (
-            "bilinear",
-            [
-                [0.575, 1.3, 2.475],
-                [-330.21666667, 4.3, -328.45],
-                [6.125, 7.075, 8.025],
-                [8.975, 9.925, 10.875],
-                [-321.71666667, 12.7, -319.95],
-            ],
-        ),
-        (
-            "inverse_distance",
-            [
-                [1.98492073e00, 1.98775171e00, 2.59223915e00],
-                [-3.11530678e03, -1.84398639e03, -3.11458621e03],
-                [7.89146730e00, 7.90130833e00, 8.49507949e00],
-                [8.50492051e00, 9.09869167e00, 9.10853270e00],
-                [-3.11033141e03, -1.83865101e03, -3.10961083e03],
-            ],
-        ),
-    ),
-)
-def test_resample(
-    basic_bounded_tri_grid,
-    method,
-    expected_result,
-):
-    grid = basic_bounded_tri_grid
-    new_grid = TriGrid(size=0.95)
-
-    resampled = grid.resample(new_grid, method=method)
-
-    expected_bounds = (-0.475, -1.6454482671904334, 0.95, 2.46817240078565)
-
-    numpy.testing.assert_allclose(resampled.data, expected_result)
-    numpy.testing.assert_allclose(resampled.bounds, expected_bounds)
-
-
 @pytest.mark.parametrize("rot", (0, 15.5, 30, -26.2))
 def test_centering_with_offset(rot):
     grid = TriGrid(size=3, rotation=rot)
@@ -778,31 +665,6 @@ def test_anchor(target_loc, in_place, starting_offset, rot, cell_element, orient
         numpy.testing.assert_allclose(grid.offset, starting_offset)
 
 
-@pytest.mark.parametrize(
-    "cell_element, expected_bounds, expected_data",
-    [
-        (
-            "centroid",
-            (-0.4, -0.9433756729740643, 0.6, 2.52072594216369),
-            numpy.array([[0, 1], [3, 4], [6, 7], [9, 10]]),
-        ),
-        (
-            "corner",
-            (-0.4, -1.2320508075688772, 0.6, 2.232050807568877),
-            numpy.array([[0, 5], [7, 4], [6, 11], [13, 10]]),
-        ),
-    ],
-)
-def test_anchor_bounded(
-    basic_bounded_tri_grid, cell_element, expected_bounds, expected_data
-):
-    new_grid = basic_bounded_tri_grid.anchor(
-        [0.1, 0.5], cell_element=cell_element, resample_method="nearest"
-    )
-    numpy.testing.assert_allclose(new_grid.data, expected_data)
-    numpy.testing.assert_allclose(new_grid.bounds, expected_bounds)
-
-
 @pytest.mark.parametrize("factor", [2, 9])
 @pytest.mark.parametrize("rotation", [-23.0, 0, 456])
 @pytest.mark.parametrize("offset", [(-2, 3), (0, 0), (0.1, -0.2)])
@@ -869,16 +731,3 @@ def test_init_multiple_sizes_error():
 
     with pytest.raises(ValueError):
         grid = TriGrid()
-
-
-@pytest.mark.parametrize("shape", [(3, 2), (3, 4), (5, 5)])
-def test_auto_bound_init(shape):
-    data = numpy.ones(shape)
-    grid = BoundedTriGrid(data)
-
-    numpy.testing.assert_allclose(grid.bounds[0], 0)
-    numpy.testing.assert_allclose(grid.bounds[1], 0)
-    numpy.testing.assert_allclose(grid.height, shape[0])
-    numpy.testing.assert_allclose(grid.width, shape[1])
-    numpy.testing.assert_allclose(grid.bounds[2] / grid.dx, shape[1])
-    numpy.testing.assert_allclose(grid.bounds[3] / grid.dy, shape[0])

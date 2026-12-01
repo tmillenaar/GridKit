@@ -3,7 +3,7 @@ import pytest
 import shapely
 import shapely.geometry
 
-from gridkit import BoundedRectGrid, DataTile, HexGrid, RectGrid, Tile, TriGrid
+from gridkit import DataTile, HexGrid, RectGrid, Tile, TriGrid
 
 
 @pytest.mark.parametrize(
@@ -735,7 +735,6 @@ def test_from_bounds_as_rect(nodata_value):
     data_tile = DataTile.from_bounds_as_rect(
         data, bounds=bounds, nodata_value=nodata_value
     )
-    bounded_grid = BoundedRectGrid(data, bounds=bounds)
 
     data_tile_bounds = [
         data_tile.corners()[:, 0].min(),
@@ -743,15 +742,17 @@ def test_from_bounds_as_rect(nodata_value):
         data_tile.corners()[:, 0].max(),
         data_tile.corners()[:, 1].max(),
     ]
-    numpy.testing.assert_allclose(data_tile.nx, bounded_grid.width)
-    numpy.testing.assert_allclose(data_tile.ny, bounded_grid.height)
-    numpy.testing.assert_allclose(data_tile.get_grid().dx, bounded_grid.dx)
-    numpy.testing.assert_allclose(data_tile.get_grid().dy, bounded_grid.dy)
-    numpy.testing.assert_allclose(data_tile.get_grid().offset, bounded_grid.offset)
-    numpy.testing.assert_allclose(data_tile.to_numpy(), bounded_grid.data)
-    numpy.testing.assert_allclose(bounded_grid.bounds, bounds)
+
+    numpy.testing.assert_allclose(data_tile.nx, 4)
+    numpy.testing.assert_allclose(data_tile.ny, 3)
+    numpy.testing.assert_allclose(data_tile.get_grid().dx, 1.375)
+    numpy.testing.assert_allclose(data_tile.get_grid().dy, 17 / 6)
+    numpy.testing.assert_allclose(
+        data_tile.get_grid().offset, (0.17500000000000004, 2.3666666666666676)
+    )
+    numpy.testing.assert_allclose(data_tile.to_numpy(), data)
     numpy.testing.assert_allclose(data_tile_bounds, bounds)
-    assert data_tile.get_grid().rotation == bounded_grid.rotation == 0
+    assert data_tile.get_grid().rotation == 0
 
     if nodata_value is None:
         # Current nodata default for integer, likely to change in future
@@ -790,3 +791,35 @@ def test_from_interpolated_points(grid, method):
     numpy.testing.assert_allclose(data_tile.max(), numpy.max(value), atol=0.5)
     numpy.testing.assert_allclose(data_tile.min(), numpy.min(value), atol=0.5)
     numpy.testing.assert_allclose(data_tile.median(), numpy.median(value), atol=0.5)
+
+
+@pytest.mark.parametrize(
+    "grid",
+    [
+        TriGrid(size=10, rotation=13, orientation="flat"),
+        TriGrid(size=10, rotation=13, orientation="pointy"),
+        RectGrid(size=10, rotation=13),
+        HexGrid(size=10, rotation=13, shape="flat"),
+        HexGrid(size=10, rotation=13, shape="pointy"),
+    ],
+)
+@pytest.mark.parametrize("method", ["linear", "nearest", "cubic"])
+def test_interp_from_points_returns_data_tile(grid, method):
+    numpy.random.seed(0)
+    x = 100 * numpy.random.rand(100)
+    numpy.random.seed(1)
+    y = 100 * numpy.random.rand(100)
+    value = numpy.sin(x / (10 * numpy.pi)) * numpy.sin(y / (10 * numpy.pi))
+    points = numpy.array([x, y]).T
+
+    data_tile = grid.interp_from_points(
+        points, value, method=method, nodata_value=float("nan")
+    )
+    expected = DataTile.from_interpolated_points(
+        grid, points, value, method=method, nodata_value=float("nan")
+    )
+
+    assert isinstance(data_tile, DataTile)
+    numpy.testing.assert_allclose(data_tile, expected)
+    numpy.testing.assert_allclose(data_tile.corners(), expected.corners())
+    numpy.testing.assert_allclose(data_tile.start_id, expected.start_id)

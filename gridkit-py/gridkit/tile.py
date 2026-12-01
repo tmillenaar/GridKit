@@ -5,7 +5,6 @@ from typing import List, Literal, Tuple, Union
 import numpy
 import scipy
 from pyproj import Transformer
-from shapely.geometry import MultiPoint
 
 from gridkit.base_grid import BaseGrid
 from gridkit.errors import AlignmentError
@@ -28,7 +27,8 @@ class Tile:
     and ``nx`` and ``ny``, which are the number of cells in the x and y directions, respectively.
 
     Each tile is associated with a particular grid and the Tile refers to a selection
-    of grid indices on that grid. The associated grid can be accessed using the ``.grid`` property.
+    of grid indices on that grid. A copy of the associated grid can be obtained using
+    :meth:`.Tile.get_grid`.
 
     .. Note ::
 
@@ -155,12 +155,19 @@ class Tile:
 
     @property
     def grid(self):
-        """ """
-        return self._grid
+        raise RuntimeError(
+            """The 'grid' attribute on a Tile should not be accessed directly in order to avoid synchronization issues with the underlying rust representation.
+            You can obtain a copy of the grid through the .get_grid() method.
+            """
+        )
 
     @grid.setter
     def grid(self, value):
-        self.update(grid=value)
+        raise RuntimeError(
+            """The 'grid' attribute on a Tile should not be modified directly in order to avoid synchronization issues with the underlying rust representation.
+            Use `Tile.update()` (e.g. `my_tile.update(grid=my_new_grid)`) to set a new grid instead.
+            """
+        )
 
     def get_grid(self):
         """Obtain a copy of the grid associated to this Tile"""
@@ -538,6 +545,9 @@ class Tile:
     def __ne__(self, other):
         return not self == other
 
+    def __hash__(self):
+        return hash(self._tile)
+
     def update(
         self,
         grid=None,
@@ -570,7 +580,7 @@ class Tile:
         else:
             if not isinstance(grid, BaseGrid):
                 raise TypeError(
-                    f"Expected a TriGrid, RectGrid or HexGrid, got a {type(value)}"
+                    f"Expected a TriGrid, RectGrid or HexGrid, got a {type(grid)}"
                 )
         if start_id is None:
             start_id = self.start_id
@@ -710,9 +720,8 @@ class DataTile(Tile):
 
         See also
         --------
-        :py:meth:`.BoundedGrid.resample`
-        :py:meth:`.BoundedGrid.interpolate`
-        :py:meth:`.interp_from_points`
+        :meth:`.BaseGrid.interp_from_points`
+        :meth:`.DataTile.interpolate`
         """
         points = numpy.array(points)
         values = numpy.array(values)
@@ -856,22 +865,13 @@ class DataTile(Tile):
 
         new_data = self.to_numpy()
         new_data[item] = value
-        grid = self.get_grid()
-        if isinstance(grid, TriGrid):
-            tile = PyO3Tile.from_tri_grid(grid._grid, self.start_id, self.nx, self.ny)
-        elif isinstance(grid, RectGrid):
-            tile = PyO3Tile.from_rect_grid(grid._grid, self.start_id, self.nx, self.ny)
-        elif isinstance(grid, HexGrid):
-            tile = PyO3Tile.from_hex_grid(grid._grid, self.start_id, self.nx, self.ny)
-        else:
-            raise TypeError(f"Unrecognized grid type: {type(self.get_grid())}")
         new_data_tile = self.to_data_tile(new_data, self.nodata_value)
         self._data_tile = new_data_tile._data_tile
 
     @property
     def grid(self):
         raise RuntimeError(
-            """The 'grid' attribute on a DataTile should not be modified directly in order to avoid synchronization issues.
+            """The 'grid' attribute on a DataTile should not be accessed directly in order to avoid synchronization issues with the underlying rust representation.
             You can obtain a copy of the grid through the .get_grid() method.
             """
         )
@@ -879,14 +879,10 @@ class DataTile(Tile):
     @grid.setter
     def grid(self, value):
         raise RuntimeError(
-            """The 'grid' attribute on a DataTile should not be modified directly in order to avoid synchronization issues.
-            Consider calling .resample() to interpolate the values onto a differnt grid.
+            """The 'grid' attribute on a DataTile should not be modified directly in order to avoid synchronization issues with the underlying rust representation.
+            Consider calling .resample() to interpolate the values onto a different grid.
             """
         )
-
-    # @property
-    # def _tile(self):
-    #     return PyO3Tile()
 
     def update(
         self, data=None, grid=None, start_id=None, nx=None, ny=None, nodata_value=None
@@ -1046,7 +1042,7 @@ class DataTile(Tile):
 
         See also
         --------
-        :py:meth:`.BoundedGrid.resample`
+        ``BoundedGrid.resample``
         :py:meth:`.BaseGrid.interp_from_points`
         """
         if method == "nearest":
@@ -1107,12 +1103,12 @@ class DataTile(Tile):
             The keyword argument passed to the interpolation function corresponding to the specified `method`
         Returns
         -------
-        :class:`.BoundedGrid`
+        ``BoundedGrid``
             The interpolated values at the supplied points
 
         See also
         --------
-        :py:meth:`.BoundedGrid.interpolate`
+        ``BoundedGrid.interpolate``
         :py:meth:`.BaseGrid.interp_from_points`
 
         """
@@ -1252,7 +1248,7 @@ class DataTile(Tile):
 
         Returns
         -------
-        :class:`~.rect_grid.BoundedRectGrid`
+        ``BoundedRectGrid``
             A copy of the grid with modified cell spacing and bounds to match the specified CRS
 
         See also
@@ -1645,14 +1641,14 @@ def count_tiles(tiles):
         result_data_tiles_only = DataTile.from_pyo3_data_tile(
             tiles[0].get_grid(), pyo3_data_tile
         )
-
     if pyo3_tiles and pyo3_data_tiles:
         result = result_tiles_only + result_data_tiles_only
         # Note: After summation, nodata values are added in the corners where no tiles are present
         #       if the DataTiles do not have the exact same coverage as the supplied Tiles.
         #       Since we want a count to say 0 where no tile is present, we replace the nans
-        #       introduced by the summation with zeros.
-        result[~numpy.isfinite(result)] = 0
+        #       introduced by the summation with zeros. We do leave the nodata_value as is,
+        #       in this case, a value of 0 coverage is also data.
+        result[result.nodata_cells] = 0
         return result
     if pyo3_tiles:
         return result_tiles_only

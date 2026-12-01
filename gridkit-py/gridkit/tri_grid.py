@@ -5,7 +5,6 @@ import shapely
 from pyproj import CRS, Transformer
 
 from gridkit.base_grid import BaseGrid
-from gridkit.bounded_grid import BoundedGrid
 from gridkit.errors import AlignmentError, IntersectionError
 from gridkit.gridkit_rs import PyO3TriGrid
 from gridkit.index import GridIndex, validate_index
@@ -43,7 +42,7 @@ class TriGrid(BaseGrid):
     --------
     :class:`.RectGrid`
     :class:`.HexGrid`
-    :class:`.BoundedTriGrid`
+    ``BoundedTriGrid``
 
     """
 
@@ -90,7 +89,6 @@ class TriGrid(BaseGrid):
             orientation=orientation,
         )
 
-        self.bounded_cls = BoundedTriGrid
         super(TriGrid, self).__init__(*args, **kwargs)
 
     @property
@@ -304,11 +302,10 @@ class TriGrid(BaseGrid):
         :py:meth:`.RectGrid.relative_neighbours`
         :py:meth:`.HexGrid.relative_neighbours`
         """
-        index = (
-            index.ravel().index[None] if index.index.ndim == 1 else index.ravel().index
-        )
+        if depth < 1:
+            raise ValueError("'depth' cannot be lower than 1")
         result = self._grid.relative_neighbours(
-            index,
+            index.index,
             depth=int(depth),
             connect_corners=connect_corners,
             include_selected=include_selected,
@@ -319,26 +316,15 @@ class TriGrid(BaseGrid):
     def neighbours(
         self, index=None, depth=1, connect_corners=False, include_selected=False
     ):
-        index = (
-            index.ravel().index[None] if index.index.ndim == 1 else index.ravel().index
-        )
+        if depth < 1:
+            raise ValueError("'depth' cannot be lower than 1")
         result = self._grid.neighbours(
-            index,
-            depth=depth,
+            index.index,
+            depth=int(depth),
             connect_corners=connect_corners,
             include_selected=include_selected,
         )
         return GridIndex(result)
-
-    def to_bounded(self, bounds, fill_value=numpy.nan):
-        _, shape = self.cells_in_bounds(bounds, return_cell_count=True)
-        data = numpy.full(shape=shape, fill_value=fill_value)
-        return self.bounded_cls(
-            data=data,
-            bounds=bounds,
-            nodata_value=fill_value,
-            crs=self.crs,
-        )
 
     def to_crs(self, crs, location=(0, 0), adjust_rotation=False):
         """Transforms the Coordinate Reference System (CRS) from the current CRS to the desired CRS.
@@ -384,8 +370,8 @@ class TriGrid(BaseGrid):
         Methods:
 
         :meth:`.RectGrid.to_crs`
-        :meth:`.BoundedTriGrid.to_crs`
-        :meth:`.BoundedHexGrid.to_crs`
+        ``BoundedTriGrid.to_crs``
+        ``BoundedHexGrid.to_crs``
 
         """
         # FIXME: Here we determine the size, or the length of one of the sides of a cell.
@@ -524,284 +510,3 @@ class TriGrid(BaseGrid):
             crs=crs,
             **kwargs,
         )
-
-
-class BoundedTriGrid(BoundedGrid, TriGrid):
-    """A HexGrid with data encapsulated within a bounding box.
-
-    Initialization parameters
-    -------------------------
-    data: `numpy.ndarray`
-        A 2D ndarray containing the data
-    bounds: `Tuple(float, float, float, float)`
-        The extend of the data in minx, miny, maxx, maxy.
-    crs: `pyproj.CRS` (optional)
-        The coordinate reference system of the grid.
-        The value can be anything accepted by pyproj.CRS.from_user_input(),
-        such as an epsg integer (eg 4326), an authority string (eg “EPSG:4326”) or a WKT string.
-        Default: None
-
-    See also
-    --------
-    :class:`.TriGrid`
-    :class:`.BoundedRectGrid`
-    :class:`.BoundedHexGrid`
-
-    """
-
-    def __init__(self, data, *args, bounds=None, orientation="flat", **kwargs):
-
-        data = numpy.array(data) if not isinstance(data, numpy.ndarray) else data
-
-        if data.ndim != 2:
-            raise ValueError(
-                f"Expected a 2D numpy array, got data with shape {data.shape}"
-            )
-
-        if bounds is None:
-            bounds = (0, 0, data.shape[1], data.shape[0] * 3**0.5)
-
-        if bounds[2] <= bounds[0] or bounds[3] <= bounds[1]:
-            raise ValueError(
-                f"Incerrect bounds. Minimum value exceeds maximum value for bounds {bounds}"
-            )
-
-        dx = (bounds[2] - bounds[0]) / data.shape[1]
-        dy = (bounds[3] - bounds[1]) / data.shape[0]
-
-        if orientation == "flat":
-            if not numpy.isclose(dy, (dx * 3**0.5)):
-                raise ValueError(
-                    "The supplied data shape cannot be covered by triangles with sides of equal length with the given bounds."
-                )
-        elif orientation == "pointy":
-            if not numpy.isclose(dx, (dy * 3**0.5)):
-                raise ValueError(
-                    "The supplied data shape cannot be covered by triangles with sides of equal length with the given bounds."
-                )
-        else:
-            raise ValueError(
-                f"Unrecognized orientation: {orientation}. Expecte 'flat' or 'pointy'"
-            )
-
-        offset_x = bounds[0] % dx
-        offset_y = bounds[1] % dy
-        offset_x = dx - offset_x if offset_x < 0 else offset_x
-        offset_y = dy - offset_y if offset_y < 0 else offset_y
-        offset = (
-            0 if numpy.isclose(offset_x, dx) else offset_x,
-            0 if numpy.isclose(offset_y, dy) else offset_y,
-        )
-        size = 2 * dx if orientation == "flat" else 2 * dy
-
-        super(BoundedTriGrid, self).__init__(
-            data,
-            *args,
-            size=size,
-            bounds=bounds,
-            offset=offset,
-            orientation=orientation,
-            **kwargs,
-        )
-
-        if not self.are_bounds_aligned(bounds):
-            raise AlignmentError(
-                "Something went wrong, the supplied bounds are not aligned with the resulting grid."
-            )
-
-    def centroid(self, index=None):
-        if index is None:
-            if not hasattr(self, "indices"):
-                raise ValueError(
-                    "For grids that do not contain data, argument `index` is to be supplied to method `centroid`."
-                )
-            index = self.indices
-        return super(BoundedTriGrid, self).centroid(index=index)
-
-    def intersecting_cells(self, other):
-        raise NotImplementedError()
-
-    def crop(self, new_bounds, bounds_crs=None, buffer_cells=0):
-        if bounds_crs is not None:
-            bounds_crs = CRS.from_user_input(bounds_crs)
-            transformer = Transformer.from_crs(bounds_crs, self.crs, always_xy=True)
-            new_bounds = transformer.transform_bounds(*new_bounds)
-
-        if not self.intersects(new_bounds):
-            raise IntersectionError(
-                f"Cannot crop grid with bounds {self.bounds} to {new_bounds} for they do not intersect."
-            )
-        new_bounds = self.shared_bounds(new_bounds)
-
-        new_bounds = self.align_bounds(new_bounds, mode="contract")
-        slice_y, slice_x = self._data_slice_from_bounds(new_bounds)
-        if buffer_cells:
-            slice_x = slice(
-                max(0, slice_x.start - buffer_cells),
-                min(self.width, slice_x.stop + buffer_cells),
-            )
-            slice_y = slice(
-                max(0, slice_y.start - buffer_cells),
-                min(self.height, slice_y.stop + buffer_cells),
-            )
-            new_bounds = (
-                max(new_bounds[0] - buffer_cells * self.dx, self.bounds[0]),
-                max(new_bounds[1] - buffer_cells * self.dy, self.bounds[1]),
-                min(new_bounds[2] + buffer_cells * self.dx, self.bounds[2]),
-                min(new_bounds[3] + buffer_cells * self.dy, self.bounds[3]),
-            )
-        cropped_data = self._data[
-            slice_y, slice_x
-        ]  # Note: slicing numpy arrays is in order (y,x)
-        return self.update(cropped_data, bounds=new_bounds)
-
-    @validate_index
-    def cell_corners(self, index: numpy.ndarray = None) -> numpy.ndarray:
-        if index is None:
-            index = self.indices
-        return super(BoundedTriGrid, self).cell_corners(index=index)
-
-    @validate_index
-    def to_shapely(self, index=None, as_multipolygon: bool = True):
-        """Refer to parent method :meth:`.BaseGrid.to_shapely`
-
-        Difference with parent method:
-            `index` is optional.
-            If `index` is None (default) the cells containing data are used as the `index` argument.
-
-        See also
-        --------
-        :meth:`.BaseGrid.to_shapely`
-        """
-        if index is None:
-            index = self.indices
-        return super().to_shapely(index, as_multipolygon=as_multipolygon)
-
-    def _bilinear_interpolation(self, sample_points):
-        if not isinstance(sample_points, numpy.ndarray):
-            sample_points = numpy.array(sample_points, dtype=float)
-        else:
-            sample_points = sample_points.astype(float)
-
-        original_shape = sample_points.shape
-        if not original_shape[-1] == 2:
-            raise ValueError(
-                f"Expected the last axis of sample_points to have two elements (x,y). Got {original_shape[-1]} elements"
-            )
-        sample_points = sample_points.reshape(-1, 2)
-        nearby_cells = self.cells_near_point(sample_points)
-        nearby_centroids = self.centroid(nearby_cells)
-        nearby_values = self.value(nearby_cells)
-
-        if sample_points.squeeze().ndim == 1:
-            sample_points = sample_points.squeeze()[None]
-            nearby_centroids = nearby_centroids[None]
-            nearby_values = nearby_values[None]
-        values = self._grid.linear_interpolation(
-            sample_points,
-            nearby_centroids,
-            nearby_values.astype(
-                float  # FIXME: figure out generics in rust to allow for other dtypes
-            ),
-        )
-
-        if len(values) == 1:
-            return values[0]
-        return (
-            values.squeeze().reshape(*original_shape[:-1])
-            if original_shape[:-1]
-            else values
-        )
-
-    def to_crs(self, crs, resample_method="nearest"):
-        """Transforms the Coordinate Reference System (CRS) from the current CRS to the desired CRS.
-        This will modify the cell size and the bounds accordingly.
-
-        The ``crs`` attribute on the current grid must be set.
-
-        Parameters
-        ----------
-        crs: Union[int, str, pyproj.CRS]
-            The value can be anything accepted
-            by :meth:`pyproj.CRS.from_user_input() <pyproj.crs.CRS.from_user_input>`,
-            such as an epsg integer (eg 4326), an authority string (eg "EPSG:4326") or a WKT string.
-        resample_method: :class:`str`
-            The resampling method to be used for :meth:`.BoundedGrid.resample`.
-
-        Returns
-        -------
-        :class:`.BoundedTriGrid`
-            A copy of the grid with modified cell spacing and bounds to match the specified CRS
-
-        See also
-        --------
-        Examples:
-
-        :ref:`Example: coordinate transformations <example coordinate transformations>`
-
-        Methods:
-
-        :meth:`.RectGrid.to_crs`
-        :meth:`.HexGrid.to_crs`
-        :meth:`.BoundedHexGrid.to_crs`
-
-        """
-        new_inf_grid = super(BoundedTriGrid, self).to_crs(crs)
-        return self.resample(new_inf_grid, method=resample_method)
-
-    def anchor(
-        self,
-        target_loc: Tuple[float, float],
-        cell_element: Literal["centroid", "corner"] = "centroid",
-        resample_method="nearest",
-    ):
-        """Position a specified part of a grid cell at a specified location.
-        This shifts (the origin of) the grid such that the specified ``cell_element`` is positioned at the specified ``target_loc``.
-        This is useful for example to align two grids by anchoring them to the same location.
-        The data values for the new grid will need to be resampled since it has been shifted.
-
-        Parameters
-        ----------
-        target_loc: Tuple[float, float]
-            The coordinates of the point at which to anchor the grid in (x,y)
-        cell_element: Literal["centroid", "corner"] - Default: "centroid"
-            The part of the cell that is to be positioned at the specified ``target_loc``.
-            Currently only "centroid" and "corner" are supported.
-            When "centroid" is specified, the cell is centered around the ``target_loc``.
-            When "corner" is specified, a nearby cell_corner is placed onto the ``target_loc``.
-        resample_method: :class:`str`
-            The resampling method to be used for :meth:`.BoundedGrid.resample`.
-
-        Returns
-        -------
-        :class:`.BoundedGrid`
-            The shifted and resampled grid
-
-        See also
-        --------
-
-        :meth:`.BaseGrid.anchor`
-        """
-        new_inf_grid = self.parent_grid.anchor(target_loc, cell_element, in_place=False)
-        return self.resample(new_inf_grid, method=resample_method)
-
-    def numpy_id_to_grid_id(self, np_index):
-        centroid_topleft = (self.bounds[0] + self.dx / 2, self.bounds[3] - self.dy / 2)
-        index_topleft = self.cell_at_point(centroid_topleft)
-        ids = numpy.array(
-            [index_topleft.x + np_index[1] - 1, index_topleft.y - np_index[0]]
-        )
-        return GridIndex(ids.T)
-
-    @validate_index
-    def grid_id_to_numpy_id(self, index):
-        if index.index.ndim > 2:
-            raise ValueError(
-                "Cannot convert nd-index to numpy index. Consider flattening the index using `index.ravel()`"
-            )
-        centroid_topleft = (
-            self.bounds[0] + self.cell_width / 2,
-            self.bounds[3] - self.cell_height / 2,
-        )
-        index_topleft = self.cell_at_point(centroid_topleft)
-        return (index_topleft.y - index.y, index.x - index_topleft.x + 1)

@@ -6,7 +6,6 @@ import scipy
 from pyproj import CRS, Transformer
 
 from gridkit.base_grid import BaseGrid
-from gridkit.bounded_grid import BoundedGrid
 from gridkit.errors import AlignmentError, IntersectionError
 from gridkit.gridkit_rs import PyO3RectGrid
 from gridkit.index import GridIndex, validate_index
@@ -49,7 +48,7 @@ class RectGrid(BaseGrid):
     --------
     :class:`.TriGrid`
     :class:`.HexGrid`
-    :class:`.BoundedRectGrid`
+    ``BoundedRectGrid``
 
     """
 
@@ -109,7 +108,6 @@ class RectGrid(BaseGrid):
         self._dy = dy
         self._rotation = rotation
         self._grid = PyO3RectGrid(dx=dx, dy=dy, offset=tuple(offset), rotation=rotation)
-        self.bounded_cls = BoundedRectGrid
 
         super(RectGrid, self).__init__(*args, **kwargs)
 
@@ -201,20 +199,10 @@ class RectGrid(BaseGrid):
         self._dy = value
         self._grid = self._update_inner_grid(dx=value, dy=value)
 
-    def to_bounded(self, bounds, fill_value=numpy.nan):
-        _, shape = self.cells_in_bounds(bounds, return_cell_count=True)
-        data = numpy.full(shape=shape, fill_value=fill_value)
-        return self.bounded_cls(
-            data=data,
-            bounds=bounds,
-            nodata_value=fill_value,
-            crs=self.crs,
-        )
-
     @validate_index
     def relative_neighbours(
         self,
-        index,
+        index=None,
         depth=1,
         connect_corners=False,
         include_selected=False,
@@ -229,6 +217,7 @@ class RectGrid(BaseGrid):
             Here it is only used for the return length.
             If 10 cells are supplied to `index`, the relative neighbours are returned 10 times.
             This is to keep a consistent api between the grid types.
+            If None, a single index ``[[0, 0]]`` is used.
         depth: `int`, 1
             Determines the number of neighbours that are returned.
             If `depth=1` the direct neighbours are returned.
@@ -306,11 +295,12 @@ class RectGrid(BaseGrid):
         :py:meth:`.HexGrid.relative_neighbours`
         :py:meth:`.TriGrid.relative_neighbours`
         """
-        index = (
-            index.ravel().index[None] if index.index.ndim == 1 else index.ravel().index
-        )
+        if depth < 1:
+            raise ValueError("'depth' cannot be lower than 1")
+        if index is None:
+            index = GridIndex(numpy.array([[0, 0]]))
         result = self._grid.relative_neighbours(
-            index,
+            index.index,
             depth=int(depth),
             connect_corners=connect_corners,
             include_selected=include_selected,
@@ -584,9 +574,9 @@ class RectGrid(BaseGrid):
 
         Methods:
 
-        :meth:`.BoundedRectGrid.to_crs`
+        ``BoundedRectGrid.to_crs``
         :meth:`.HexGrid.to_crs`
-        :meth:`.BoundedHexGrid.to_crs`
+        ``BoundedHexGrid.to_crs``
 
         """
         if self.crs is None:
@@ -822,293 +812,3 @@ class RectGrid(BaseGrid):
             crs=crs,
             **kwargs,
         )
-
-
-class BoundedRectGrid(BoundedGrid, RectGrid):
-    """
-    Initialization parameters
-    -------------------------
-    data: `numpy.ndarray`
-        A 2D ndarray containing the data
-    bounds: :class:Tuple(float, float, float, float)
-        The extend of the data in minx, miny, maxx, maxy.
-    crs: `pyproj.CRS` (optional)
-        The coordinate reference system of the grid.
-        The value can be anything accepted by pyproj.CRS.from_user_input(),
-        such as an epsg integer (eg 4326), an authority string (eg “EPSG:4326”) or a WKT string.
-        Default: None
-
-    See also
-    --------
-    :class:`.RectGrid`
-    :class:`.BoundedTriGrid`
-    :class:`.BoundedHexGrid`
-
-    """
-
-    def __init__(self, data, *args, bounds=None, **kwargs):
-
-        data = numpy.array(data) if not isinstance(data, numpy.ndarray) else data
-
-        if data.ndim != 2:
-            raise ValueError(
-                f"Expected a 2D numpy array, got data with shape {data.shape}"
-            )
-
-        if bounds is None:
-            bounds = (0, 0, data.shape[1], data.shape[0])
-
-        if bounds[2] <= bounds[0] or bounds[3] <= bounds[1]:
-            raise ValueError(
-                f"Incerrect bounds. Minimum value exceeds maximum value for bounds {bounds}"
-            )
-
-        dx = (bounds[2] - bounds[0]) / data.shape[1]
-        dy = (bounds[3] - bounds[1]) / data.shape[0]
-
-        offset_x = bounds[0] % dx
-        offset_y = bounds[1] % dy
-        offset_x = dx - offset_x if offset_x < 0 else offset_x
-        offset_y = dy - offset_y if offset_y < 0 else offset_y
-        offset = (
-            0 if numpy.isclose(offset_x, dx) else offset_x,
-            0 if numpy.isclose(offset_y, dy) else offset_y,
-        )
-
-        super(BoundedRectGrid, self).__init__(
-            data, *args, dx=dx, dy=dy, bounds=bounds, offset=offset, **kwargs
-        )
-
-    @property
-    def nr_cells(self):
-        return (self.width, self.height)
-
-    @property
-    def lon(self):
-        """Array of long values
-
-        Returns
-        -------
-        `numpy.ndarray`
-            1D-Array of size `width`, containing the longitudinal values from left to right
-        """
-        return numpy.linspace(
-            self.bounds[0] + self.dx / 2, self.bounds[2] - self.dx / 2, self.width
-        )
-
-    @property
-    def lat(self):
-        """Array of lat values
-
-        Returns
-        -------
-        `numpy.ndarray`
-            1D-Array of size `height`, containing the latitudinal values from top to bottom
-        """
-        return numpy.linspace(
-            self.bounds[3] - self.dy / 2, self.bounds[1] + self.dy / 2, self.height
-        )
-
-    def centroid(self, index=None):
-        """Centroids of all cells
-
-        Returns
-        -------
-        `numpy.ndarray`
-            Multidimensional array containing the longitude and latitude of the center of each cell respectively,
-            in (width, height, lonlat)
-        """
-        if index is None:
-            if not hasattr(self, "indices"):
-                raise ValueError(
-                    "For grids that do not contain data, argument `index` is to be supplied to method `centroid`."
-                )
-            index = self.indices
-        return super(BoundedRectGrid, self).centroid(index=index)
-
-    def intersecting_cells(self, other):
-        raise NotImplementedError()
-
-    def crop(self, new_bounds, bounds_crs=None, buffer_cells=0):
-        if bounds_crs is not None:
-            bounds_crs = CRS.from_user_input(bounds_crs)
-            transformer = Transformer.from_crs(bounds_crs, self.crs, always_xy=True)
-            new_bounds = transformer.transform_bounds(*new_bounds)
-
-        if not self.intersects(new_bounds):
-            raise IntersectionError(
-                f"Cannot crop grid with bounds {self.bounds} to {new_bounds} for they do not intersect."
-            )
-        new_bounds = self.shared_bounds(new_bounds)
-
-        new_bounds = self.align_bounds(new_bounds, mode="contract")
-        slice_y, slice_x = self._data_slice_from_bounds(new_bounds)
-        if buffer_cells:
-            slice_x = slice(slice_x.start - buffer_cells, slice_x.stop + buffer_cells)
-            slice_y = slice(slice_y.start - buffer_cells, slice_y.stop + buffer_cells)
-            new_bounds = (
-                new_bounds[0] - buffer_cells * self.dx,
-                new_bounds[1] - buffer_cells * self.dy,
-                new_bounds[2] + buffer_cells * self.dx,
-                new_bounds[3] + buffer_cells * self.dy,
-            )
-        cropped_data = self._data[
-            slice_y, slice_x
-        ]  # Note: slicing numpy arrays is in order (y,x)
-        return self.update(cropped_data, bounds=new_bounds)
-
-    def cell_corners(self, index: numpy.ndarray = None) -> numpy.ndarray:
-        if index is None:
-            index = self.indices()
-        return super(BoundedRectGrid, self).cell_corners(index=index)
-
-    def to_shapely(self, index=None, as_multipolygon=None):
-        """Refer to parent method :meth:`.BaseGrid.to_shapely`
-
-        Difference with parent method:
-            `index` is optional.
-            If `index` is None (default) the cells containing data are used as the `index` argument.
-
-        See also
-        --------
-        :meth:`.BaseGrid.to_shapely`
-        :meth:`.BoundedHexGrid.to_shapely`
-        """
-        if index is None:
-            index = self.indices
-        return super().to_shapely(index, as_multipolygon=as_multipolygon)
-
-    def _bilinear_interpolation(self, sample_points):
-        """Interpolate the value at the location of `sample_points` by doing a bilinear interpolation
-        using the 4 cells around the point.
-
-        Parameters
-        ----------
-        sample_points: `numpy.ndarray`
-            The coordinates of the points at which to sample the data
-
-        Returns
-        -------
-        `numpy.ndarray`
-            The interpolated values at the supplied points
-
-        See also
-        --------
-        :py:meth:`.RectGrid.cell_at_point`
-        """
-        nodata_value = self.nodata_value if self.nodata_value is not None else numpy.nan
-        tl_ids, tr_ids, bl_ids, br_ids = numpy.rollaxis(
-            self.cells_near_point(sample_points).index, -2
-        )
-
-        tl_val = self.value(tl_ids, oob_value=nodata_value)
-        tr_val = self.value(tr_ids, oob_value=nodata_value)
-        bl_val = self.value(bl_ids, oob_value=nodata_value)
-        br_val = self.value(br_ids, oob_value=nodata_value)
-
-        # determine relative location of new point between old cell centers in x and y directions
-        abs_diff = sample_points - self.centroid(bl_ids)
-        x_diff = abs_diff[:, 0] / self.dx
-        y_diff = abs_diff[:, 1] / self.dy
-
-        top_val = tl_val + (tr_val - tl_val) * x_diff
-        bot_val = bl_val + (br_val - bl_val) * x_diff
-        values = bot_val + (top_val - bot_val) * y_diff
-
-        # TODO: remove rows and cols with nans around the edge after bilinear
-        return values
-
-    def to_crs(self, crs, resample_method="nearest"):
-        """Transforms the Coordinate Reference System (CRS) from the current CRS to the desired CRS.
-        This will modify the cell size and the bounds accordingly.
-
-        The ``crs`` attribute on the current grid must be set.
-
-        Parameters
-        ----------
-        crs: Union[int, str, pyproj.CRS]
-            The value can be anything accepted
-            by :meth:`pyproj.CRS.from_user_input() <pyproj.crs.CRS.from_user_input>`,
-            such as an epsg integer (eg 4326), an authority string (eg "EPSG:4326") or a WKT string.
-        resample_method: :class:`str`
-            The resampling method to be used for :meth:`.BoundedGrid.resample`.
-
-        Returns
-        -------
-        :class:`~.rect_grid.BoundedRectGrid`
-            A copy of the grid with modified cell spacing and bounds to match the specified CRS
-
-        See also
-        --------
-        Examples:
-
-        :ref:`Example: coordinate transformations <example coordinate transformations>`
-
-        Methods:
-
-        :meth:`.RectGrid.to_crs`
-        :meth:`.HexGrid.to_crs`
-        :meth:`.BoundedHexGrid.to_crs`
-
-        """
-        new_inf_grid = super(BoundedRectGrid, self).to_crs(crs)
-        return self.resample(new_inf_grid, method=resample_method)
-
-    def numpy_id_to_grid_id(self, np_index):
-        centroid_topleft = (self.bounds[0] + self.dx / 2, self.bounds[3] - self.dy / 2)
-        index_topleft = self.cell_at_point(centroid_topleft)
-        ids = numpy.array(
-            [index_topleft.x + np_index[1], index_topleft.y - np_index[0]]
-        )
-        return GridIndex(ids.T)
-
-    @validate_index
-    def grid_id_to_numpy_id(self, index):
-        if index.index.ndim > 2:
-            raise ValueError(
-                "Cannot convert nd-index to numpy index. Consider flattening the index using `index.ravel()`"
-            )
-        centroid_topleft = (self.bounds[0] + self.dx / 2, self.bounds[3] - self.dy / 2)
-        index_topleft = self.cell_at_point(centroid_topleft)
-        return (index_topleft.y - index.y, index.x - index_topleft.x)
-
-    def anchor(
-        self,
-        target_loc: Tuple[float, float],
-        cell_element: Literal["centroid", "corner"] = "centroid",
-        resample_method="nearest",
-    ):
-        """Position a specified part of a grid cell at a specified location.
-        This shifts (the origin of) the grid such that the specified ``cell_element`` is positioned at the specified ``target_loc``.
-        This is useful for example to align two grids by anchoring them to the same location.
-        The data values for the new grid will need to be resampled since it has been shifted.
-
-        Parameters
-        ----------
-        target_loc: Tuple[float, float]
-            The coordinates of the point at which to anchor the grid in (x,y)
-        cell_element: Literal["centroid", "corner"] - Default: "centroid"
-            The part of the cell that is to be positioned at the specified ``target_loc``.
-            Currently only "centroid" and "corner" are supported.
-            When "centroid" is specified, the cell is centered around the ``target_loc``.
-            When "corner" is specified, a nearby cell_corner is placed onto the ``target_loc``.
-        resample_method: :class:`str`
-            The resampling method to be used for :meth:`.BoundedGrid.resample`.
-
-        Returns
-        -------
-        :class:`.BoundedGrid`
-            The shifted and resampled grid
-
-        See also
-        --------
-
-        :meth:`.BaseGrid.anchor`
-        """
-        new_inf_grid = self.parent_grid.anchor(target_loc, cell_element, in_place=False)
-        return self.resample(new_inf_grid, method=resample_method)
-
-    def interp_nodata(self, *args, **kwargs):
-        """Please refer to :func:`~gridkit.bounded_grid.BoundedGrid.interp_nodata`."""
-        # Fixme: in the case of a rectangular grid, a performance improvement can be obtained by using scipy.interpolate.interpn
-        return super(BoundedRectGrid, self).interp_nodata(*args, **kwargs)

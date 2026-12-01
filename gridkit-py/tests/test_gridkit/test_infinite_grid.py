@@ -171,16 +171,15 @@ def test_cell_corners(dx, dy, offset, id, expected_corners):
         ),
     ],
 )
-def test_intersect_geometries(
-    basic_bounded_rect_grid, shapely_geoms, expected_cell_ids
-):
+def test_intersect_geometries(shapely_geoms, expected_cell_ids):
+    grid = RectGrid(size=1)
     # test shapely geometries
-    cell_ids = basic_bounded_rect_grid.intersect_geometries(shapely_geoms)
+    cell_ids = grid.intersect_geometries(shapely_geoms)
     numpy.testing.assert_allclose(cell_ids, expected_cell_ids)
 
     # test geopandas geoseries
     gpd_geoms = GeoSeries(shapely_geoms)
-    cell_ids = basic_bounded_rect_grid.intersect_geometries(gpd_geoms)
+    cell_ids = grid.intersect_geometries(gpd_geoms)
     numpy.testing.assert_allclose(cell_ids, expected_cell_ids)
 
 
