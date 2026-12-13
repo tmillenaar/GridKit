@@ -8,7 +8,7 @@ GridKit is a tool to work with grids on a high abstraction level.
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 [![PyPI](https://badge.fury.io/py/gridkit.svg)](https://pypi.org/project/gridkit/)
 
-Note: the api is likely to change between versions until release 1.x.x
+Note: the API may change between major versions.
 
 Documentation
 =============

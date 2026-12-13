@@ -415,27 +415,6 @@ def test_rotation_setter(rot, expected_rot_mat, shape):
     numpy.testing.assert_allclose(grid.rotation_matrix, expected_rot_mat)
 
 
-def test_shape_setter():
-    grid = HexGrid(size=1.23, orientation="pointy", rotation=10)
-    expected_rot_mat = numpy.array(
-        [[0.98480775, -0.17364818], [0.17364818, 0.98480775]]
-    )
-    assert grid.shape == "pointy"
-    numpy.testing.assert_allclose(grid.rotation, 10)
-    numpy.testing.assert_allclose(grid.rotation_matrix, expected_rot_mat)
-    grid.shape = "flat"
-    assert grid.shape == "flat"
-    numpy.testing.assert_allclose(grid.rotation, 10)
-    numpy.testing.assert_allclose(grid.rotation_matrix, expected_rot_mat)
-    grid.shape = "pointy"
-    assert grid.shape == "pointy"
-    numpy.testing.assert_allclose(grid.rotation, 10)
-    numpy.testing.assert_allclose(grid.rotation_matrix, expected_rot_mat)
-
-    with pytest.raises(ValueError):
-        grid.shape = "foo"
-
-
 def test_size_setter():
     grid = HexGrid(size=1.23, orientation="pointy", rotation=10)
     numpy.testing.assert_allclose(grid.size, 1.23)
@@ -470,8 +449,8 @@ def test_update():
     grid = HexGrid(size=1, orientation="pointy")
 
     new_grid = grid.update(orientation="flat")
-    assert grid.shape == "pointy"
-    assert new_grid.shape == "flat"
+    assert grid.orientation == "pointy"
+    assert new_grid.orientation == "flat"
 
     new_grid = grid.update(crs=4326)
     assert grid.crs is None
@@ -494,13 +473,15 @@ def test_update():
     numpy.testing.assert_allclose(new_grid.area, 4)
 
 
-def test_shape_argument_removed():
+def test_shape_removed():
     with pytest.raises(TypeError, match="Use 'orientation' instead"):
         HexGrid(size=1, shape="flat")
 
     grid = HexGrid(size=1)
     with pytest.raises(TypeError, match="Use 'orientation' instead"):
         grid.update(shape="flat")
+
+    assert not hasattr(grid, "shape")
 
 
 @pytest.mark.parametrize("size", [0.1, 2.3, 4, 1234])
