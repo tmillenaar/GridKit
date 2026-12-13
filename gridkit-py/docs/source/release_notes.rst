@@ -123,6 +123,14 @@ Fixes
    which would result in an error when used.
 
 Future deprecations
+
+GridKit deprecation warnings use Python's ``warnings`` module and can be caught with
+``warnings.catch_warnings()``. Once the warnings have been reviewed they can be turned
+off for the rest of the session with :func:`.set_deprecation_warnings` (``False`` turns
+them off, ``None`` restores the default) or by setting the environment variable
+``GRIDKIT_DEPRECATION_WARNINGS=0``. :func:`.get_deprecation_warnings` returns whether
+they are currently enabled.
+
  - Accessing or assigning the ``grid`` attribute on a :class:`.Tile` or
    :class:`.DataTile` is deprecated and emits a ``DeprecationWarning``. The
    attribute remains usable in v1.1.0, and assigning to it is no longer silently

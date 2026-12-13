@@ -7,6 +7,7 @@ import numpy
 import shapely
 from pyproj import CRS, Transformer
 
+from gridkit.deprecation import warn_deprecated
 from gridkit.gridkit_rs import shapes
 from gridkit.index import GridIndex, validate_index
 
@@ -582,7 +583,7 @@ class BaseGrid(metaclass=abc.ABCMeta):
         """
         if as_multipolygon is not None:
             if as_multipolygon is True:
-                warnings.warn(
+                warn_deprecated(
                     """The argument 'as_multipolygon' of method 'to_shapely()' is deprecated.
                     The function now always returns a Shapely object. If you have multiple shapes and want an iterable,
                     call '.geoms' on the MultiPolygon.""",
