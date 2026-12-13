@@ -895,7 +895,7 @@ mod tests {
     }
 
     // ---------------------------------------------------------------------
-    // cells_near_point  (underlying primitive of bounded-grid interpolation)
+    // cells_near_point  (underlying primitive of DataTile interpolation)
     // ---------------------------------------------------------------------
 
     #[test]

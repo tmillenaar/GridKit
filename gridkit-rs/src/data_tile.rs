@@ -523,7 +523,7 @@ impl<
 
                 let nodata_value = self.nodata_value.to_f64().unwrap_or(f64::NAN);
                 match grid {
-                    // FIXME: I think the interpolation logic should not live on the grid, but it is used by BoundedGrid implementation
+                    // FIXME: I think the interpolation logic should not live on the grid, but it is used by the DataTile implementation
                     Grid::TriGrid(_grid) => {
                         Zip::from(&mut values)
                             .and(sample_points.axis_iter(Axis(0)))

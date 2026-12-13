@@ -2,7 +2,7 @@
 Interpolate from points
 =======================
 
-Fill a BoundedGrid based on point data
+Fill a DataTile based on point data
 
 Introduction
 ------------
