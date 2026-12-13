@@ -233,18 +233,6 @@ class HexGrid(BaseGrid):
         self._orientation = value
         self.rotation = rot  # Re-run rotation settter to update rotaiton according to new orientation
 
-    @property
-    def shape(self) -> str:
-        """See :meth:`.HexGrid.orientation`, depercated but kept for backwards compatibility, will be removed in the future."""
-        return self._orientation
-
-    @shape.setter
-    def shape(self, value):
-        """Set the orientation to a new value. Possible values: 'pointy' or 'flat'.
-        See :meth:`.HexGrid.orientation`, shape is depercated but kept for backwards compatibility, will be removed in the future.
-        """
-        self.orientation = value
-
     @validate_index
     def relative_neighbours(
         self, index, depth=1, include_selected=False, connect_corners=False
