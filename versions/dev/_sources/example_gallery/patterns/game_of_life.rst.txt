@@ -467,42 +467,42 @@ Given the logic above, the animation code can look like so:
      </style>
 
      <div class="animation">
-       <img id="_anim_img80e0145fb9084e52930feb6d0ed3e0bf">
+       <img id="_anim_img284588ac32c14c0fa28d055c82abba95">
        <div class="anim-controls">
-         <input id="_anim_slider80e0145fb9084e52930feb6d0ed3e0bf" type="range" class="anim-slider"
+         <input id="_anim_slider284588ac32c14c0fa28d055c82abba95" type="range" class="anim-slider"
                 name="points" min="0" max="1" step="1" value="0"
-                oninput="anim80e0145fb9084e52930feb6d0ed3e0bf.set_frame(parseInt(this.value));">
+                oninput="anim284588ac32c14c0fa28d055c82abba95.set_frame(parseInt(this.value));">
          <div class="anim-buttons">
-           <button title="Decrease speed" aria-label="Decrease speed" onclick="anim80e0145fb9084e52930feb6d0ed3e0bf.slower()">
+           <button title="Decrease speed" aria-label="Decrease speed" onclick="anim284588ac32c14c0fa28d055c82abba95.slower()">
                <i class="fa fa-minus"></i></button>
-           <button title="First frame" aria-label="First frame" onclick="anim80e0145fb9084e52930feb6d0ed3e0bf.first_frame()">
+           <button title="First frame" aria-label="First frame" onclick="anim284588ac32c14c0fa28d055c82abba95.first_frame()">
              <i class="fa fa-fast-backward"></i></button>
-           <button title="Previous frame" aria-label="Previous frame" onclick="anim80e0145fb9084e52930feb6d0ed3e0bf.previous_frame()">
+           <button title="Previous frame" aria-label="Previous frame" onclick="anim284588ac32c14c0fa28d055c82abba95.previous_frame()">
                <i class="fa fa-step-backward"></i></button>
-           <button title="Play backwards" aria-label="Play backwards" onclick="anim80e0145fb9084e52930feb6d0ed3e0bf.reverse_animation()">
+           <button title="Play backwards" aria-label="Play backwards" onclick="anim284588ac32c14c0fa28d055c82abba95.reverse_animation()">
                <i class="fa fa-play fa-flip-horizontal"></i></button>
-           <button title="Pause" aria-label="Pause" onclick="anim80e0145fb9084e52930feb6d0ed3e0bf.pause_animation()">
+           <button title="Pause" aria-label="Pause" onclick="anim284588ac32c14c0fa28d055c82abba95.pause_animation()">
                <i class="fa fa-pause"></i></button>
-           <button title="Play" aria-label="Play" onclick="anim80e0145fb9084e52930feb6d0ed3e0bf.play_animation()">
+           <button title="Play" aria-label="Play" onclick="anim284588ac32c14c0fa28d055c82abba95.play_animation()">
                <i class="fa fa-play"></i></button>
-           <button title="Next frame" aria-label="Next frame" onclick="anim80e0145fb9084e52930feb6d0ed3e0bf.next_frame()">
+           <button title="Next frame" aria-label="Next frame" onclick="anim284588ac32c14c0fa28d055c82abba95.next_frame()">
                <i class="fa fa-step-forward"></i></button>
-           <button title="Last frame" aria-label="Last frame" onclick="anim80e0145fb9084e52930feb6d0ed3e0bf.last_frame()">
+           <button title="Last frame" aria-label="Last frame" onclick="anim284588ac32c14c0fa28d055c82abba95.last_frame()">
                <i class="fa fa-fast-forward"></i></button>
-           <button title="Increase speed" aria-label="Increase speed" onclick="anim80e0145fb9084e52930feb6d0ed3e0bf.faster()">
+           <button title="Increase speed" aria-label="Increase speed" onclick="anim284588ac32c14c0fa28d055c82abba95.faster()">
                <i class="fa fa-plus"></i></button>
          </div>
-         <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select80e0145fb9084e52930feb6d0ed3e0bf"
+         <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select284588ac32c14c0fa28d055c82abba95"
                class="anim-state">
-           <input type="radio" name="state" value="once" id="_anim_radio1_80e0145fb9084e52930feb6d0ed3e0bf"
+           <input type="radio" name="state" value="once" id="_anim_radio1_284588ac32c14c0fa28d055c82abba95"
                   >
-           <label for="_anim_radio1_80e0145fb9084e52930feb6d0ed3e0bf">Once</label>
-           <input type="radio" name="state" value="loop" id="_anim_radio2_80e0145fb9084e52930feb6d0ed3e0bf"
+           <label for="_anim_radio1_284588ac32c14c0fa28d055c82abba95">Once</label>
+           <input type="radio" name="state" value="loop" id="_anim_radio2_284588ac32c14c0fa28d055c82abba95"
                   checked>
-           <label for="_anim_radio2_80e0145fb9084e52930feb6d0ed3e0bf">Loop</label>
-           <input type="radio" name="state" value="reflect" id="_anim_radio3_80e0145fb9084e52930feb6d0ed3e0bf"
+           <label for="_anim_radio2_284588ac32c14c0fa28d055c82abba95">Loop</label>
+           <input type="radio" name="state" value="reflect" id="_anim_radio3_284588ac32c14c0fa28d055c82abba95"
                   >
-           <label for="_anim_radio3_80e0145fb9084e52930feb6d0ed3e0bf">Reflect</label>
+           <label for="_anim_radio3_284588ac32c14c0fa28d055c82abba95">Reflect</label>
          </form>
        </div>
      </div>
@@ -512,9 +512,9 @@ Given the logic above, the animation code can look like so:
        /* Instantiate the Animation class. */
        /* The IDs given should match those used in the template above. */
        (function() {
-         var img_id = "_anim_img80e0145fb9084e52930feb6d0ed3e0bf";
-         var slider_id = "_anim_slider80e0145fb9084e52930feb6d0ed3e0bf";
-         var loop_select_id = "_anim_loop_select80e0145fb9084e52930feb6d0ed3e0bf";
+         var img_id = "_anim_img284588ac32c14c0fa28d055c82abba95";
+         var slider_id = "_anim_slider284588ac32c14c0fa28d055c82abba95";
+         var loop_select_id = "_anim_loop_select284588ac32c14c0fa28d055c82abba95";
          var frames = new Array(6);
     
        frames[0] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
@@ -843,7 +843,7 @@ Given the logic above, the animation code can look like so:
          /* set a timeout to make sure all the above elements are created before
             the object is initialized. */
          setTimeout(function() {
-             anim80e0145fb9084e52930feb6d0ed3e0bf = new Animation(frames, img_id, slider_id, 299.0,
+             anim284588ac32c14c0fa28d055c82abba95 = new Animation(frames, img_id, slider_id, 299.0,
                                       loop_select_id);
          }, 0);
        })()
@@ -857,7 +857,7 @@ Given the logic above, the animation code can look like so:
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.612 seconds)
+   **Total running time of the script:** (0 minutes 0.575 seconds)
 
 
 .. _sphx_glr_download_example_gallery_patterns_game_of_life.py:

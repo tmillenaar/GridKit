@@ -709,7 +709,7 @@
 <div class="viewcode-block" id="BaseGrid.to_shapely">
 <a class="viewcode-back" href="../../api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.to_shapely">[docs]</a>
     <span class="nd">@validate_index</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">to_shapely</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">as_multipolygon</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_shapely</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Represent the cells as Shapely Polygons.</span>
 <span class="sd">        If `index` contains one cell, a single Polygon is returned.</span>
 <span class="sd">        If `index` contains multiple cells, a MultoPolygon is returned.</span>
@@ -727,20 +727,6 @@
 <span class="sd">        --------</span>
 <span class="sd">        :meth:`.Tile.to_shapely`</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="n">as_multipolygon</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">as_multipolygon</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
-                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-<span class="w">                    </span><span class="sd">"""The argument 'as_multipolygon' of method 'to_shapely()' is deprecated.</span>
-<span class="sd">                    The function now always returns a Shapely object. If you have multiple shapes and want an iterable,</span>
-<span class="sd">                    call '.geoms' on the MultiPolygon."""</span><span class="p">,</span>
-                <span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-<span class="w">                    </span><span class="sd">"""The argument 'as_multipolygon' of method 'to_shapely()' is deprecated.</span>
-<span class="sd">                The function now always returns a Shapely object. If you have multiple shapes and want an iterable,</span>
-<span class="sd">                call '.geoms' on the MultiPolygon."""</span>
-                <span class="p">)</span>
-
         <span class="n">vertices</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cell_corners</span><span class="p">(</span><span class="n">index</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
         <span class="k">if</span> <span class="n">index</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">shapely</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Polygon</span><span class="p">(</span><span class="n">vertices</span><span class="p">)</span>

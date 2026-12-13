@@ -104,7 +104,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">count</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""See :func:`gridkit.tile.count_tiles`"""</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">([</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">Tile</span><span class="p">)</span> <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">grids_or_tiles</span><span class="p">]):</span>
-        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Plesae supply an iterable with gridkit.Tile objects"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Please supply an iterable with gridkit.Tile objects"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">count_tiles</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">)</span></div>
 
 
@@ -114,7 +114,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">sum</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""See :func:`gridkit.tile.sum_data_tiles`"""</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">([</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">Tile</span><span class="p">)</span> <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">grids_or_tiles</span><span class="p">]):</span>
-        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Plesae supply an iterable with gridkit.Tile objects"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Please supply an iterable with gridkit.Tile objects"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">sum_data_tiles</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">)</span></div>
 
 
@@ -124,7 +124,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">mean</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""See :func:`gridkit.tile.average_data_tiles`"""</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">([</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">obj</span><span class="p">,</span> <span class="n">Tile</span><span class="p">)</span> <span class="k">for</span> <span class="n">obj</span> <span class="ow">in</span> <span class="n">grids_or_tiles</span><span class="p">]):</span>
-        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Plesae supply an iterable with gridkit.Tile objects"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="s2">"Please supply an iterable with gridkit.Tile objects"</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">average_data_tiles</span><span class="p">(</span><span class="n">grids_or_tiles</span><span class="p">)</span></div>
 
 </pre></div>

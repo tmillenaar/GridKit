@@ -333,18 +333,6 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_orientation</span> <span class="o">=</span> <span class="n">value</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">rotation</span> <span class="o">=</span> <span class="n">rot</span>  <span class="c1"># Re-run rotation settter to update rotaiton according to new orientation</span>
 
-    <span class="nd">@property</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">shape</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""See :meth:`.HexGrid.orientation`, depercated but kept for backwards compatibility, will be removed in the future."""</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_orientation</span>
-
-    <span class="nd">@shape</span><span class="o">.</span><span class="n">setter</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">shape</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">value</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Set the orientation to a new value. Possible values: 'pointy' or 'flat'.</span>
-<span class="sd">        See :meth:`.HexGrid.orientation`, shape is depercated but kept for backwards compatibility, will be removed in the future.</span>
-<span class="sd">        """</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">orientation</span> <span class="o">=</span> <span class="n">value</span>
-
 <div class="viewcode-block" id="HexGrid.relative_neighbours">
 <a class="viewcode-back" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid.relative_neighbours">[docs]</a>
     <span class="nd">@validate_index</span>

@@ -9,6 +9,7 @@ Submodules:
 
    gridkit._statistical_functions
    gridkit.base_grid
+   gridkit.deprecation
    gridkit.doc_utils
    gridkit.errors
    gridkit.hex_grid
