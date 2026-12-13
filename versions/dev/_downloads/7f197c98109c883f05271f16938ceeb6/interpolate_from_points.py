@@ -47,7 +47,7 @@ plt.show()
 
 from gridkit import DataTile, HexGrid
 
-empty_grid = HexGrid(size=6, shape="pointy", offset=(2, 0))
+empty_grid = HexGrid(size=6, orientation="pointy", offset=(2, 0))
 data_tile = DataTile.from_interpolated_points(empty_grid, points, values)
 
 import shapely.geometry

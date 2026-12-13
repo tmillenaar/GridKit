@@ -150,11 +150,11 @@ for a fair visual comparison.
 .. code-block:: Python
 
     hexdem_flat = dem.resample(
-        HexGrid(area=rectdem.get_grid().area, shape="flat", crs=dem.get_grid().crs),
+        HexGrid(area=rectdem.get_grid().area, orientation="flat", crs=dem.get_grid().crs),
         method="linear",
     )
     hexdem_pointy = dem.resample(
-        HexGrid(area=rectdem.get_grid().area, shape="pointy", crs=dem.get_grid().crs),
+        HexGrid(area=rectdem.get_grid().area, orientation="pointy", crs=dem.get_grid().crs),
         method="linear",
     )
 
@@ -322,7 +322,7 @@ This concludes the example. Naturally, this example can also be used to upsample
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.685 seconds)
+   **Total running time of the script:** (0 minutes 0.773 seconds)
 
 
 .. _sphx_glr_download_example_gallery_raster_operations_resampling.py:

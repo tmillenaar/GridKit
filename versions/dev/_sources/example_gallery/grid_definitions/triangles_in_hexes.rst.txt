@@ -72,7 +72,7 @@ From there we can figure out how to shift the grids in order to align them.
     from gridkit.doc_utils import plot_polygons
 
     tri_grid = TriGrid(size=1)
-    hex_grid = HexGrid(size=3 / 3**0.5, shape="flat")
+    hex_grid = HexGrid(size=3 / 3**0.5, orientation="flat")
 
     tri_tile = Tile(tri_grid, (-14, -7), 27, 13)
     hex_tile = Tile(hex_grid, (-5, -4), 9, 7)
@@ -300,7 +300,7 @@ Wea. Forecasting, 18, 918–932, `https://doi.org/10.1175/1520-0434(2003)018\<09
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.288 seconds)
+   **Total running time of the script:** (0 minutes 0.322 seconds)
 
 
 .. _sphx_glr_download_example_gallery_grid_definitions_triangles_in_hexes.py:

@@ -51,7 +51,7 @@ from gridkit import HexGrid, Tile, TriGrid
 from gridkit.doc_utils import plot_polygons
 
 tri_grid = TriGrid(size=1)
-hex_grid = HexGrid(size=3 / 3**0.5, shape="flat")
+hex_grid = HexGrid(size=3 / 3**0.5, orientation="flat")
 
 tri_tile = Tile(tri_grid, (-14, -7), 27, 13)
 hex_tile = Tile(hex_grid, (-5, -4), 9, 7)

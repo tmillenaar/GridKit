@@ -105,7 +105,7 @@ Now we can create a grid and aggregate our points onto that grid.
 
     from gridkit import HexGrid
 
-    grid = HexGrid(size=1, shape="flat")
+    grid = HexGrid(size=1, orientation="flat")
     cell_ids = grid.cell_at_point(points)
 
 
@@ -182,7 +182,7 @@ we will have to convert that back into a GridIndex using :meth:`.GridIndex.from_
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.235 seconds)
+   **Total running time of the script:** (0 minutes 0.266 seconds)
 
 
 .. _sphx_glr_download_example_gallery_vector_synergy_aggregate.py:

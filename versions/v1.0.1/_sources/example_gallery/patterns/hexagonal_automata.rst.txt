@@ -233,42 +233,42 @@ I encourage you to play with this, though matplotlib as a backend is not very pe
      </style>
 
      <div class="animation">
-       <img id="_anim_img83522717b91e4b90b0a2089630a28cca">
+       <img id="_anim_img2624235dfa674e8abcc21a808ca8ba88">
        <div class="anim-controls">
-         <input id="_anim_slider83522717b91e4b90b0a2089630a28cca" type="range" class="anim-slider"
+         <input id="_anim_slider2624235dfa674e8abcc21a808ca8ba88" type="range" class="anim-slider"
                 name="points" min="0" max="1" step="1" value="0"
-                oninput="anim83522717b91e4b90b0a2089630a28cca.set_frame(parseInt(this.value));">
+                oninput="anim2624235dfa674e8abcc21a808ca8ba88.set_frame(parseInt(this.value));">
          <div class="anim-buttons">
-           <button title="Decrease speed" aria-label="Decrease speed" onclick="anim83522717b91e4b90b0a2089630a28cca.slower()">
+           <button title="Decrease speed" aria-label="Decrease speed" onclick="anim2624235dfa674e8abcc21a808ca8ba88.slower()">
                <i class="fa fa-minus"></i></button>
-           <button title="First frame" aria-label="First frame" onclick="anim83522717b91e4b90b0a2089630a28cca.first_frame()">
+           <button title="First frame" aria-label="First frame" onclick="anim2624235dfa674e8abcc21a808ca8ba88.first_frame()">
              <i class="fa fa-fast-backward"></i></button>
-           <button title="Previous frame" aria-label="Previous frame" onclick="anim83522717b91e4b90b0a2089630a28cca.previous_frame()">
+           <button title="Previous frame" aria-label="Previous frame" onclick="anim2624235dfa674e8abcc21a808ca8ba88.previous_frame()">
                <i class="fa fa-step-backward"></i></button>
-           <button title="Play backwards" aria-label="Play backwards" onclick="anim83522717b91e4b90b0a2089630a28cca.reverse_animation()">
+           <button title="Play backwards" aria-label="Play backwards" onclick="anim2624235dfa674e8abcc21a808ca8ba88.reverse_animation()">
                <i class="fa fa-play fa-flip-horizontal"></i></button>
-           <button title="Pause" aria-label="Pause" onclick="anim83522717b91e4b90b0a2089630a28cca.pause_animation()">
+           <button title="Pause" aria-label="Pause" onclick="anim2624235dfa674e8abcc21a808ca8ba88.pause_animation()">
                <i class="fa fa-pause"></i></button>
-           <button title="Play" aria-label="Play" onclick="anim83522717b91e4b90b0a2089630a28cca.play_animation()">
+           <button title="Play" aria-label="Play" onclick="anim2624235dfa674e8abcc21a808ca8ba88.play_animation()">
                <i class="fa fa-play"></i></button>
-           <button title="Next frame" aria-label="Next frame" onclick="anim83522717b91e4b90b0a2089630a28cca.next_frame()">
+           <button title="Next frame" aria-label="Next frame" onclick="anim2624235dfa674e8abcc21a808ca8ba88.next_frame()">
                <i class="fa fa-step-forward"></i></button>
-           <button title="Last frame" aria-label="Last frame" onclick="anim83522717b91e4b90b0a2089630a28cca.last_frame()">
+           <button title="Last frame" aria-label="Last frame" onclick="anim2624235dfa674e8abcc21a808ca8ba88.last_frame()">
                <i class="fa fa-fast-forward"></i></button>
-           <button title="Increase speed" aria-label="Increase speed" onclick="anim83522717b91e4b90b0a2089630a28cca.faster()">
+           <button title="Increase speed" aria-label="Increase speed" onclick="anim2624235dfa674e8abcc21a808ca8ba88.faster()">
                <i class="fa fa-plus"></i></button>
          </div>
-         <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select83522717b91e4b90b0a2089630a28cca"
+         <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select2624235dfa674e8abcc21a808ca8ba88"
                class="anim-state">
-           <input type="radio" name="state" value="once" id="_anim_radio1_83522717b91e4b90b0a2089630a28cca"
+           <input type="radio" name="state" value="once" id="_anim_radio1_2624235dfa674e8abcc21a808ca8ba88"
                   >
-           <label for="_anim_radio1_83522717b91e4b90b0a2089630a28cca">Once</label>
-           <input type="radio" name="state" value="loop" id="_anim_radio2_83522717b91e4b90b0a2089630a28cca"
+           <label for="_anim_radio1_2624235dfa674e8abcc21a808ca8ba88">Once</label>
+           <input type="radio" name="state" value="loop" id="_anim_radio2_2624235dfa674e8abcc21a808ca8ba88"
                   checked>
-           <label for="_anim_radio2_83522717b91e4b90b0a2089630a28cca">Loop</label>
-           <input type="radio" name="state" value="reflect" id="_anim_radio3_83522717b91e4b90b0a2089630a28cca"
+           <label for="_anim_radio2_2624235dfa674e8abcc21a808ca8ba88">Loop</label>
+           <input type="radio" name="state" value="reflect" id="_anim_radio3_2624235dfa674e8abcc21a808ca8ba88"
                   >
-           <label for="_anim_radio3_83522717b91e4b90b0a2089630a28cca">Reflect</label>
+           <label for="_anim_radio3_2624235dfa674e8abcc21a808ca8ba88">Reflect</label>
          </form>
        </div>
      </div>
@@ -278,9 +278,9 @@ I encourage you to play with this, though matplotlib as a backend is not very pe
        /* Instantiate the Animation class. */
        /* The IDs given should match those used in the template above. */
        (function() {
-         var img_id = "_anim_img83522717b91e4b90b0a2089630a28cca";
-         var slider_id = "_anim_slider83522717b91e4b90b0a2089630a28cca";
-         var loop_select_id = "_anim_loop_select83522717b91e4b90b0a2089630a28cca";
+         var img_id = "_anim_img2624235dfa674e8abcc21a808ca8ba88";
+         var slider_id = "_anim_slider2624235dfa674e8abcc21a808ca8ba88";
+         var loop_select_id = "_anim_loop_select2624235dfa674e8abcc21a808ca8ba88";
          var frames = new Array(16);
     
        frames[0] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
@@ -5134,7 +5134,7 @@ I encourage you to play with this, though matplotlib as a backend is not very pe
          /* set a timeout to make sure all the above elements are created before
             the object is initialized. */
          setTimeout(function() {
-             anim83522717b91e4b90b0a2089630a28cca = new Animation(frames, img_id, slider_id, 299.0,
+             anim2624235dfa674e8abcc21a808ca8ba88 = new Animation(frames, img_id, slider_id, 299.0,
                                       loop_select_id);
          }, 0);
        })()
@@ -5201,7 +5201,7 @@ I encourage you to play with this, though matplotlib as a backend is not very pe
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 3.060 seconds)
+   **Total running time of the script:** (0 minutes 3.416 seconds)
 
 
 .. _sphx_glr_download_example_gallery_patterns_hexagonal_automata.py:
