@@ -850,8 +850,11 @@ class DataTile(Tile):
     def to_numpy(self):
         return self._data_tile.to_numpy()
 
-    def __array__(self, dtype=None):
-        return self.to_numpy() if dtype is None else self.to_numpy().astype(dtype)
+    def __array__(self, dtype=None, copy=None):
+        data = self.to_numpy()
+        if dtype is not None:
+            data = data.astype(dtype, copy=False)
+        return data.copy() if copy else data
 
     def __getitem__(self, item):
         if isinstance(item, GridIndex):

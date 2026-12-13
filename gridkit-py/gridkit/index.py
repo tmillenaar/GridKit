@@ -309,8 +309,9 @@ class GridIndex(metaclass=_IndexMeta):
         """
         return numpy.isin(other.index_1d, self.index_1d).all()
 
-    def __array__(self, dtype=None):
-        return self.index
+    def __array__(self, dtype=None, copy=None):
+        array = self.index if dtype is None else self.index.astype(dtype, copy=False)
+        return array.copy() if copy else array
 
     @property
     def _1d_view(self):
