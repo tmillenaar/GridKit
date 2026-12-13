@@ -1246,7 +1246,7 @@
 
 <span class="sd">        See also</span>
 <span class="sd">        --------</span>
-<span class="sd">        ``BoundedGrid.resample``</span>
+<span class="sd">        :meth:`.DataTile.resample`</span>
 <span class="sd">        :py:meth:`.BaseGrid.interp_from_points`</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">method</span> <span class="o">==</span> <span class="s2">"nearest"</span><span class="p">:</span>
@@ -1280,7 +1280,7 @@
 <span class="sd">             3. Find the cells of the original grid that are nearby each of the centroids of the cells found in 2.</span>
 <span class="sd">                How many nearby cells are selected depends on the selected ``method``</span>
 <span class="sd">             4. Interpolate the values using the supplied ``method`` at each of the centroids of the alignment grid cells selected in 2.</span>
-<span class="sd">             5. Create a new bounded grid using the attributes of the alignment grid</span>
+<span class="sd">             5. Create a new :class:`.DataTile` using the attributes of the alignment grid</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -1310,12 +1310,12 @@
 <span class="sd">            The keyword argument passed to the interpolation function corresponding to the specified `method`</span>
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        ``BoundedGrid``</span>
-<span class="sd">            The interpolated values at the supplied points</span>
+<span class="sd">        :class:`.DataTile`</span>
+<span class="sd">            A data tile with the interpolated values</span>
 
 <span class="sd">        See also</span>
 <span class="sd">        --------</span>
-<span class="sd">        ``BoundedGrid.interpolate``</span>
+<span class="sd">        :meth:`.DataTile.interpolate`</span>
 <span class="sd">        :py:meth:`.BaseGrid.interp_from_points`</span>
 
 <span class="sd">        """</span>
@@ -1458,8 +1458,8 @@
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        ``BoundedRectGrid``</span>
-<span class="sd">            A copy of the grid with modified cell spacing and bounds to match the specified CRS</span>
+<span class="sd">        :class:`.DataTile`</span>
+<span class="sd">            A data tile with modified cell spacing and bounds to match the specified CRS</span>
 
 <span class="sd">        See also</span>
 <span class="sd">        --------</span>

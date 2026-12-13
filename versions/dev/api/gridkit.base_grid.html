@@ -149,9 +149,8 @@ Default: None</p>
 <em class="property"><span class="pre">abstract</span><span class="w"> </span><span class="pre">property</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">definition</span></span><a class="headerlink" href="#gridkit.base_grid.BaseGrid.definition" title="Link to this definition"></a></dt>
 <dd><p>The parameters that define the infinite grid.
 Passing these parameters into a new object instance will create a perfectly aligned grid.
-Note that Bounded Grids are defined by the bounds and data.
-Therefore, the properties returned by this property do describe the grid but cannot be used
-to create a new Bounded Grid object instance.</p>
+Note that this property only describes the infinite grid. The extent of a
+<a class="reference internal" href="gridkit.tile.html#gridkit.tile.Tile" title="gridkit.tile.Tile"><code class="xref py py-class docutils literal notranslate"><span class="pre">Tile</span></code></a> is defined separately.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
 <dd class="field-odd"><p>A dictionary outlying the parameters that define the grid</p>
@@ -248,8 +247,6 @@ Note: makes a copy every time this is called.</p>
 <dt class="sig sig-object py" id="gridkit.base_grid.BaseGrid.centroid">
 <em class="property"><span class="pre">abstract</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">centroid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="reference internal" href="../_modules/gridkit/base_grid.html#BaseGrid.centroid"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gridkit.base_grid.BaseGrid.centroid" title="Link to this definition"></a></dt>
 <dd><p>Coordinates at the center of the cell(s) specified by <code class="docutils literal notranslate"><span class="pre">index</span></code>.</p>
-<p>If this method is called on a ‘Bounded’ class, the <code class="docutils literal notranslate"><span class="pre">index</span></code> argument is optional.
-In such a case the cell IDs of the cells contained in the Bounded product are returned.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>index</strong> (<a class="reference internal" href="gridkit.index.html#gridkit.index.GridIndex" title="gridkit.index.GridIndex"><code class="xref py py-class docutils literal notranslate"><span class="pre">GridIndex</span></code></a>) – The index of the cell(s) of which the centroid is to be obtained.</p>
@@ -402,9 +399,7 @@ such as an epsg integer (eg 4326), an authority string (eg “EPSG:4326”) or a
 <p><a class="reference internal" href="../example_gallery/raster_operations/coordinate_transformations.html#example-coordinate-transformations"><span class="std std-ref">Example: coordinate transformations</span></a></p>
 <p>Methods:</p>
 <p><a class="reference internal" href="gridkit.rect_grid.html#gridkit.rect_grid.RectGrid.to_crs" title="gridkit.rect_grid.RectGrid.to_crs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">RectGrid.to_crs()</span></code></a>
-<a class="reference internal" href="gridkit.hex_grid.html#gridkit.hex_grid.HexGrid.to_crs" title="gridkit.hex_grid.HexGrid.to_crs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">HexGrid.to_crs()</span></code></a>
-<code class="docutils literal notranslate"><span class="pre">BoundedRectGrid.to_crs</span></code>
-<code class="docutils literal notranslate"><span class="pre">BoundedHexGrid.to_crs</span></code></p>
+<a class="reference internal" href="gridkit.hex_grid.html#gridkit.hex_grid.HexGrid.to_crs" title="gridkit.hex_grid.HexGrid.to_crs"><code class="xref py py-meth docutils literal notranslate"><span class="pre">HexGrid.to_crs()</span></code></a></p>
 </div>
 </dd></dl>
 
@@ -448,9 +443,7 @@ Nevertheless, creating one new object is often better than creating two new obje
 </dl>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><code class="docutils literal notranslate"><span class="pre">BoundedTriGrid.anchor</span></code>
-<code class="docutils literal notranslate"><span class="pre">BoundedRectGrid.anchor</span></code>
-<code class="docutils literal notranslate"><span class="pre">BoundedHexGrid.anchor</span></code></p>
+<p><a class="reference internal" href="gridkit.tile.html#gridkit.tile.DataTile.resample" title="gridkit.tile.DataTile.resample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.resample()</span></code></a></p>
 </div>
 </dd></dl>
 

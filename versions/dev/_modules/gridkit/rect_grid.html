@@ -148,7 +148,8 @@
 <span class="sd">    --------</span>
 <span class="sd">    :class:`.TriGrid`</span>
 <span class="sd">    :class:`.HexGrid`</span>
-<span class="sd">    ``BoundedRectGrid``</span>
+<span class="sd">    :class:`.Tile`</span>
+<span class="sd">    :class:`.DataTile`</span>
 
 <span class="sd">    """</span>
 
@@ -691,9 +692,8 @@
 
 <span class="sd">        Methods:</span>
 
-<span class="sd">        ``BoundedRectGrid.to_crs``</span>
+<span class="sd">        :meth:`.DataTile.to_crs`</span>
 <span class="sd">        :meth:`.HexGrid.to_crs`</span>
-<span class="sd">        ``BoundedHexGrid.to_crs``</span>
 
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">crs</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>

@@ -692,8 +692,7 @@ Default: “nearest”</p></li>
 </dl>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><code class="docutils literal notranslate"><span class="pre">BoundedGrid.resample</span></code>
-<a class="reference internal" href="gridkit.base_grid.html#gridkit.base_grid.BaseGrid.interp_from_points" title="gridkit.base_grid.BaseGrid.interp_from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.interp_from_points()</span></code></a></p>
+<p><a class="reference internal" href="#gridkit.tile.DataTile.resample" title="gridkit.tile.DataTile.resample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.resample()</span></code></a>, <a class="reference internal" href="gridkit.base_grid.html#gridkit.base_grid.BaseGrid.interp_from_points" title="gridkit.base_grid.BaseGrid.interp_from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.interp_from_points()</span></code></a></p>
 </div>
 </dd></dl>
 
@@ -712,7 +711,7 @@ No transformation is done if any of the grids has no CRS set.</p></li>
 <li><p>Find the cells of the original grid that are nearby each of the centroids of the cells found in 2.
 How many nearby cells are selected depends on the selected <code class="docutils literal notranslate"><span class="pre">method</span></code></p></li>
 <li><p>Interpolate the values using the supplied <code class="docutils literal notranslate"><span class="pre">method</span></code> at each of the centroids of the alignment grid cells selected in 2.</p></li>
-<li><p>Create a new bounded grid using the attributes of the alignment grid</p></li>
+<li><p>Create a new <a class="reference internal" href="#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> using the attributes of the alignment grid</p></li>
 </ol>
 </dd>
 </dl>
@@ -742,16 +741,15 @@ Default: “nearest”</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The interpolated values at the supplied points</p>
+<dd class="field-even"><p>A data tile with the interpolated values</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">BoundedGrid</span></code></p>
+<dd class="field-odd"><p><a class="reference internal" href="#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a></p>
 </dd>
 </dl>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><code class="docutils literal notranslate"><span class="pre">BoundedGrid.interpolate</span></code>
-<a class="reference internal" href="gridkit.base_grid.html#gridkit.base_grid.BaseGrid.interp_from_points" title="gridkit.base_grid.BaseGrid.interp_from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.interp_from_points()</span></code></a></p>
+<p><a class="reference internal" href="#gridkit.tile.DataTile.interpolate" title="gridkit.tile.DataTile.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.interpolate()</span></code></a>, <a class="reference internal" href="gridkit.base_grid.html#gridkit.base_grid.BaseGrid.interp_from_points" title="gridkit.base_grid.BaseGrid.interp_from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.interp_from_points()</span></code></a></p>
 </div>
 </dd></dl>
 
@@ -771,10 +769,10 @@ such as an epsg integer (eg 4326), an authority string (eg “EPSG:4326”) or a
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A copy of the grid with modified cell spacing and bounds to match the specified CRS</p>
+<dd class="field-even"><p>A data tile with modified cell spacing and bounds to match the specified CRS</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><code class="docutils literal notranslate"><span class="pre">BoundedRectGrid</span></code></p>
+<dd class="field-odd"><p><a class="reference internal" href="#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a></p>
 </dd>
 </dl>
 <div class="admonition seealso">

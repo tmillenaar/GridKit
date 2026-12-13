@@ -14,7 +14,7 @@ This new dataset can have a different resolution, cell shape or Coordinate Refer
 
 In GridKit, resampling is generally done by defining a new grid and resampling onto that new grid.
 In this example a DEM is read from a geotiff file.
-The read function returns a BoundedRectGrid object that will serve as the initial state.
+The read function returns a DataTile object that will serve as the initial state.
 Several grids with different cell shapes are then defined on which the DEM data can be resampled.
 """
 

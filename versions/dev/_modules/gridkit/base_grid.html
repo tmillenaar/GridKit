@@ -140,9 +140,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">definition</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""The parameters that define the infinite grid.</span>
 <span class="sd">        Passing these parameters into a new object instance will create a perfectly aligned grid.</span>
-<span class="sd">        Note that Bounded Grids are defined by the bounds and data.</span>
-<span class="sd">        Therefore, the properties returned by this property do describe the grid but cannot be used</span>
-<span class="sd">        to create a new Bounded Grid object instance.</span>
+<span class="sd">        Note that this property only describes the infinite grid. The extent of a</span>
+<span class="sd">        :class:`.Tile` is defined separately.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -274,9 +273,6 @@
     <span class="nd">@abc</span><span class="o">.</span><span class="n">abstractmethod</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">centroid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Coordinates at the center of the cell(s) specified by ``index``.</span>
-
-<span class="sd">        If this method is called on a 'Bounded' class, the ``index`` argument is optional.</span>
-<span class="sd">        In such a case the cell IDs of the cells contained in the Bounded product are returned.</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
@@ -518,8 +514,6 @@
 
 <span class="sd">        :meth:`.RectGrid.to_crs`</span>
 <span class="sd">        :meth:`.HexGrid.to_crs`</span>
-<span class="sd">        ``BoundedRectGrid.to_crs``</span>
-<span class="sd">        ``BoundedHexGrid.to_crs``</span>
 <span class="sd">        """</span>
         <span class="k">pass</span></div>
 
@@ -568,9 +562,7 @@
 
 <span class="sd">        See also</span>
 <span class="sd">        --------</span>
-<span class="sd">        ``BoundedTriGrid.anchor``</span>
-<span class="sd">        ``BoundedRectGrid.anchor``</span>
-<span class="sd">        ``BoundedHexGrid.anchor``</span>
+<span class="sd">        :meth:`.DataTile.resample`</span>
 
 <span class="sd">        """</span>
         <span class="n">target_loc</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">target_loc</span><span class="p">)</span>
