@@ -73,11 +73,11 @@ plt.show()
 # for a fair visual comparison.
 #
 hexdem_flat = dem.resample(
-    HexGrid(area=rectdem.get_grid().area, shape="flat", crs=dem.get_grid().crs),
+    HexGrid(area=rectdem.get_grid().area, orientation="flat", crs=dem.get_grid().crs),
     method="linear",
 )
 hexdem_pointy = dem.resample(
-    HexGrid(area=rectdem.get_grid().area, shape="pointy", crs=dem.get_grid().crs),
+    HexGrid(area=rectdem.get_grid().area, orientation="pointy", crs=dem.get_grid().crs),
     method="linear",
 )
 

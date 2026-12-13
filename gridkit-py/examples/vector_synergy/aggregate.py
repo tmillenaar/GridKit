@@ -67,7 +67,7 @@ plt.show()
 
 from gridkit import HexGrid
 
-grid = HexGrid(size=1, shape="flat")
+grid = HexGrid(size=1, orientation="flat")
 cell_ids = grid.cell_at_point(points)
 
 # %%

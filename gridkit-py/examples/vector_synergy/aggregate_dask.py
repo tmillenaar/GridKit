@@ -85,7 +85,7 @@ print(df.npartitions)  # show the number of chunks
 #
 from gridkit import GridIndex, HexGrid
 
-grid = HexGrid(size=1, shape="flat")
+grid = HexGrid(size=1, orientation="flat")
 
 
 def index_1d_at_point(df, **grid_params):

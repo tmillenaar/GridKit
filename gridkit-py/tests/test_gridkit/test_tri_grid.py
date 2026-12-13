@@ -364,11 +364,11 @@ def test_is_aligned_with():
     assert not is_aligned
     assert "offset" in reason
 
-    # TODO: other shapes not yet implemented
-    # other_grid = TriGrid(size=1.2, shape="flat")
+    # TODO: other orientations not yet implemented
+    # other_grid = TriGrid(size=1.2, orientation="flat")
     # is_aligned, reason = grid.is_aligned_with(other_grid)
     # assert not is_aligned
-    # assert "shape" in reason
+    # assert "orientation" in reason
 
     other_grid = TriGrid(size=1.1, offset=(1, 1), crs=4326)
     is_aligned, reason = grid.is_aligned_with(other_grid)

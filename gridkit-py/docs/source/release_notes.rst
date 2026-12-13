@@ -33,6 +33,8 @@ Breaking changes
    last argument. It remains optional because the relative neighbours of a
    rectangular grid do not depend on the index; ``None`` is treated as
    ``[[0, 0]]``.
+ - The deprecated ``shape`` keyword argument of :class:`.HexGrid` and
+   :meth:`.HexGrid.update` has been removed. Use ``orientation`` instead.
  - :func:`.read_raster` now returns a :class:`.DataTile` instead of a
    ``BoundedRectGrid``. :func:`.raster_to_data_tile` is now an alias for
    :func:`.read_raster`, and the deprecated ``read_geotiff`` has been removed.

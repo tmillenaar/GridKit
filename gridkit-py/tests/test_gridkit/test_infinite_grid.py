@@ -188,8 +188,8 @@ def test_intersect_geometries(shapely_geoms, expected_cell_ids):
     [
         TriGrid(size=1.2),
         RectGrid(dx=1, dy=1.5),
-        HexGrid(size=0.4, shape="pointy"),
-        HexGrid(size=0.4, shape="flat"),
+        HexGrid(size=0.4, orientation="pointy"),
+        HexGrid(size=0.4, orientation="flat"),
     ],
 )
 @pytest.mark.parametrize("rotation", [0, -69, 420])
