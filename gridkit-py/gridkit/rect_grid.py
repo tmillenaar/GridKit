@@ -48,7 +48,8 @@ class RectGrid(BaseGrid):
     --------
     :class:`.TriGrid`
     :class:`.HexGrid`
-    ``BoundedRectGrid``
+    :class:`.Tile`
+    :class:`.DataTile`
 
     """
 
@@ -574,9 +575,8 @@ class RectGrid(BaseGrid):
 
         Methods:
 
-        ``BoundedRectGrid.to_crs``
+        :meth:`.DataTile.to_crs`
         :meth:`.HexGrid.to_crs`
-        ``BoundedHexGrid.to_crs``
 
         """
         if self.crs is None:

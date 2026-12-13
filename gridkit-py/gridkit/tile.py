@@ -1042,7 +1042,7 @@ class DataTile(Tile):
 
         See also
         --------
-        ``BoundedGrid.resample``
+        :meth:`.DataTile.resample`
         :py:meth:`.BaseGrid.interp_from_points`
         """
         if method == "nearest":
@@ -1073,7 +1073,7 @@ class DataTile(Tile):
              3. Find the cells of the original grid that are nearby each of the centroids of the cells found in 2.
                 How many nearby cells are selected depends on the selected ``method``
              4. Interpolate the values using the supplied ``method`` at each of the centroids of the alignment grid cells selected in 2.
-             5. Create a new bounded grid using the attributes of the alignment grid
+             5. Create a new :class:`.DataTile` using the attributes of the alignment grid
 
         Parameters
         ----------
@@ -1103,12 +1103,12 @@ class DataTile(Tile):
             The keyword argument passed to the interpolation function corresponding to the specified `method`
         Returns
         -------
-        ``BoundedGrid``
-            The interpolated values at the supplied points
+        :class:`.DataTile`
+            A data tile with the interpolated values
 
         See also
         --------
-        ``BoundedGrid.interpolate``
+        :meth:`.DataTile.interpolate`
         :py:meth:`.BaseGrid.interp_from_points`
 
         """
@@ -1248,8 +1248,8 @@ class DataTile(Tile):
 
         Returns
         -------
-        ``BoundedRectGrid``
-            A copy of the grid with modified cell spacing and bounds to match the specified CRS
+        :class:`.DataTile`
+            A data tile with modified cell spacing and bounds to match the specified CRS
 
         See also
         --------

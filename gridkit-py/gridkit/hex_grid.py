@@ -51,7 +51,8 @@ class HexGrid(BaseGrid):
     --------
     :class:`.TriGrid`
     :class:`.RectGrid`
-    ``BoundedHexGrid``
+    :class:`.Tile`
+    :class:`.DataTile`
 
     """
 
@@ -539,8 +540,7 @@ class HexGrid(BaseGrid):
         Methods:
 
         :meth:`.RectGrid.to_crs`
-        ``BoundedRectGrid.to_crs``
-        ``BoundedHexGrid.to_crs``
+        :meth:`.DataTile.to_crs`
 
         """
         if self.crs is None:

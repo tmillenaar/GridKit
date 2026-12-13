@@ -42,7 +42,8 @@ class TriGrid(BaseGrid):
     --------
     :class:`.RectGrid`
     :class:`.HexGrid`
-    ``BoundedTriGrid``
+    :class:`.Tile`
+    :class:`.DataTile`
 
     """
 
@@ -370,8 +371,7 @@ class TriGrid(BaseGrid):
         Methods:
 
         :meth:`.RectGrid.to_crs`
-        ``BoundedTriGrid.to_crs``
-        ``BoundedHexGrid.to_crs``
+        :meth:`.DataTile.to_crs`
 
         """
         # FIXME: Here we determine the size, or the length of one of the sides of a cell.

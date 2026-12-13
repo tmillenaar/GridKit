@@ -40,9 +40,8 @@ class BaseGrid(metaclass=abc.ABCMeta):
     def definition(self):
         """The parameters that define the infinite grid.
         Passing these parameters into a new object instance will create a perfectly aligned grid.
-        Note that Bounded Grids are defined by the bounds and data.
-        Therefore, the properties returned by this property do describe the grid but cannot be used
-        to create a new Bounded Grid object instance.
+        Note that this property only describes the infinite grid. The extent of a
+        :class:`.Tile` is defined separately.
 
         Returns
         -------
@@ -166,9 +165,6 @@ class BaseGrid(metaclass=abc.ABCMeta):
     @abc.abstractmethod
     def centroid(self, index) -> float:
         """Coordinates at the center of the cell(s) specified by ``index``.
-
-        If this method is called on a 'Bounded' class, the ``index`` argument is optional.
-        In such a case the cell IDs of the cells contained in the Bounded product are returned.
 
         Parameters
         ----------
@@ -389,8 +385,6 @@ class BaseGrid(metaclass=abc.ABCMeta):
 
         :meth:`.RectGrid.to_crs`
         :meth:`.HexGrid.to_crs`
-        ``BoundedRectGrid.to_crs``
-        ``BoundedHexGrid.to_crs``
         """
         pass
 
@@ -436,9 +430,7 @@ class BaseGrid(metaclass=abc.ABCMeta):
 
         See also
         --------
-        ``BoundedTriGrid.anchor``
-        ``BoundedRectGrid.anchor``
-        ``BoundedHexGrid.anchor``
+        :meth:`.DataTile.resample`
 
         """
         target_loc = tuple(target_loc)
