@@ -23,7 +23,7 @@ from gridkit import HexGrid
 from gridkit.doc_utils import plot_polygons
 
 # create a grid
-main_grid = HexGrid(size=10, shape="pointy")
+main_grid = HexGrid(size=10, orientation="pointy")
 
 target_loc = (0, 0)
 

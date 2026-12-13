@@ -13,8 +13,8 @@ from gridkit import DataTile, HexGrid, RectGrid, Tile, TriGrid
         TriGrid(size=1, orientation="flat"),
         TriGrid(size=1, orientation="pointy"),
         RectGrid(size=1),
-        HexGrid(size=1, shape="pointy"),
-        HexGrid(size=1, shape="flat"),
+        HexGrid(size=1, orientation="pointy"),
+        HexGrid(size=1, orientation="flat"),
     ],
 )
 def test_combine_tiles(grid):
@@ -37,8 +37,8 @@ def test_combine_tiles(grid):
         TriGrid(size=1, orientation="flat"),
         TriGrid(size=1, orientation="pointy"),
         RectGrid(size=1),
-        HexGrid(size=1, shape="pointy"),
-        HexGrid(size=1, shape="flat"),
+        HexGrid(size=1, orientation="pointy"),
+        HexGrid(size=1, orientation="flat"),
     ],
 )
 @pytest.mark.parametrize("rotation", [-12, 363, 186])
@@ -77,8 +77,8 @@ def test_count_data_tile(grid, rotation):
         TriGrid(size=1, orientation="flat"),
         TriGrid(size=1, orientation="pointy"),
         RectGrid(size=1),
-        HexGrid(size=1, shape="pointy"),
-        HexGrid(size=1, shape="flat"),
+        HexGrid(size=1, orientation="pointy"),
+        HexGrid(size=1, orientation="flat"),
     ],
 )
 def test_sum_data_tiles(grid):
@@ -119,8 +119,8 @@ def test_sum_data_tiles(grid):
         TriGrid(size=1, orientation="flat"),
         TriGrid(size=1, orientation="pointy"),
         RectGrid(size=1),
-        HexGrid(size=1, shape="pointy"),
-        HexGrid(size=1, shape="flat"),
+        HexGrid(size=1, orientation="pointy"),
+        HexGrid(size=1, orientation="flat"),
     ],
 )
 def test_average_data_tiles(grid):

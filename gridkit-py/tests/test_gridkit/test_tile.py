@@ -84,8 +84,8 @@ def test_sample_interpolations_from_use_target_centroids():
     [
         TriGrid(size=1),
         RectGrid(size=1),
-        HexGrid(size=1, shape="flat"),
-        HexGrid(size=1, shape="pointy"),
+        HexGrid(size=1, orientation="flat"),
+        HexGrid(size=1, orientation="pointy"),
     ],
 )
 @pytest.mark.parametrize("start_id", [(2, 3), [-3, 2]])
@@ -162,8 +162,8 @@ def test_indices(grid, start_id, nx, ny, rotation):
     [
         TriGrid(size=1),
         RectGrid(size=1),
-        HexGrid(size=1, shape="flat"),
-        HexGrid(size=1, shape="pointy"),
+        HexGrid(size=1, orientation="flat"),
+        HexGrid(size=1, orientation="pointy"),
     ],
 )
 def test_grid_id_to_tile_id(grid, index, expected_np_id, expected_value):
@@ -179,8 +179,8 @@ def test_grid_id_to_tile_id(grid, index, expected_np_id, expected_value):
     [
         TriGrid(size=1),
         RectGrid(size=1),
-        HexGrid(size=1, shape="flat"),
-        HexGrid(size=1, shape="pointy"),
+        HexGrid(size=1, orientation="flat"),
+        HexGrid(size=1, orientation="pointy"),
     ],
 )
 def test_grid_id_to_tile_id_nd(grid):
@@ -211,8 +211,8 @@ def test_grid_id_to_tile_id_nd(grid):
     [
         TriGrid(size=1),
         RectGrid(size=1),
-        HexGrid(size=1, shape="flat"),
-        HexGrid(size=1, shape="pointy"),
+        HexGrid(size=1, orientation="flat"),
+        HexGrid(size=1, orientation="pointy"),
     ],
 )
 def test_tile_id_to_grid_id(grid, np_index, expected_grid_id):

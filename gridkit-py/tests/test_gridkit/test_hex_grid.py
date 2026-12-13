@@ -96,7 +96,7 @@ def test_centroid(shape, indices, expected_centroids):
     ],
 )
 def test_cells_in_bounds(shape, bounds, expected_ids, expected_shape):
-    grid = HexGrid(size=3, shape=shape)
+    grid = HexGrid(size=3, orientation=shape)
     aligned_bounds = grid.align_bounds(bounds, mode="nearest")
     ids = grid.cells_in_bounds(aligned_bounds)
     numpy.testing.assert_allclose(ids, expected_ids)
@@ -150,7 +150,7 @@ def test_cells_in_bounds(shape, bounds, expected_ids, expected_shape):
 )
 @pytest.mark.parametrize("expand_axes", [True, False])
 def test_cells_near_point(shape, point, expected_nearby_cells, expand_axes):
-    grid = HexGrid(size=3, shape=shape)
+    grid = HexGrid(size=3, orientation=shape)
     if expand_axes:
         point = numpy.repeat(numpy.array(point)[None], 3, axis=0)
         expected_nearby_cells = numpy.repeat(
@@ -165,7 +165,7 @@ def test_cells_near_point(shape, point, expected_nearby_cells, expand_axes):
 def test_crs(shape, adjust_rotation):
     offset = (5, 10)
     crs = 3857
-    grid = HexGrid(size=10, offset=offset, crs=crs, shape=shape)
+    grid = HexGrid(size=10, offset=offset, crs=crs, orientation=shape)
     new_grid = grid.to_crs(crs=4326, adjust_rotation=adjust_rotation)
 
     expected_size = 8.983152841195213e-05
@@ -180,7 +180,7 @@ def test_crs(shape, adjust_rotation):
 @pytest.mark.parametrize("multi_index", [False, True])
 @pytest.mark.parametrize("include_selected", [False, True])
 def test_neighbours(shape, depth, index, multi_index, include_selected):
-    grid = HexGrid(size=3, shape=shape)
+    grid = HexGrid(size=3, orientation=shape)
 
     if multi_index:
         index = [index, index]
@@ -250,7 +250,7 @@ def test_neighbours_preserves_leading_index_dimensions():
 
 @pytest.mark.parametrize("shape", ["flat", "pointy"])
 def test_to_shapely_1_cell(shape):
-    grid = HexGrid(size=1.5, shape=shape)
+    grid = HexGrid(size=1.5, orientation=shape)
     id_ = [-3, 2]
     geom = grid.to_shapely(id_)
 
@@ -264,7 +264,7 @@ def test_to_shapely_1_cell(shape):
 
 @pytest.mark.parametrize("shape", ["flat", "pointy"])
 def test_to_shapely(shape):
-    grid = HexGrid(size=1.5, shape=shape)
+    grid = HexGrid(size=1.5, orientation=shape)
     ids = [[-3, 2], [3, -6]]
     geoms = grid.to_shapely(ids)
 
@@ -312,7 +312,7 @@ def test_to_shapely(shape):
     ],
 )
 def test_cell_corners(shape, expected_corners):
-    grid = HexGrid(size=1.5, shape=shape)
+    grid = HexGrid(size=1.5, orientation=shape)
     ids = [[-3, 2], [-3, 2]]
 
     corners = grid.cell_corners(ids)
@@ -322,7 +322,7 @@ def test_cell_corners(shape, expected_corners):
 
 
 def test_is_aligned_with():
-    grid = HexGrid(size=1.2, shape="pointy")
+    grid = HexGrid(size=1.2, orientation="pointy")
 
     is_aligned, reason = grid.is_aligned_with(grid)
     assert is_aligned
@@ -355,12 +355,12 @@ def test_is_aligned_with():
     assert not is_aligned
     assert "offset" in reason
 
-    other_grid = HexGrid(size=1.2, shape="flat")
+    other_grid = HexGrid(size=1.2, orientation="flat")
     is_aligned, reason = grid.is_aligned_with(other_grid)
     assert not is_aligned
     assert "orientation" in reason
 
-    other_grid = HexGrid(size=1.1, shape="flat", offset=(1, 1), crs=4326)
+    other_grid = HexGrid(size=1.1, orientation="flat", offset=(1, 1), crs=4326)
     is_aligned, reason = grid.is_aligned_with(other_grid)
     assert not is_aligned
     assert all(attr in reason for attr in ["CRS", "orientation", "cellsize", "offset"])
@@ -378,7 +378,7 @@ def test_is_aligned_with():
 @pytest.mark.parametrize("rot", (0, 15.5, 30, -26.2))
 @pytest.mark.parametrize("shape", ["pointy", "flat"])
 def test_centering_with_offset(shape, rot):
-    grid = HexGrid(size=3, shape=shape, rotation=rot)
+    grid = HexGrid(size=3, orientation=shape, rotation=rot)
     if shape == "pointy":
         grid.offset = (0, grid.dy / 2)
     else:
@@ -389,7 +389,7 @@ def test_centering_with_offset(shape, rot):
 @pytest.mark.parametrize("shape", ["flat", "pointy"])
 def test_offset_setters(shape):
     offset = (0.1, 0.2)
-    grid = HexGrid(size=0.3, shape=shape, offset=offset)
+    grid = HexGrid(size=0.3, orientation=shape, offset=offset)
 
     numpy.testing.assert_allclose(grid.offset, offset)
     new_grid = grid.update(offset=grid.offset)
@@ -409,14 +409,14 @@ def test_offset_setters(shape):
 )
 @pytest.mark.parametrize("shape", ["pointy", "flat"])
 def test_rotation_setter(rot, expected_rot_mat, shape):
-    grid = HexGrid(size=1.23, shape=shape)
+    grid = HexGrid(size=1.23, orientation=shape)
     grid.rotation = rot
     numpy.testing.assert_allclose(rot, grid.rotation)
     numpy.testing.assert_allclose(grid.rotation_matrix, expected_rot_mat)
 
 
 def test_shape_setter():
-    grid = HexGrid(size=1.23, shape="pointy", rotation=10)
+    grid = HexGrid(size=1.23, orientation="pointy", rotation=10)
     expected_rot_mat = numpy.array(
         [[0.98480775, -0.17364818], [0.17364818, 0.98480775]]
     )
@@ -437,12 +437,12 @@ def test_shape_setter():
 
 
 def test_size_setter():
-    grid = HexGrid(size=1.23, shape="pointy", rotation=10)
+    grid = HexGrid(size=1.23, orientation="pointy", rotation=10)
     numpy.testing.assert_allclose(grid.size, 1.23)
     grid.size = 3.21
     numpy.testing.assert_allclose(grid.size, 3.21)
 
-    grid = HexGrid(size=1.23, shape="flat", rotation=0, crs=4326)
+    grid = HexGrid(size=1.23, orientation="flat", rotation=0, crs=4326)
     numpy.testing.assert_allclose(grid.size, 1.23)
     grid.size = 3.21
     numpy.testing.assert_allclose(grid.size, 3.21)
@@ -455,7 +455,7 @@ def test_size_setter():
 
 @pytest.mark.parametrize("shape", ["flat", "pointy"])
 def test_area_setter(shape):
-    grid = HexGrid(size=1, shape=shape, rotation=10)
+    grid = HexGrid(size=1, orientation=shape, rotation=10)
     numpy.testing.assert_allclose(grid.area, 3**0.5 / 2)
     grid.area = 3.21
     numpy.testing.assert_allclose(grid.area, 3.21)
@@ -467,9 +467,9 @@ def test_area_setter(shape):
 
 
 def test_update():
-    grid = HexGrid(size=1, shape="pointy")
+    grid = HexGrid(size=1, orientation="pointy")
 
-    new_grid = grid.update(shape="flat")
+    new_grid = grid.update(orientation="flat")
     assert grid.shape == "pointy"
     assert new_grid.shape == "flat"
 
@@ -494,10 +494,19 @@ def test_update():
     numpy.testing.assert_allclose(new_grid.area, 4)
 
 
+def test_shape_argument_removed():
+    with pytest.raises(TypeError, match="Use 'orientation' instead"):
+        HexGrid(size=1, shape="flat")
+
+    grid = HexGrid(size=1)
+    with pytest.raises(TypeError, match="Use 'orientation' instead"):
+        grid.update(shape="flat")
+
+
 @pytest.mark.parametrize("size", [0.1, 2.3, 4, 1234])
 @pytest.mark.parametrize("shape", ["flat", "pointy"])
 def test_area(size, shape):
-    grid = HexGrid(size=size, shape=shape)
+    grid = HexGrid(size=size, orientation=shape)
     geom = grid.to_shapely((0, 0))
     numpy.testing.assert_allclose(grid.area, geom.area)
 
@@ -517,7 +526,7 @@ def test_area(size, shape):
 @pytest.mark.parametrize("rot", [0, 15, -69, 420])
 @pytest.mark.parametrize("cell_element", ["centroid", "corner"])
 def test_anchor(target_loc, shape, in_place, starting_offset, rot, cell_element):
-    grid = HexGrid(size=0.3, shape=shape, offset=starting_offset, rotation=rot)
+    grid = HexGrid(size=0.3, orientation=shape, offset=starting_offset, rotation=rot)
     if in_place:
         grid.anchor(target_loc, cell_element=cell_element, in_place=True)
         new_grid = grid

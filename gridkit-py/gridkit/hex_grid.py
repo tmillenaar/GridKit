@@ -1,4 +1,3 @@
-import warnings
 from typing import Literal, Tuple
 
 import numpy
@@ -21,8 +20,8 @@ class HexGrid(BaseGrid):
     Initialization parameters
     -------------------------
     size: `float`, None
-        The spacing between two cell centroids in horizontal direction if ``shape`` is "pointy",
-        or in vertical direction if ``shape`` is "flat". Cannot be supplied together with `area` or 'side_length'.
+        The spacing between two cell centroids in horizontal direction if ``orientation`` is "pointy",
+        or in vertical direction if ``orientation`` is "flat". Cannot be supplied together with `area` or 'side_length'.
     area: `float`, None
         The area of a cell. Cannot be supplied together with `size` or 'side_length'.
     side_length: `float`, None
@@ -32,8 +31,6 @@ class HexGrid(BaseGrid):
         The orientation of the cells in the grid.
         If ``orientation`` is "pointy" the cells will be pointy side up and the regular axis will be in horizontal direction.
         If ``orientation`` is "flat", the cells will be flat side up and the regular axis will be in vertical direction.
-    shape: `Literal["pointy", "flat"]`, None
-        Renamed to 'orientation'. Still a vible arguement for now for legacy reasons, will be removed in the future.
     offset: `Tuple(float, float)`, (0,0)
         The offset in dx and dy.
         Shifts the whole grid by the specified amount.
@@ -63,23 +60,15 @@ class HexGrid(BaseGrid):
         area=None,
         side_length=None,
         orientation=None,  # default "pointy"
-        shape=None,  # deprecated in favor of orientation
         offset=(0, 0),
         rotation=0,
         **kwargs,
     ):
-        if shape is not None:
-            if orientation is not None:
-                raise ValueError(
-                    "Both 'orientation' and 'shape' have been provided. 'shape' is deprecated, please only use 'orientaiton'."
-                )
-            else:
-                orientation = shape
-                warnings.warn(
-                    "'shape' has been renamed to 'orientation' and will be deprecated in a future version",
-                    DeprecationWarning,
-                )
-        elif orientation is None:  # Set default
+        if "shape" in kwargs:
+            raise TypeError(
+                "The 'shape' argument has been removed. Use 'orientation' instead."
+            )
+        if orientation is None:  # Set default
             orientation = "pointy"
 
         supplied_sizes = set()
@@ -181,8 +170,8 @@ class HexGrid(BaseGrid):
             )
         self._size = self._area_to_size(value)
         self._grid = self._update_inner_grid(size=self._size)
-        self._dx = self._grid.dx() if self.shape == "pointy" else self._grid.dy()
-        self._dy = self._grid.dy() if self.shape == "pointy" else self._grid.dx()
+        self._dx = self._grid.dx() if self.orientation == "pointy" else self._grid.dy()
+        self._dy = self._grid.dy() if self.orientation == "pointy" else self._grid.dx()
 
     @property
     def offset(self) -> float:
@@ -760,7 +749,6 @@ class HexGrid(BaseGrid):
         self,
         size=None,
         orientation=None,
-        shape=None,  # deprecated in favor of 'orientation'
         area=None,
         offset=None,
         rotation=None,
@@ -778,8 +766,6 @@ class HexGrid(BaseGrid):
             The area of a cell. Cannot be supplied together with ``size``.
         orientation: Literal["pointy", "flat"]
             The new orientation of the grid cells
-        shape: Literal["pointy", "flat"]
-            The new orientation of the grid cells. Note: only exposed for backwards compatibility, use orientation instead.
         offset: Tuple[float, float]
             The new offset of the origin of the grid
         rotation: float
@@ -792,22 +778,11 @@ class HexGrid(BaseGrid):
 
         Returns
         -------
-        :class:`.RectGrid`
+        :class:`.HexGrid`
             A modified copy of the current grid
         """
         if size is None and area is None:
             size = self.size
-        if shape is not None:
-            if orientation is None:
-                orientation = shape
-                warnings.warn(
-                    "'Shape' has been renamed to 'orientation' and will be removed in a future version.",
-                    DeprecationWarning,
-                )
-            else:
-                raise ValueError(
-                    "Both 'shape' and 'orientation' were supplied, please only use 'orientation' and not use 'shape', which will be deprecated."
-                )
         if orientation is None:
             orientation = self.orientation
         if offset is None:

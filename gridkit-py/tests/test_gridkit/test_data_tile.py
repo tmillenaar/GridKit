@@ -767,8 +767,8 @@ def test_from_bounds_as_rect(nodata_value):
         TriGrid(size=10, rotation=13, orientation="flat"),
         TriGrid(size=10, rotation=13, orientation="pointy"),
         RectGrid(size=10, rotation=13),
-        HexGrid(size=10, rotation=13, shape="flat"),
-        HexGrid(size=10, rotation=13, shape="pointy"),
+        HexGrid(size=10, rotation=13, orientation="flat"),
+        HexGrid(size=10, rotation=13, orientation="pointy"),
     ],
 )
 @pytest.mark.parametrize("method", ["linear", "nearest", "cubic"])
@@ -799,8 +799,8 @@ def test_from_interpolated_points(grid, method):
         TriGrid(size=10, rotation=13, orientation="flat"),
         TriGrid(size=10, rotation=13, orientation="pointy"),
         RectGrid(size=10, rotation=13),
-        HexGrid(size=10, rotation=13, shape="flat"),
-        HexGrid(size=10, rotation=13, shape="pointy"),
+        HexGrid(size=10, rotation=13, orientation="flat"),
+        HexGrid(size=10, rotation=13, orientation="pointy"),
     ],
 )
 @pytest.mark.parametrize("method", ["linear", "nearest", "cubic"])
