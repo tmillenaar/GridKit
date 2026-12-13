@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>tile &mdash; GridKit v1.1.0 documentation</title>
+  <title>tile &mdash; GridKit v2.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
@@ -15,10 +15,10 @@
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
 
   
-    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/api/gridkit.tile.html" />
+    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v2.0.0/api/gridkit.tile.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=0737924e"></script>
+      <script src="../_static/documentation_options.js?v=aa039f9c"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -57,7 +57,6 @@
 <li class="toctree-l2 current"><a class="reference internal" href="gridkit.html">gridkit</a><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="gridkit._statistical_functions.html">_statistical_functions</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.base_grid.html">base_grid</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gridkit.bounded_grid.html">bounded_grid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.deprecation.html">deprecation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.doc_utils.html">doc_utils</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.errors.html">errors</a></li>
@@ -131,7 +130,8 @@
 which is the cell that defines the bottom-left corner of the tile,
 and <code class="docutils literal notranslate"><span class="pre">nx</span></code> and <code class="docutils literal notranslate"><span class="pre">ny</span></code>, which are the number of cells in the x and y directions, respectively.</p>
 <p>Each tile is associated with a particular grid and the Tile refers to a selection
-of grid indices on that grid. The associated grid can be accessed using the <code class="docutils literal notranslate"><span class="pre">.grid</span></code> property.</p>
+of grid indices on that grid. A copy of the associated grid can be obtained using
+<a class="reference internal" href="#gridkit.tile.Tile.get_grid" title="gridkit.tile.Tile.get_grid"><code class="xref py py-meth docutils literal notranslate"><span class="pre">Tile.get_grid()</span></code></a>.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p><code class="docutils literal notranslate"><span class="pre">nx</span></code> and <code class="docutils literal notranslate"><span class="pre">ny</span></code> can be seen as ‘right’ and ‘up’, respectively, when the rotation of the grid is zero.
@@ -314,7 +314,7 @@ inverse of <a class="reference internal" href="#gridkit.tile.Tile.upscale" title
 
 <dl class="py method">
 <dt class="sig sig-object py" id="gridkit.tile.Tile.to_shapely">
-<span class="sig-name descname"><span class="pre">to_shapely</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">as_multipolygon</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gridkit/tile.html#Tile.to_shapely"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gridkit.tile.Tile.to_shapely" title="Link to this definition"></a></dt>
+<span class="sig-name descname"><span class="pre">to_shapely</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gridkit/tile.html#Tile.to_shapely"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gridkit.tile.Tile.to_shapely" title="Link to this definition"></a></dt>
 <dd><p>Refer to parent method <a class="reference internal" href="gridkit.base_grid.html#gridkit.base_grid.BaseGrid.to_shapely" title="gridkit.base_grid.BaseGrid.to_shapely"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.to_shapely()</span></code></a></p>
 <dl class="simple">
 <dt>Difference with parent method:</dt><dd><p><cite>index</cite> is optional.
@@ -522,7 +522,7 @@ Tile are determined by the extent of the supplied <cite>points</cite>.</p>
 </dl>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.resample" title="gridkit.bounded_grid.BoundedGrid.resample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoundedGrid.resample()</span></code></a>, <a class="reference internal" href="gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.interpolate" title="gridkit.bounded_grid.BoundedGrid.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoundedGrid.interpolate()</span></code></a>, <a class="reference internal" href="gridkit.base_grid.html#gridkit.base_grid.BaseGrid.interp_from_points" title="gridkit.base_grid.BaseGrid.interp_from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">interp_from_points()</span></code></a></p>
+<p><a class="reference internal" href="gridkit.base_grid.html#gridkit.base_grid.BaseGrid.interp_from_points" title="gridkit.base_grid.BaseGrid.interp_from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.interp_from_points()</span></code></a>, <a class="reference internal" href="#gridkit.tile.DataTile.interpolate" title="gridkit.tile.DataTile.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.interpolate()</span></code></a></p>
 </div>
 </dd></dl>
 
@@ -681,7 +681,7 @@ Default: “nearest”</p></li>
 </dl>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.resample" title="gridkit.bounded_grid.BoundedGrid.resample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoundedGrid.resample()</span></code></a>, <a class="reference internal" href="gridkit.base_grid.html#gridkit.base_grid.BaseGrid.interp_from_points" title="gridkit.base_grid.BaseGrid.interp_from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.interp_from_points()</span></code></a></p>
+<p><a class="reference internal" href="#gridkit.tile.DataTile.resample" title="gridkit.tile.DataTile.resample"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.resample()</span></code></a>, <a class="reference internal" href="gridkit.base_grid.html#gridkit.base_grid.BaseGrid.interp_from_points" title="gridkit.base_grid.BaseGrid.interp_from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.interp_from_points()</span></code></a></p>
 </div>
 </dd></dl>
 
@@ -700,7 +700,7 @@ No transformation is done if any of the grids has no CRS set.</p></li>
 <li><p>Find the cells of the original grid that are nearby each of the centroids of the cells found in 2.
 How many nearby cells are selected depends on the selected <code class="docutils literal notranslate"><span class="pre">method</span></code></p></li>
 <li><p>Interpolate the values using the supplied <code class="docutils literal notranslate"><span class="pre">method</span></code> at each of the centroids of the alignment grid cells selected in 2.</p></li>
-<li><p>Create a new bounded grid using the attributes of the alignment grid</p></li>
+<li><p>Create a new <a class="reference internal" href="#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> using the attributes of the alignment grid</p></li>
 </ol>
 </dd>
 </dl>
@@ -730,15 +730,15 @@ Default: “nearest”</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The interpolated values at the supplied points</p>
+<dd class="field-even"><p>A data tile with the interpolated values</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid" title="gridkit.bounded_grid.BoundedGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoundedGrid</span></code></a></p>
+<dd class="field-odd"><p><a class="reference internal" href="#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a></p>
 </dd>
 </dl>
 <div class="admonition seealso">
 <p class="admonition-title">See also</p>
-<p><a class="reference internal" href="gridkit.bounded_grid.html#gridkit.bounded_grid.BoundedGrid.interpolate" title="gridkit.bounded_grid.BoundedGrid.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BoundedGrid.interpolate()</span></code></a>, <a class="reference internal" href="gridkit.base_grid.html#gridkit.base_grid.BaseGrid.interp_from_points" title="gridkit.base_grid.BaseGrid.interp_from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.interp_from_points()</span></code></a></p>
+<p><a class="reference internal" href="#gridkit.tile.DataTile.interpolate" title="gridkit.tile.DataTile.interpolate"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.interpolate()</span></code></a>, <a class="reference internal" href="gridkit.base_grid.html#gridkit.base_grid.BaseGrid.interp_from_points" title="gridkit.base_grid.BaseGrid.interp_from_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">BaseGrid.interp_from_points()</span></code></a></p>
 </div>
 </dd></dl>
 
@@ -758,10 +758,10 @@ such as an epsg integer (eg 4326), an authority string (eg “EPSG:4326”) or a
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>A copy of the grid with modified cell spacing and bounds to match the specified CRS</p>
+<dd class="field-even"><p>A data tile with modified cell spacing and bounds to match the specified CRS</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p><a class="reference internal" href="gridkit.rect_grid.html#gridkit.rect_grid.BoundedRectGrid" title="gridkit.rect_grid.BoundedRectGrid"><code class="xref py py-class docutils literal notranslate"><span class="pre">BoundedRectGrid</span></code></a></p>
+<dd class="field-odd"><p><a class="reference internal" href="#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a></p>
 </dd>
 </dl>
 <div class="admonition seealso">
@@ -925,7 +925,7 @@ Each cell will then contain the mean or average value of that cell accross the s
     }
   </style>
   <span class="rst-current-version" data-toggle="rst-current-version">
-    Version: v1.1.0
+    Version: v2.0.0
     <span class="fa fa-caret-down"></span>
   </span>
   <div class="rst-other-versions">
@@ -938,7 +938,11 @@ Each cell will then contain the mean or average value of that cell accross the s
         </li>
       
         <li class="current">
-          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a>   <--
+          <a href="https://tmillenaar.github.io/GridKit/versions/v2.0.0/index.html">v2.0.0</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

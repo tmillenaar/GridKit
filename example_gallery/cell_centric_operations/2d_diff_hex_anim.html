@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2D Diffusion &mdash; GridKit v1.1.0 documentation</title>
+  <title>2D Diffusion &mdash; GridKit v2.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
@@ -15,10 +15,10 @@
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
 
   
-    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/example_gallery/cell_centric_operations/2d_diff_hex_anim.html" />
+    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v2.0.0/example_gallery/cell_centric_operations/2d_diff_hex_anim.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=0737924e"></script>
+      <script src="../../_static/documentation_options.js?v=aa039f9c"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -567,42 +567,42 @@ input[type=range].anim-slider {
 </style>
 
 <div class="animation">
-  <img id="_anim_img1620a9cdf81d405c95c589b55246585a">
+  <img id="_anim_img2e6d474b17984fcdb6badf33bce20cf1">
   <div class="anim-controls">
-    <input id="_anim_slider1620a9cdf81d405c95c589b55246585a" type="range" class="anim-slider"
+    <input id="_anim_slider2e6d474b17984fcdb6badf33bce20cf1" type="range" class="anim-slider"
            name="points" min="0" max="1" step="1" value="0"
-           oninput="anim1620a9cdf81d405c95c589b55246585a.set_frame(parseInt(this.value));">
+           oninput="anim2e6d474b17984fcdb6badf33bce20cf1.set_frame(parseInt(this.value));">
     <div class="anim-buttons">
-      <button title="Decrease speed" aria-label="Decrease speed" onclick="anim1620a9cdf81d405c95c589b55246585a.slower()">
+      <button title="Decrease speed" aria-label="Decrease speed" onclick="anim2e6d474b17984fcdb6badf33bce20cf1.slower()">
           <i class="fa fa-minus"></i></button>
-      <button title="First frame" aria-label="First frame" onclick="anim1620a9cdf81d405c95c589b55246585a.first_frame()">
+      <button title="First frame" aria-label="First frame" onclick="anim2e6d474b17984fcdb6badf33bce20cf1.first_frame()">
         <i class="fa fa-fast-backward"></i></button>
-      <button title="Previous frame" aria-label="Previous frame" onclick="anim1620a9cdf81d405c95c589b55246585a.previous_frame()">
+      <button title="Previous frame" aria-label="Previous frame" onclick="anim2e6d474b17984fcdb6badf33bce20cf1.previous_frame()">
           <i class="fa fa-step-backward"></i></button>
-      <button title="Play backwards" aria-label="Play backwards" onclick="anim1620a9cdf81d405c95c589b55246585a.reverse_animation()">
+      <button title="Play backwards" aria-label="Play backwards" onclick="anim2e6d474b17984fcdb6badf33bce20cf1.reverse_animation()">
           <i class="fa fa-play fa-flip-horizontal"></i></button>
-      <button title="Pause" aria-label="Pause" onclick="anim1620a9cdf81d405c95c589b55246585a.pause_animation()">
+      <button title="Pause" aria-label="Pause" onclick="anim2e6d474b17984fcdb6badf33bce20cf1.pause_animation()">
           <i class="fa fa-pause"></i></button>
-      <button title="Play" aria-label="Play" onclick="anim1620a9cdf81d405c95c589b55246585a.play_animation()">
+      <button title="Play" aria-label="Play" onclick="anim2e6d474b17984fcdb6badf33bce20cf1.play_animation()">
           <i class="fa fa-play"></i></button>
-      <button title="Next frame" aria-label="Next frame" onclick="anim1620a9cdf81d405c95c589b55246585a.next_frame()">
+      <button title="Next frame" aria-label="Next frame" onclick="anim2e6d474b17984fcdb6badf33bce20cf1.next_frame()">
           <i class="fa fa-step-forward"></i></button>
-      <button title="Last frame" aria-label="Last frame" onclick="anim1620a9cdf81d405c95c589b55246585a.last_frame()">
+      <button title="Last frame" aria-label="Last frame" onclick="anim2e6d474b17984fcdb6badf33bce20cf1.last_frame()">
           <i class="fa fa-fast-forward"></i></button>
-      <button title="Increase speed" aria-label="Increase speed" onclick="anim1620a9cdf81d405c95c589b55246585a.faster()">
+      <button title="Increase speed" aria-label="Increase speed" onclick="anim2e6d474b17984fcdb6badf33bce20cf1.faster()">
           <i class="fa fa-plus"></i></button>
     </div>
-    <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select1620a9cdf81d405c95c589b55246585a"
+    <form title="Repetition mode" aria-label="Repetition mode" action="#n" name="_anim_loop_select2e6d474b17984fcdb6badf33bce20cf1"
           class="anim-state">
-      <input type="radio" name="state" value="once" id="_anim_radio1_1620a9cdf81d405c95c589b55246585a"
+      <input type="radio" name="state" value="once" id="_anim_radio1_2e6d474b17984fcdb6badf33bce20cf1"
              >
-      <label for="_anim_radio1_1620a9cdf81d405c95c589b55246585a">Once</label>
-      <input type="radio" name="state" value="loop" id="_anim_radio2_1620a9cdf81d405c95c589b55246585a"
+      <label for="_anim_radio1_2e6d474b17984fcdb6badf33bce20cf1">Once</label>
+      <input type="radio" name="state" value="loop" id="_anim_radio2_2e6d474b17984fcdb6badf33bce20cf1"
              checked>
-      <label for="_anim_radio2_1620a9cdf81d405c95c589b55246585a">Loop</label>
-      <input type="radio" name="state" value="reflect" id="_anim_radio3_1620a9cdf81d405c95c589b55246585a"
+      <label for="_anim_radio2_2e6d474b17984fcdb6badf33bce20cf1">Loop</label>
+      <input type="radio" name="state" value="reflect" id="_anim_radio3_2e6d474b17984fcdb6badf33bce20cf1"
              >
-      <label for="_anim_radio3_1620a9cdf81d405c95c589b55246585a">Reflect</label>
+      <label for="_anim_radio3_2e6d474b17984fcdb6badf33bce20cf1">Reflect</label>
     </form>
   </div>
 </div>
@@ -612,9 +612,9 @@ input[type=range].anim-slider {
   /* Instantiate the Animation class. */
   /* The IDs given should match those used in the template above. */
   (function() {
-    var img_id = "_anim_img1620a9cdf81d405c95c589b55246585a";
-    var slider_id = "_anim_slider1620a9cdf81d405c95c589b55246585a";
-    var loop_select_id = "_anim_loop_select1620a9cdf81d405c95c589b55246585a";
+    var img_id = "_anim_img2e6d474b17984fcdb6badf33bce20cf1";
+    var slider_id = "_anim_slider2e6d474b17984fcdb6badf33bce20cf1";
+    var loop_select_id = "_anim_loop_select2e6d474b17984fcdb6badf33bce20cf1";
     var frames = new Array(9);
 
   frames[0] = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAHgCAYAAAA10dzkAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90\
@@ -11142,12 +11142,12 @@ P7tRX+XZUFB0AAAAAElFTkSuQmCC\
     /* set a timeout to make sure all the above elements are created before
        the object is initialized. */
     setTimeout(function() {
-        anim1620a9cdf81d405c95c589b55246585a = new Animation(frames, img_id, slider_id, 200.0,
+        anim2e6d474b17984fcdb6badf33bce20cf1 = new Animation(frames, img_id, slider_id, 200.0,
                                  loop_select_id);
     }, 0);
   })()
 </script></div>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 2.264 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 3.008 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-example-gallery-cell-centric-operations-2d-diff-hex-anim-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/be9a205be0e4825e42f57a2d24e3f803/2d_diff_hex_anim.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">2d_diff_hex_anim.ipynb</span></code></a></p>
@@ -11196,7 +11196,7 @@ P7tRX+XZUFB0AAAAAElFTkSuQmCC\
     }
   </style>
   <span class="rst-current-version" data-toggle="rst-current-version">
-    Version: v1.1.0
+    Version: v2.0.0
     <span class="fa fa-caret-down"></span>
   </span>
   <div class="rst-other-versions">
@@ -11209,7 +11209,11 @@ P7tRX+XZUFB0AAAAAElFTkSuQmCC\
         </li>
       
         <li class="current">
-          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a>   <--
+          <a href="https://tmillenaar.github.io/GridKit/versions/v2.0.0/index.html">v2.0.0</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

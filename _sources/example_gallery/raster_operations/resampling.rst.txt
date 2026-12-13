@@ -33,7 +33,7 @@ This new dataset can have a different resolution, cell shape or Coordinate Refer
 
 In GridKit, resampling is generally done by defining a new grid and resampling onto that new grid.
 In this example a DEM is read from a geotiff file.
-The read function returns a BoundedRectGrid object that will serve as the initial state.
+The read function returns a DataTile object that will serve as the initial state.
 Several grids with different cell shapes are then defined on which the DEM data can be resampled.
 
 .. GENERATED FROM PYTHON SOURCE LINES 20-30
@@ -58,7 +58,7 @@ Several grids with different cell shapes are then defined on which the DEM data 
 
  .. code-block:: none
 
-    /tmp/gridkit_docs/v1.1.0/gridkit-py/gridkit/io.py:313: UserWarning: The data type '0.0' cannot be safely converted into 'int16' for file ../../tests/data/alps_dem.tiff. Falling back to unsafe cast. Consider fixing the nodata value in the metadata of the file.
+    /tmp/gridkit_docs/v2.0.0/gridkit-py/gridkit/io.py:123: UserWarning: The data type '0.0' cannot be safely converted into 'int16' for file ../../tests/data/alps_dem.tiff. Falling back to unsafe cast. Consider fixing the nodata value in the metadata of the file.
       warnings.warn(
     Original resolution in (dx, dy): (2.0, 2.0)
 
@@ -150,11 +150,11 @@ for a fair visual comparison.
 .. code-block:: Python
 
     hexdem_flat = dem.resample(
-        HexGrid(area=rectdem.get_grid().area, shape="flat", crs=dem.get_grid().crs),
+        HexGrid(area=rectdem.get_grid().area, orientation="flat", crs=dem.get_grid().crs),
         method="linear",
     )
     hexdem_pointy = dem.resample(
-        HexGrid(area=rectdem.get_grid().area, shape="pointy", crs=dem.get_grid().crs),
+        HexGrid(area=rectdem.get_grid().area, orientation="pointy", crs=dem.get_grid().crs),
         method="linear",
     )
 
@@ -164,15 +164,6 @@ for a fair visual comparison.
 
 
 
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /tmp/gridkit_docs/v1.1.0/gridkit-py/examples/raster_operations/resampling.py:76: DeprecationWarning: 'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0.
-      HexGrid(area=rectdem.get_grid().area, shape="flat", crs=dem.get_grid().crs),
-    /tmp/gridkit_docs/v1.1.0/gridkit-py/examples/raster_operations/resampling.py:80: DeprecationWarning: 'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0.
-      HexGrid(area=rectdem.get_grid().area, shape="pointy", crs=dem.get_grid().crs),
 
 
 
@@ -255,7 +246,7 @@ function, which is less performant but works on generalized shapes.
 
  .. code-block:: none
 
-    /tmp/gridkit_docs/v1.1.0/gridkit-py/gridkit/doc_utils.py:157: UserWarning: Adding colorbar to a different Figure <Figure size 640x480 with 2 Axes> than <Figure size 640x480 with 1 Axes> which fig.colorbar is called on.
+    /tmp/gridkit_docs/v2.0.0/gridkit-py/gridkit/doc_utils.py:157: UserWarning: Adding colorbar to a different Figure <Figure size 640x480 with 2 Axes> than <Figure size 640x480 with 1 Axes> which fig.colorbar is called on.
       plt.colorbar(im)
 
 
@@ -331,7 +322,7 @@ This concludes the example. Naturally, this example can also be used to upsample
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.865 seconds)
+   **Total running time of the script:** (0 minutes 1.110 seconds)
 
 
 .. _sphx_glr_download_example_gallery_raster_operations_resampling.py:

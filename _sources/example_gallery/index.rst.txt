@@ -512,7 +512,7 @@ The following examples highlight the interactions between vector data and regula
 
 .. raw:: html
 
-    <div class="sphx-glr-thumbcontainer" tooltip="Fill a BoundedGrid based on point data">
+    <div class="sphx-glr-thumbcontainer" tooltip="Fill a DataTile based on point data">
 
 .. only:: html
 

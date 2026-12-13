@@ -36,15 +36,15 @@ import geopandas
 import matplotlib.pyplot as plt
 import pandas
 
-from gridkit import read_raster
+from gridkit import Tile, read_raster
 
 rivers = geopandas.read_file("../../tests/data/streams.gpkg")
 lakes = geopandas.read_file("../../tests/data/lakes.gpkg")
 dem = read_raster("../../tests/data/alps_dem.tiff")
 
-water_bodies = pandas.concat([rivers, lakes]).reset_index().to_crs(dem.crs)
+water_bodies = pandas.concat([rivers, lakes]).reset_index().to_crs(dem.get_grid().crs)
 
-river_cell_ids = dem.intersect_geometries(water_bodies.geometry)
+river_cell_ids = dem.get_grid().intersect_geometries(water_bodies.geometry)
 # %%
 #
 # Visualization
@@ -54,7 +54,19 @@ river_cell_ids = dem.intersect_geometries(water_bodies.geometry)
 # Since ``intersect_geometries`` does it's own cropping, cropping the grid before ``intersect_geometries`` does not increase performance.
 # A plot showing DEM, the geometries (orange) and the selected cells (red) is then generated as follows:
 
-dem = dem.crop(water_bodies.total_bounds, bounds_crs=water_bodies.crs, buffer_cells=20)
+grid = dem.get_grid()
+start_id = grid.cell_at_point(water_bodies.total_bounds[:2])
+end_id = grid.cell_at_point(water_bodies.total_bounds[2:])
+buffer_cells = 20
+start_id.index -= buffer_cells
+end_id.index += buffer_cells
+crop_tile = Tile(
+    grid,
+    start_id,
+    end_id.x - start_id.x,
+    end_id.y - start_id.y,
+)
+dem = dem.crop(crop_tile)
 
 
 def generate_plot():

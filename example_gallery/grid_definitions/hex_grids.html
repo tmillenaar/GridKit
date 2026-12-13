@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Hexagon grids &mdash; GridKit v1.1.0 documentation</title>
+  <title>Hexagon grids &mdash; GridKit v2.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
@@ -15,10 +15,10 @@
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
 
   
-    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/example_gallery/grid_definitions/hex_grids.html" />
+    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v2.0.0/example_gallery/grid_definitions/hex_grids.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=0737924e"></script>
+      <script src="../../_static/documentation_options.js?v=aa039f9c"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -123,7 +123,7 @@ and how they compare to one another.</p>
 </span><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="nn">.</span><span class="nn">doc_utils</span><span class="w"> </span><span class="kn">import</span> <a class="sphx-glr-backref-module-gridkit-doc_utils sphx-glr-backref-type-py-function reference internal" href="../../api/gridkit.doc_utils.html#gridkit.doc_utils.plot_polygons" title="gridkit.doc_utils.plot_polygons"><span class="n">plot_polygons</span></a><span class="w">
 </span><span class="w">
 </span><span class="c1"># create a grid</span><span class="w">
-</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">main_grid</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">HexGrid</span></a><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">pointy</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">main_grid</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">HexGrid</span></a><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">pointy</span><span class="s2">&quot;</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><span class="n">target_loc</span> <span class="o">=</span> <span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="w">
 </span><span class="w">
@@ -139,10 +139,6 @@ and how they compare to one another.</p>
 </span><span class="w">
 </span><span class="n">main_shapes</span> <span class="o">=</span> <span class="n">get_cells_around_target</span><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">main_grid</span></a><span class="p">)</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/tmp/gridkit_docs/v1.1.0/gridkit-py/examples/grid_definitions/hex_grids.py:26: DeprecationWarning: 'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0.
-  main_grid = HexGrid(size=10, shape="pointy")
-</pre></div>
-</div>
 <p>Now we have shapes representing some of the cells in the grid.
 Let’s plot the shapes to see what we are dealing with.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib</span><span class="nn">.</span><span class="nn">pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="w">
@@ -215,7 +211,7 @@ we also obtain interesting patterns.</p>
 </span></pre></div></div>
 <img src="../../_images/sphx_glr_hex_grids_004.png" srcset="../../_images/sphx_glr_hex_grids_004.png" alt="hex grids" class = "sphx-glr-single-img"/><p>Grids that overlap and intersect in predictable ways can be utilized to select particular cells of interest.
 See <a class="reference internal" href="../cell_centric_operations/selecting_cells.html#example-selecting-cells"><span class="std std-ref">Cell selection using other grids</span></a> for a example where this is done.</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.209 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.271 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-example-gallery-grid-definitions-hex-grids-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/8a7ba0282faa773492ac8af4740356e0/hex_grids.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">hex_grids.ipynb</span></code></a></p>
@@ -264,7 +260,7 @@ See <a class="reference internal" href="../cell_centric_operations/selecting_cel
     }
   </style>
   <span class="rst-current-version" data-toggle="rst-current-version">
-    Version: v1.1.0
+    Version: v2.0.0
     <span class="fa fa-caret-down"></span>
   </span>
   <div class="rst-other-versions">
@@ -277,7 +273,11 @@ See <a class="reference internal" href="../cell_centric_operations/selecting_cel
         </li>
       
         <li class="current">
-          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a>   <--
+          <a href="https://tmillenaar.github.io/GridKit/versions/v2.0.0/index.html">v2.0.0</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

@@ -14,7 +14,7 @@ This new dataset can have a different resolution, cell shape or Coordinate Refer
 
 In GridKit, resampling is generally done by defining a new grid and resampling onto that new grid.
 In this example a DEM is read from a geotiff file.
-The read function returns a BoundedRectGrid object that will serve as the initial state.
+The read function returns a DataTile object that will serve as the initial state.
 Several grids with different cell shapes are then defined on which the DEM data can be resampled.
 """
 
@@ -73,11 +73,11 @@ plt.show()
 # for a fair visual comparison.
 #
 hexdem_flat = dem.resample(
-    HexGrid(area=rectdem.get_grid().area, shape="flat", crs=dem.get_grid().crs),
+    HexGrid(area=rectdem.get_grid().area, orientation="flat", crs=dem.get_grid().crs),
     method="linear",
 )
 hexdem_pointy = dem.resample(
-    HexGrid(area=rectdem.get_grid().area, shape="pointy", crs=dem.get_grid().crs),
+    HexGrid(area=rectdem.get_grid().area, orientation="pointy", crs=dem.get_grid().crs),
     method="linear",
 )
 

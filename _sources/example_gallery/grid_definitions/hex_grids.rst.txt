@@ -44,7 +44,7 @@ Let's create a grid and obtain the polygons in some area of interest.
     from gridkit.doc_utils import plot_polygons
 
     # create a grid
-    main_grid = HexGrid(size=10, shape="pointy")
+    main_grid = HexGrid(size=10, orientation="pointy")
 
     target_loc = (0, 0)
 
@@ -63,13 +63,6 @@ Let's create a grid and obtain the polygons in some area of interest.
 
 
 
-
-.. rst-class:: sphx-glr-script-out
-
- .. code-block:: none
-
-    /tmp/gridkit_docs/v1.1.0/gridkit-py/examples/grid_definitions/hex_grids.py:26: DeprecationWarning: 'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0.
-      main_grid = HexGrid(size=10, shape="pointy")
 
 
 
@@ -234,7 +227,7 @@ See :ref:`example selecting cells` for a example where this is done.
 
 .. rst-class:: sphx-glr-timing
 
-   **Total running time of the script:** (0 minutes 0.209 seconds)
+   **Total running time of the script:** (0 minutes 0.271 seconds)
 
 
 .. _sphx_glr_download_example_gallery_grid_definitions_hex_grids.py:

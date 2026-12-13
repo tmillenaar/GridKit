@@ -5,7 +5,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>gridkit.base_grid &mdash; GridKit v1.1.0 documentation</title>
+  <title>gridkit.base_grid &mdash; GridKit v2.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
@@ -14,10 +14,10 @@
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
 
   
-    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/_modules/gridkit/base_grid.html" />
+    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v2.0.0/_modules/gridkit/base_grid.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=0737924e"></script>
+      <script src="../../_static/documentation_options.js?v=aa039f9c"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -85,17 +85,14 @@
              
   <h1>Source code for gridkit.base_grid</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">abc</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">functools</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Literal</span><span class="p">,</span> <span class="n">Tuple</span>
 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">scipy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shapely</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pyproj</span><span class="w"> </span><span class="kn">import</span> <span class="n">CRS</span><span class="p">,</span> <span class="n">Transformer</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.deprecation</span><span class="w"> </span><span class="kn">import</span> <span class="n">warn_deprecated</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.gridkit_rs</span><span class="w"> </span><span class="kn">import</span> <span class="n">shapes</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.index</span><span class="w"> </span><span class="kn">import</span> <span class="n">GridIndex</span><span class="p">,</span> <span class="n">validate_index</span>
 
@@ -131,9 +128,8 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">definition</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""The parameters that define the infinite grid.</span>
 <span class="sd">        Passing these parameters into a new object instance will create a perfectly aligned grid.</span>
-<span class="sd">        Note that Bounded Grids are defined by the bounds and data.</span>
-<span class="sd">        Therefore, the properties returned by this property do describe the grid but cannot be used</span>
-<span class="sd">        to create a new Bounded Grid object instance.</span>
+<span class="sd">        Note that this property only describes the infinite grid. The extent of a</span>
+<span class="sd">        :class:`.Tile` is defined separately.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
@@ -266,9 +262,6 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">centroid</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">float</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Coordinates at the center of the cell(s) specified by ``index``.</span>
 
-<span class="sd">        If this method is called on a 'Bounded' class, the ``index`` argument is optional.</span>
-<span class="sd">        In such a case the cell IDs of the cells contained in the Bounded product are returned.</span>
-
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
 <span class="sd">        index: :class:`.GridIndex`</span>
@@ -296,36 +289,6 @@
 <span class="sd">        For a TriGrid there are 6 nearby points.</span>
 <span class="sd">        For a HexGrid there are 3 nearby points.</span>
 <span class="sd">        For a RectGrid there are 4 nearby points.</span>
-<span class="sd">        """</span>
-        <span class="k">pass</span></div>
-
-
-<div class="viewcode-block" id="BaseGrid.to_bounded">
-<a class="viewcode-back" href="../../api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.to_bounded">[docs]</a>
-    <span class="nd">@abc</span><span class="o">.</span><span class="n">abstractmethod</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">to_bounded</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bounds</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">nan</span><span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Create a bounded version of this grid where the data in the bounds is filled with the supplied `fill_value`</span>
-
-<span class="sd">        Parameters</span>
-<span class="sd">        ----------</span>
-<span class="sd">        bounds: :class:`tuple`</span>
-<span class="sd">            The bounds of the area of interest in (minx, miny, maxx, maxy).</span>
-<span class="sd">            The bounds need to be aligned to the grid.</span>
-<span class="sd">            See :meth:`.BaseGrid.align_bounds`</span>
-<span class="sd">        fill_value: `numpy.dtype` (optional)</span>
-<span class="sd">            The value to assign to the newly created array that fills the supplied bounds.</span>
-<span class="sd">            Default: numpy.nan</span>
-
-<span class="sd">        Returns</span>
-<span class="sd">        -------</span>
-<span class="sd">        :class:`.BoundedHexGrid` or :class:`.BoundedRectGrid`</span>
-<span class="sd">            A bounded version of the current grid where the data is filled with `fill_value`.</span>
-
-<span class="sd">        See also</span>
-<span class="sd">        --------</span>
-<span class="sd">        :meth:`.BaseGrid.to_bounded`</span>
-<span class="sd">        :meth:`.RectGrid.to_bounded`</span>
-<span class="sd">        :meth:`.HexGrid.to_bounded`</span>
 <span class="sd">        """</span>
         <span class="k">pass</span></div>
 
@@ -391,17 +354,12 @@
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">depth</span> <span class="o">&lt;</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"'depth' cannot be lower than 1"</span><span class="p">)</span>
-        <span class="n">original_shape</span> <span class="o">=</span> <span class="n">index</span><span class="o">.</span><span class="n">shape</span>
-        <span class="n">index</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">index</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="kc">None</span><span class="p">]</span> <span class="k">if</span> <span class="n">index</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="n">index</span><span class="o">.</span><span class="n">ravel</span><span class="p">()</span><span class="o">.</span><span class="n">index</span>
-        <span class="p">)</span>
         <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_grid</span><span class="o">.</span><span class="n">neighbours</span><span class="p">(</span>
-            <span class="n">index</span><span class="p">,</span>
+            <span class="n">index</span><span class="o">.</span><span class="n">index</span><span class="p">,</span>
             <span class="n">depth</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">depth</span><span class="p">),</span>
             <span class="n">connect_corners</span><span class="o">=</span><span class="n">connect_corners</span><span class="p">,</span>
             <span class="n">include_selected</span><span class="o">=</span><span class="n">include_selected</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">reshape</span><span class="p">((</span><span class="o">*</span><span class="n">original_shape</span><span class="p">,</span> <span class="o">*</span><span class="n">result</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]))</span>
         <span class="k">return</span> <span class="n">GridIndex</span><span class="p">(</span><span class="n">result</span><span class="p">)</span></div>
 
 
@@ -544,8 +502,6 @@
 
 <span class="sd">        :meth:`.RectGrid.to_crs`</span>
 <span class="sd">        :meth:`.HexGrid.to_crs`</span>
-<span class="sd">        :meth:`.BoundedRectGrid.to_crs`</span>
-<span class="sd">        :meth:`.BoundedHexGrid.to_crs`</span>
 <span class="sd">        """</span>
         <span class="k">pass</span></div>
 
@@ -594,9 +550,7 @@
 
 <span class="sd">        See also</span>
 <span class="sd">        --------</span>
-<span class="sd">        :meth:`.BoundedTriGrid.anchor`</span>
-<span class="sd">        :meth:`.BoundedRectGrid.anchor`</span>
-<span class="sd">        :meth:`.BoundedHexGrid.anchor`</span>
+<span class="sd">        :meth:`.DataTile.resample`</span>
 
 <span class="sd">        """</span>
         <span class="n">target_loc</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">target_loc</span><span class="p">)</span>
@@ -743,7 +697,7 @@
 <div class="viewcode-block" id="BaseGrid.to_shapely">
 <a class="viewcode-back" href="../../api/gridkit.base_grid.html#gridkit.base_grid.BaseGrid.to_shapely">[docs]</a>
     <span class="nd">@validate_index</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">to_shapely</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">,</span> <span class="n">as_multipolygon</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">to_shapely</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">):</span>
 <span class="w">        </span><span class="sd">"""Represent the cells as Shapely Polygons.</span>
 <span class="sd">        If `index` contains one cell, a single Polygon is returned.</span>
 <span class="sd">        If `index` contains multiple cells, a MultoPolygon is returned.</span>
@@ -761,20 +715,6 @@
 <span class="sd">        --------</span>
 <span class="sd">        :meth:`.Tile.to_shapely`</span>
 <span class="sd">        """</span>
-        <span class="k">if</span> <span class="n">as_multipolygon</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">as_multipolygon</span> <span class="ow">is</span> <span class="kc">True</span><span class="p">:</span>
-                <span class="n">warn_deprecated</span><span class="p">(</span>
-<span class="w">                    </span><span class="sd">"""The argument 'as_multipolygon' of method 'to_shapely()' is deprecated.</span>
-<span class="sd">                    The function now always returns a Shapely object. If you have multiple shapes and want an iterable,</span>
-<span class="sd">                    call '.geoms' on the MultiPolygon."""</span>
-                <span class="p">)</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-<span class="w">                    </span><span class="sd">"""The argument 'as_multipolygon' of method 'to_shapely()' is deprecated.</span>
-<span class="sd">                The function now always returns a Shapely object. If you have multiple shapes and want an iterable,</span>
-<span class="sd">                call '.geoms' on the MultiPolygon."""</span>
-                <span class="p">)</span>
-
         <span class="n">vertices</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cell_corners</span><span class="p">(</span><span class="n">index</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
         <span class="k">if</span> <span class="n">index</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">ndim</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
             <span class="k">return</span> <span class="n">shapely</span><span class="o">.</span><span class="n">geometry</span><span class="o">.</span><span class="n">Polygon</span><span class="p">(</span><span class="n">vertices</span><span class="p">)</span>
@@ -789,91 +729,41 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">interp_from_points</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="s2">"linear"</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=</span><span class="n">numpy</span><span class="o">.</span><span class="n">nan</span>
     <span class="p">):</span>
-<span class="w">        </span><span class="sd">"""Interpolate the cells containing nodata, if they are inside the convex hull of cells that do contain data.</span>
+<span class="w">        </span><span class="sd">"""Create a :class:`.DataTile` by interpolating the supplied points onto this grid.</span>
 
-<span class="sd">        This function turns any set of points at arbitrary location into a regularly spaced :class:`.BoundedGrid`</span>
-<span class="sd">        that has the properties of the current :class:`.BaseGrid` (``self``).</span>
-<span class="sd">        :meth:`.BoundedGrid.interpolate` works in the other direction, where a values on a :class:`.BoundedGrid`</span>
-<span class="sd">        are sampled in order to obtain values at arbitrary location.</span>
+<span class="sd">        This is a convenience alias for :meth:`.DataTile.from_interpolated_points`.</span>
+<span class="sd">        The tile covers the cells containing the supplied points and</span>
+<span class="sd">        assigns values to them by interpolating the supplied ``values``.</span>
 
 <span class="sd">        .. Note ::</span>
-<span class="sd">            This function is significantly slower than :meth:`.BoundedGrid.interpolate`</span>
+<span class="sd">            This function is significantly slower than :meth:`.DataTile.interpolate`</span>
 
 <span class="sd">        Parameters</span>
 <span class="sd">        ----------</span>
-<span class="sd">        point: `numpy.ndarray`</span>
+<span class="sd">        points: `numpy.ndarray`</span>
 <span class="sd">            A 2d numpy array containing the points in the form [[x1,y1], [x2,y2]]</span>
 <span class="sd">        values: `numpy.ndarray`</span>
 <span class="sd">            The values corresponding to the supplied `points`, used as input for interpolation</span>
 <span class="sd">        method: :class:`str`</span>
 <span class="sd">            The interpolation method to be used. Options are ("nearest", "linear", "cubic"). Default: "linear".</span>
+<span class="sd">        nodata_value: `float`, `numpy.nan`</span>
+<span class="sd">            Cells that cannot be interpolated are assigned this value.</span>
 
 <span class="sd">        Returns</span>
 <span class="sd">        -------</span>
-<span class="sd">        :class:`.BoundedGrid`</span>
-<span class="sd">            A Bounded version of the supplied grid where the data is interpolated between the supplied points.</span>
+<span class="sd">        :class:`.DataTile`</span>
+<span class="sd">            The interpolated data on this grid.</span>
 
 <span class="sd">        See also</span>
 <span class="sd">        --------</span>
-<span class="sd">        :py:meth:`.BoundedGrid.resample`</span>
-<span class="sd">        :py:meth:`.BoundedGrid.interpolate`</span>
-<span class="sd">        :py:meth:`.DataTile.from_interpolated_points`</span>
+<span class="sd">        :meth:`.DataTile.from_interpolated_points`</span>
+<span class="sd">        :meth:`.DataTile.interpolate`</span>
 <span class="sd">        """</span>
-        <span class="n">warn_deprecated</span><span class="p">(</span>
-            <span class="s2">"BaseGrid.interp_from_points() currently returns a BoundedGrid. Returning a bounded "</span>
-            <span class="s2">"grid is deprecated and this method will return a DataTile in GridKit v2.0.0. "</span>
-            <span class="s2">"Use DataTile.from_interpolated_points() to obtain a DataTile now."</span>
-        <span class="p">)</span>
-        <span class="n">points</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">points</span><span class="p">)</span>
-        <span class="n">values</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">values</span><span class="p">)</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">gridkit.tile</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataTile</span>
 
-        <span class="n">method_lut</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
-            <span class="n">nearest</span><span class="o">=</span><span class="n">scipy</span><span class="o">.</span><span class="n">interpolate</span><span class="o">.</span><span class="n">NearestNDInterpolator</span><span class="p">,</span>
-            <span class="n">linear</span><span class="o">=</span><span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span>
-                <span class="n">scipy</span><span class="o">.</span><span class="n">interpolate</span><span class="o">.</span><span class="n">LinearNDInterpolator</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="n">nodata_value</span>
-            <span class="p">),</span>
-            <span class="n">cubic</span><span class="o">=</span><span class="n">functools</span><span class="o">.</span><span class="n">partial</span><span class="p">(</span>
-                <span class="n">scipy</span><span class="o">.</span><span class="n">interpolate</span><span class="o">.</span><span class="n">CloughTocher2DInterpolator</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="n">nodata_value</span>
-            <span class="p">),</span>
-        <span class="p">)</span>
-
-        <span class="k">if</span> <span class="n">method</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">method_lut</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="sa">f</span><span class="s2">"Method '</span><span class="si">{</span><span class="n">method</span><span class="si">}</span><span class="s2">' is not supported. Supported methods: </span><span class="si">{</span><span class="n">method_lut</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span>
-            <span class="p">)</span>
-
-        <span class="n">coords</span> <span class="o">=</span> <span class="n">points</span><span class="o">.</span><span class="n">T</span>
-        <span class="n">bounds</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="nb">min</span><span class="p">(</span><span class="n">coords</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
-            <span class="nb">min</span><span class="p">(</span><span class="n">coords</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
-            <span class="nb">max</span><span class="p">(</span><span class="n">coords</span><span class="p">[</span><span class="mi">0</span><span class="p">]),</span>
-            <span class="nb">max</span><span class="p">(</span><span class="n">coords</span><span class="p">[</span><span class="mi">1</span><span class="p">]),</span>
-        <span class="p">)</span>
-        <span class="n">aligned_bounds</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">align_bounds</span><span class="p">(</span><span class="n">bounds</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="s2">"expand"</span><span class="p">)</span>
-        <span class="n">ids</span><span class="p">,</span> <span class="n">shape</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cells_in_bounds</span><span class="p">(</span><span class="n">aligned_bounds</span><span class="p">,</span> <span class="n">return_cell_count</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-        <span class="n">interp_values</span> <span class="o">=</span> <span class="n">numpy</span><span class="o">.</span><span class="n">full</span><span class="p">(</span>
-            <span class="n">shape</span><span class="o">=</span><span class="n">shape</span><span class="p">,</span> <span class="n">fill_value</span><span class="o">=</span><span class="n">nodata_value</span><span class="p">,</span> <span class="n">dtype</span><span class="o">=</span><span class="n">values</span><span class="o">.</span><span class="n">dtype</span>
-        <span class="p">)</span>
-
-        <span class="n">interp_func</span> <span class="o">=</span> <span class="n">method_lut</span><span class="p">[</span><span class="n">method</span><span class="p">]</span>
-        <span class="n">nodata_mask</span> <span class="o">=</span> <span class="n">values</span> <span class="o">==</span> <span class="n">nodata_value</span>
-
-        <span class="n">interpolator</span> <span class="o">=</span> <span class="n">interp_func</span><span class="p">(</span>
-            <span class="n">points</span><span class="p">[</span><span class="o">~</span><span class="n">nodata_mask</span><span class="p">],</span>
-            <span class="n">values</span><span class="p">[</span><span class="o">~</span><span class="n">nodata_mask</span><span class="p">],</span>
-        <span class="p">)</span>
-        <span class="n">centroids</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">centroid</span><span class="p">(</span><span class="n">ids</span><span class="o">.</span><span class="n">ravel</span><span class="p">())</span>
-
-        <span class="n">interp_values</span><span class="o">.</span><span class="n">ravel</span><span class="p">()[:]</span> <span class="o">=</span> <span class="n">interpolator</span><span class="p">(</span><span class="n">centroids</span><span class="p">)</span>
-        <span class="n">grid_kwargs</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span>
-            <span class="n">data</span><span class="o">=</span><span class="n">interp_values</span><span class="p">,</span>
-            <span class="n">bounds</span><span class="o">=</span><span class="n">aligned_bounds</span><span class="p">,</span>
-            <span class="n">crs</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">crs</span><span class="p">,</span>
-            <span class="n">nodata_value</span><span class="o">=</span><span class="n">nodata_value</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="s2">"_orientation"</span><span class="p">):</span>
-            <span class="n">grid_kwargs</span><span class="p">[</span><span class="s2">"orientation"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_orientation</span>
-        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">bounded_cls</span><span class="p">(</span><span class="o">**</span><span class="n">grid_kwargs</span><span class="p">)</span></div>
+        <span class="k">return</span> <span class="n">DataTile</span><span class="o">.</span><span class="n">from_interpolated_points</span><span class="p">(</span>
+            <span class="bp">self</span><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="n">method</span><span class="o">=</span><span class="n">method</span><span class="p">,</span> <span class="n">nodata_value</span><span class="o">=</span><span class="n">nodata_value</span>
+        <span class="p">)</span></div>
 
 
     <span class="nd">@abc</span><span class="o">.</span><span class="n">abstractmethod</span>
@@ -887,7 +777,6 @@
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">size</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">orientation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-        <span class="n">shape</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>  <span class="c1"># deprecated in favor of 'orientation'</span>
         <span class="n">area</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">offset</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
         <span class="n">rotation</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
@@ -938,7 +827,7 @@
     }
   </style>
   <span class="rst-current-version" data-toggle="rst-current-version">
-    Version: v1.1.0
+    Version: v2.0.0
     <span class="fa fa-caret-down"></span>
   </span>
   <div class="rst-other-versions">
@@ -951,7 +840,11 @@
         </li>
       
         <li class="current">
-          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a>   <--
+          <a href="https://tmillenaar.github.io/GridKit/versions/v2.0.0/index.html">v2.0.0</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

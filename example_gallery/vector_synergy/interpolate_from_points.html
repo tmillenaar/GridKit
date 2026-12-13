@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Interpolate from points &mdash; GridKit v1.1.0 documentation</title>
+  <title>Interpolate from points &mdash; GridKit v2.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery.css?v=c83e6b79" />
@@ -15,10 +15,10 @@
       <link rel="stylesheet" type="text/css" href="../../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
 
   
-    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/example_gallery/vector_synergy/interpolate_from_points.html" />
+    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v2.0.0/example_gallery/vector_synergy/interpolate_from_points.html" />
       <script src="../../_static/jquery.js?v=5d32c60e"></script>
       <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../../_static/documentation_options.js?v=0737924e"></script>
+      <script src="../../_static/documentation_options.js?v=aa039f9c"></script>
       <script src="../../_static/doctools.js?v=9bcbadda"></script>
       <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -109,7 +109,7 @@ to download the full example code.</p>
 </div>
 <section class="sphx-glr-example-title" id="interpolate-from-points">
 <span id="sphx-glr-example-gallery-vector-synergy-interpolate-from-points-py"></span><h1>Interpolate from points<a class="headerlink" href="#interpolate-from-points" title="Link to this heading"></a></h1>
-<p>Fill a BoundedGrid based on point data</p>
+<p>Fill a DataTile based on point data</p>
 <section id="introduction">
 <h2>Introduction<a class="headerlink" href="#introduction" title="Link to this heading"></a></h2>
 <p>In this example a <a class="reference internal" href="../../api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.tile.DataTile"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataTile</span></code></a> is created from a set of points by interpolating between the points.
@@ -141,15 +141,11 @@ We sample the equation at pseudo-random locations.</p>
 <img src="../../_images/sphx_glr_interpolate_from_points_001.png" srcset="../../_images/sphx_glr_interpolate_from_points_001.png" alt="Simulated input values" class = "sphx-glr-single-img"/><p>Now we can create a grid with your desired specifications and interpolate onto that grid.</p>
 <div class="highlight-Python notranslate"><div class="highlight"><pre><span class="kn">from</span><span class="w"> </span><span class="nn">gridkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">DataTile</span><span class="p">,</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">HexGrid</span></a><span class="w">
 </span><span class="w">
-</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">empty_grid</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">HexGrid</span></a><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">shape</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">pointy</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="p">)</span><span class="w">
+</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">empty_grid</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">HexGrid</span></a><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">6</span><span class="p">,</span> <span class="n">orientation</span><span class="o">=</span><span class="s2">&quot;</span><span class="s2">pointy</span><span class="s2">&quot;</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span><span class="p">)</span><span class="w">
 </span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.tile.html#gridkit.tile.DataTile" title="gridkit.DataTile"><span class="n">data_tile</span></a> <span class="o">=</span> <a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-method reference internal" href="../../api/gridkit.tile.html#gridkit.tile.DataTile.from_interpolated_points" title="gridkit.DataTile.from_interpolated_points"><span class="n">DataTile</span><span class="o">.</span><span class="n">from_interpolated_points</span></a><span class="p">(</span><a class="sphx-glr-backref-module-gridkit sphx-glr-backref-type-py-class sphx-glr-backref-instance reference internal" href="../../api/gridkit.hex_grid.html#gridkit.hex_grid.HexGrid" title="gridkit.HexGrid"><span class="n">empty_grid</span></a><span class="p">,</span> <span class="n">points</span><span class="p">,</span> <span class="n">values</span><span class="p">)</span><span class="w">
 </span><span class="w">
 </span><span class="kn">import</span><span class="w"> </span><span class="nn">shapely</span><span class="nn">.</span><span class="nn">geometry</span><span class="w">
 </span></pre></div></div>
-<div class="sphx-glr-script-out highlight-none notranslate"><div class="highlight"><pre><span></span>/tmp/gridkit_docs/v1.1.0/gridkit-py/examples/vector_synergy/interpolate_from_points.py:50: DeprecationWarning: 'shape' has been renamed to 'orientation' and will be removed in GridKit v2.0.0.
-  empty_grid = HexGrid(size=6, shape="pointy", offset=(2, 0))
-</pre></div>
-</div>
 <p>Currently the interpolation methods “nearest”, “linear” and “cubic” are supported,
 based on scpiy’s <code class="docutils literal notranslate"><span class="pre">NearestNDInterpolator</span></code>, <code class="docutils literal notranslate"><span class="pre">LinearNDInterpolator</span></code> and <code class="docutils literal notranslate"><span class="pre">CloughTocher2DInterpolator</span></code>, respectively.
 Here we try each method and plot them next to each other to compare.</p>
@@ -193,7 +189,7 @@ Note how the DataTile has nodata values at the border in the “linear” and �
 The bounds of the grid are automatically chosen include all points.
 Cells of which the center is not within the convex hull of the data,
 but are within the selected tile, get a <cite>nodata_value</cite> as specified when calling <a class="reference internal" href="../../api/gridkit.tile.html#gridkit.tile.DataTile.from_interpolated_points" title="gridkit.tile.DataTile.from_interpolated_points"><code class="xref py py-meth docutils literal notranslate"><span class="pre">DataTile.from_interpolated_points()</span></code></a> (default numpy.nan or dtype equivalent).</p>
-<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.385 seconds)</p>
+<p class="sphx-glr-timing"><strong>Total running time of the script:</strong> (0 minutes 0.476 seconds)</p>
 <div class="sphx-glr-footer sphx-glr-footer-example docutils container" id="sphx-glr-download-example-gallery-vector-synergy-interpolate-from-points-py">
 <div class="sphx-glr-download sphx-glr-download-jupyter docutils container">
 <p><a class="reference download internal" download="" href="../../_downloads/922a300fabe001b2c0ff3ef259f8f530/interpolate_from_points.ipynb"><code class="xref download docutils literal notranslate"><span class="pre">Download</span> <span class="pre">Jupyter</span> <span class="pre">notebook:</span> <span class="pre">interpolate_from_points.ipynb</span></code></a></p>
@@ -242,7 +238,7 @@ but are within the selected tile, get a <cite>nodata_value</cite> as specified w
     }
   </style>
   <span class="rst-current-version" data-toggle="rst-current-version">
-    Version: v1.1.0
+    Version: v2.0.0
     <span class="fa fa-caret-down"></span>
   </span>
   <div class="rst-other-versions">
@@ -255,7 +251,11 @@ but are within the selected tile, get a <cite>nodata_value</cite> as specified w
         </li>
       
         <li class="current">
-          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a>   <--
+          <a href="https://tmillenaar.github.io/GridKit/versions/v2.0.0/index.html">v2.0.0</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

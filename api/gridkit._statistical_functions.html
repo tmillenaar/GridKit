@@ -6,7 +6,7 @@
   <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>_statistical_functions &mdash; GridKit v1.1.0 documentation</title>
+  <title>_statistical_functions &mdash; GridKit v2.0.0 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
       <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery.css?v=c83e6b79" />
@@ -15,10 +15,10 @@
       <link rel="stylesheet" type="text/css" href="../_static/sg_gallery-rendered-html.css?v=1277b6f3" />
 
   
-    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/api/gridkit._statistical_functions.html" />
+    <link rel="canonical" href="https://tmillenaar.github.io/GridKit/versions/v2.0.0/api/gridkit._statistical_functions.html" />
       <script src="../_static/jquery.js?v=5d32c60e"></script>
       <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
-      <script src="../_static/documentation_options.js?v=0737924e"></script>
+      <script src="../_static/documentation_options.js?v=aa039f9c"></script>
       <script src="../_static/doctools.js?v=9bcbadda"></script>
       <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
       <script src="../_static/sg-tags.js?v=d80f6fa4"></script>
@@ -56,17 +56,12 @@
 <li class="toctree-l1 current"><a class="reference internal" href="../api_reference.html">API reference</a><ul class="current">
 <li class="toctree-l2 current"><a class="reference internal" href="gridkit.html">gridkit</a><ul class="current">
 <li class="toctree-l3 current"><a class="current reference internal" href="#">_statistical_functions</a><ul>
-<li class="toctree-l4"><a class="reference internal" href="#gridkit._statistical_functions.total_bounds"><code class="docutils literal notranslate"><span class="pre">total_bounds()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gridkit._statistical_functions.count_bounded_grids"><code class="docutils literal notranslate"><span class="pre">count_bounded_grids()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#gridkit._statistical_functions.count"><code class="docutils literal notranslate"><span class="pre">count()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gridkit._statistical_functions.sum_bounded_grids"><code class="docutils literal notranslate"><span class="pre">sum_bounded_grids()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#gridkit._statistical_functions.sum"><code class="docutils literal notranslate"><span class="pre">sum()</span></code></a></li>
-<li class="toctree-l4"><a class="reference internal" href="#gridkit._statistical_functions.mean_bounded_grids"><code class="docutils literal notranslate"><span class="pre">mean_bounded_grids()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="#gridkit._statistical_functions.mean"><code class="docutils literal notranslate"><span class="pre">mean()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.base_grid.html">base_grid</a></li>
-<li class="toctree-l3"><a class="reference internal" href="gridkit.bounded_grid.html">bounded_grid</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.deprecation.html">deprecation</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.doc_utils.html">doc_utils</a></li>
 <li class="toctree-l3"><a class="reference internal" href="gridkit.errors.html">errors</a></li>
@@ -119,36 +114,16 @@
   <section id="module-gridkit._statistical_functions">
 <span id="statistical-functions"></span><h1>_statistical_functions<a class="headerlink" href="#module-gridkit._statistical_functions" title="Link to this heading"></a></h1>
 <dl class="py function">
-<dt class="sig sig-object py" id="gridkit._statistical_functions.total_bounds">
-<span class="sig-prename descclassname"><span class="pre">gridkit._statistical_functions.</span></span><span class="sig-name descname"><span class="pre">total_bounds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">grids</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gridkit/_statistical_functions.html#total_bounds"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gridkit._statistical_functions.total_bounds" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="gridkit._statistical_functions.count_bounded_grids">
-<span class="sig-prename descclassname"><span class="pre">gridkit._statistical_functions.</span></span><span class="sig-name descname"><span class="pre">count_bounded_grids</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">grids</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gridkit/_statistical_functions.html#count_bounded_grids"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gridkit._statistical_functions.count_bounded_grids" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
 <dt class="sig sig-object py" id="gridkit._statistical_functions.count">
 <span class="sig-prename descclassname"><span class="pre">gridkit._statistical_functions.</span></span><span class="sig-name descname"><span class="pre">count</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">grids_or_tiles</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gridkit/_statistical_functions.html#count"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gridkit._statistical_functions.count" title="Link to this definition"></a></dt>
 <dd><p>See <a class="reference internal" href="gridkit.tile.html#gridkit.tile.count_tiles" title="gridkit.tile.count_tiles"><code class="xref py py-func docutils literal notranslate"><span class="pre">gridkit.tile.count_tiles()</span></code></a></p>
 </dd></dl>
 
 <dl class="py function">
-<dt class="sig sig-object py" id="gridkit._statistical_functions.sum_bounded_grids">
-<span class="sig-prename descclassname"><span class="pre">gridkit._statistical_functions.</span></span><span class="sig-name descname"><span class="pre">sum_bounded_grids</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">grids</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gridkit/_statistical_functions.html#sum_bounded_grids"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gridkit._statistical_functions.sum_bounded_grids" title="Link to this definition"></a></dt>
-<dd></dd></dl>
-
-<dl class="py function">
 <dt class="sig sig-object py" id="gridkit._statistical_functions.sum">
 <span class="sig-prename descclassname"><span class="pre">gridkit._statistical_functions.</span></span><span class="sig-name descname"><span class="pre">sum</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">grids_or_tiles</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gridkit/_statistical_functions.html#sum"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gridkit._statistical_functions.sum" title="Link to this definition"></a></dt>
 <dd><p>See <a class="reference internal" href="gridkit.tile.html#gridkit.tile.sum_data_tiles" title="gridkit.tile.sum_data_tiles"><code class="xref py py-func docutils literal notranslate"><span class="pre">gridkit.tile.sum_data_tiles()</span></code></a></p>
 </dd></dl>
-
-<dl class="py function">
-<dt class="sig sig-object py" id="gridkit._statistical_functions.mean_bounded_grids">
-<span class="sig-prename descclassname"><span class="pre">gridkit._statistical_functions.</span></span><span class="sig-name descname"><span class="pre">mean_bounded_grids</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">grids</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/gridkit/_statistical_functions.html#mean_bounded_grids"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#gridkit._statistical_functions.mean_bounded_grids" title="Link to this definition"></a></dt>
-<dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="gridkit._statistical_functions.mean">
@@ -191,7 +166,7 @@
     }
   </style>
   <span class="rst-current-version" data-toggle="rst-current-version">
-    Version: v1.1.0
+    Version: v2.0.0
     <span class="fa fa-caret-down"></span>
   </span>
   <div class="rst-other-versions">
@@ -204,7 +179,11 @@
         </li>
       
         <li class="current">
-          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a>   <--
+          <a href="https://tmillenaar.github.io/GridKit/versions/v2.0.0/index.html">v2.0.0</a>   <--
+        </li>
+      
+        <li >
+          <a href="https://tmillenaar.github.io/GridKit/versions/v1.1.0/index.html">v1.1.0</a> 
         </li>
       
         <li >

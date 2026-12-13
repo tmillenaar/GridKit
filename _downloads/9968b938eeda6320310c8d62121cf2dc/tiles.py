@@ -62,8 +62,8 @@ bboxes = [Polygon(t.corners()) for t in tiles]
 for i, (tile, color) in enumerate(
     zip(tiles, ["peru", "deepskyblue", "orange", "teal", "purple"])
 ):
-    # Note how I call tile.grid.to_shapely and not grid.to_shapely, read on for explenation
-    geoms = tile.grid.to_shapely(
+    # Note how I call tile.get_grid().to_shapely and not grid.to_shapely, read on for explenation
+    geoms = tile.get_grid().to_shapely(
         tile.indices
     )  # Equivalent to calling `tile.to_shapely()`
     plot_polygons(geoms, fill=True, linewidth=2, alpha=0.3, colors=color)
@@ -81,10 +81,10 @@ plt.show()
 # This of course only works well if all tiles are based off the same grid.
 #
 # Note that every Tile has it's own copy of the grid. If we mutate the original grid,
-# the .grid associated with each tile remains unaffected.
+# the grid returned by tile.get_grid() remains unaffected.
 # Be mindful of what grid you refer to. It is easy to make the mistake where
 # the original grid is modified and the indices of the tile are used with the
-# ``grid`` variable instead of tile.grid.
+# ``grid`` variable instead of tile.get_grid().
 # Here I will show what it might look like if you use the tile indices on a different grid:
 #
 
@@ -96,7 +96,7 @@ for i, (tile, color) in enumerate(
 ):
     geoms = grid.to_shapely(
         tile.indices
-    )  # Note how I call grid.to_shapely and not tile.grid.to_shapely!
+    )  # Note how I call grid.to_shapely and not tile.get_grid().to_shapely!
     plot_polygons(geoms, fill=True, linewidth=2, alpha=0.3, colors=color)
     center = tile.corners().mean(axis=0)
     plt.text(*center, i, size=30)
